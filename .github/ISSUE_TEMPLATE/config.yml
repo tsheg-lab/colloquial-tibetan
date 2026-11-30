@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/tsheg-lab/colloquial-tibetan/blob/main/docs/CONTRIBUTING.md
+    about: How to review pronunciations, improve the orthography table or contribute code.

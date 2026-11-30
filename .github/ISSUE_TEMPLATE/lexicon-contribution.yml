@@ -1,0 +1,49 @@
+name: Lexicon contribution
+description: Send pronunciation annotations exported from the annotator
+title: "Lexicon contribution: "
+labels: ["lexicon-contribution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reviewing pronunciations. Export your work from the annotator (JSON or CSV) and attach or paste it below. Maintainers merge it with `pnpm lexicon:import`.
+
+        The G2P proposals are machine-generated. Only a review by a native speaker of Lhasa Tibetan, with a reviewer handle, can mark an entry as `native-verified`; other reviews are kept as `needs-native-review`.
+  - type: input
+    id: handle
+    attributes:
+      label: Reviewer handle
+      description: The same handle you entered in the annotator (for example your GitHub username). Optional. You do not need to give your real name or email.
+    validations:
+      required: false
+  - type: dropdown
+    id: native_speaker
+    attributes:
+      label: Are you a native speaker of Lhasa Tibetan?
+      description: Be honest; this decides whether your entries can become `native-verified`. The file itself also records your answer from the annotator.
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Annotation file
+      description: Drag the exported `.json` or `.csv` file into this box to attach it, or paste its contents. Large files can be attached as a `.txt` copy if GitHub does not accept the original extension.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (optional)
+      description: Anything the maintainers should know, for example the region or generation of the speakers you represent.
+    validations:
+      required: false
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: My annotations are released under CC BY-SA 4.0.
+          required: true

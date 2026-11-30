@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Local-first pronunciation annotator for Lhasa colloquial Tibetan. Works offline."
+    />
+    <title>Lhasa pronunciation annotator</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232d5a8c'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='sans-serif'%3Ect%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <div class="top-inner">
+        <h1>Lhasa pronunciation annotator <span class="badge draft">draft</span></h1>
+        <nav id="nav" aria-label="Sections"></nav>
+        <div class="progress-wrap" id="progress-wrap" hidden>
+          <div
+            class="progress"
+            id="progress"
+            role="progressbar"
+            aria-label="Review progress"
+            aria-valuemin="0"
+            aria-valuenow="0"
+          >
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p class="progress-text" id="progress-text"></p>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <p class="notice" id="storage-notice" role="status" hidden></p>
+
+      <!-- Words -->
+      <section id="panel-words" class="panel" aria-labelledby="h-words" hidden>
+        <h2 id="h-words" tabindex="-1">Choose the words to review</h2>
+        <p class="lead">
+          Word list: <strong id="word-count">0 words</strong>
+          <button type="button" class="btn primary" id="start-review" disabled>
+            Start reviewing
+          </button>
+        </p>
+        <p class="hint" id="words-msg" role="status"></p>
+        <p class="hint">
+          Are you a native speaker of Lhasa Tibetan? Say so in
+          <button type="button" class="linkbtn" id="words-native-link">Settings</button> first, so
+          your review can count as native-verified.
+        </p>
+        <p class="hint">
+          Tibetan text needs a Tibetan font. If you see empty boxes instead of letters, install one
+          (for example Noto Serif Tibetan or Jomolhari). Text that glues Latin letters or digits to
+          Tibetan is left out, because it cannot be told apart from a different word.
+        </p>
+
+        <div class="card">
+          <h3>Built-in list</h3>
+          <p id="builtin-label"></p>
+          <button type="button" class="btn" id="add-builtin"></button>
+        </div>
+
+        <div class="card">
+          <h3>Paste Tibetan text</h3>
+          <p>
+            Any Tibetan text. It is cleaned up and normalized with the draft orthography table, cut
+            into words with a small built-in dictionary, and duplicates are removed.
+          </p>
+          <label for="paste">Tibetan text</label>
+          <textarea id="paste" lang="bo" rows="4" spellcheck="false"></textarea>
+          <label class="check">
+            <input type="checkbox" id="include-unknown" checked />
+            <span>Also add syllables that are not in the dictionary</span>
+          </label>
+          <button type="button" class="btn" id="add-paste">Add words from text</button>
+        </div>
+
+        <div class="card">
+          <h3>Upload a file</h3>
+          <p>
+            A <code>.txt</code> file with one word per line, or a <code>.csv</code> file (the first
+            column is used). The file is read in your browser and never uploaded.
+          </p>
+          <label for="file">Word list file</label>
+          <input type="file" id="file" accept=".txt,.csv,text/plain,text/csv" />
+        </div>
+      </section>
+
+      <!-- Review -->
+      <section id="panel-review" class="panel" aria-labelledby="h-review" hidden>
+        <h2 id="h-review" tabindex="-1">Review</h2>
+        <div id="review-body"></div>
+        <details class="legend" id="legend" open>
+          <summary>Keyboard shortcuts</summary>
+          <ul>
+            <li><kbd>1</kbd> or <kbd>→</kbd> the proposal is right</li>
+            <li><kbd>2</kbd> the proposal is wrong (opens the correction form)</li>
+            <li><kbd>s</kbd> skip this word</li>
+            <li><kbd>←</kbd> or <kbd>k</kbd> back to the previous word</li>
+            <li><kbd>Enter</kbd> save the correction, <kbd>Esc</kbd> cancel it</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- List -->
+      <section id="panel-list" class="panel" aria-labelledby="h-list" hidden>
+        <h2 id="h-list" tabindex="-1">All words</h2>
+        <p>
+          <label for="list-filter">Show</label>
+          <select id="list-filter">
+            <option value="all">all words</option>
+            <option value="open">not yet reviewed</option>
+            <option value="right">marked right</option>
+            <option value="wrong">marked wrong</option>
+            <option value="skip">skipped</option>
+          </select>
+        </p>
+        <ol id="word-list" class="word-list"></ol>
+      </section>
+
+      <!-- Export -->
+      <section id="panel-export" class="panel" aria-labelledby="h-export" hidden>
+        <h2 id="h-export" tabindex="-1">Export</h2>
+        <p id="export-summary"></p>
+        <div class="card">
+          <h3>Consent</h3>
+          <p>
+            Your annotations become part of an open data set. Tick the box to enable the export
+            buttons.
+          </p>
+          <label class="check" id="consent-label">
+            <input type="checkbox" id="consent" />
+            <span id="consent-text"></span>
+          </label>
+          <div class="row">
+            <button type="button" class="btn primary" id="export-json" disabled>Export JSON</button>
+            <button type="button" class="btn" id="export-csv" disabled>Export CSV</button>
+          </div>
+          <p class="hint" id="export-hint" role="status"></p>
+        </div>
+        <div class="card">
+          <h3>Send it to the project</h3>
+          <ol>
+            <li>
+              Open a new issue with the <strong>Lexicon contribution</strong> form in the project's
+              GitHub repository and attach or paste the exported file, or
+            </li>
+            <li>open a pull request that adds the file to <code>data/contributions/</code>.</li>
+          </ol>
+          <p>
+            Maintainers merge files with <code>pnpm lexicon:import</code>. Only reviews by a native
+            speaker with a reviewer handle can make an entry <em>native-verified</em>; everything
+            else stays <em>needs-native-review</em>.
+          </p>
+          <p>
+            <a
+              href="https://github.com/tsheg-lab/colloquial-tibetan/issues/new?template=lexicon-contribution.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Open the contribution form on GitHub</a
+            >
+            (opens a new tab; this page itself never connects to the internet).
+          </p>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="panel-settings" class="panel" aria-labelledby="h-settings" hidden>
+        <h2 id="h-settings" tabindex="-1">Reviewer settings (optional)</h2>
+        <div class="card">
+          <label for="handle">Reviewer handle</label>
+          <input
+            type="text"
+            id="handle"
+            maxlength="64"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="e.g. a GitHub username"
+          />
+          <p class="hint">
+            Optional. A nickname or GitHub username is enough; your real name and your email address
+            are not needed, so please leave them out. If you are a native speaker, use the GitHub
+            username you will send the file with (letters, digits and single hyphens): maintainers
+            check that the handle matches the author of your pull request or issue. Handles may use
+            plain ASCII characters only. The handle goes into the exported file, and into the
+            lexicon if you are a native speaker.
+          </p>
+          <p class="error" id="handle-error" role="alert"></p>
+          <p class="hint" id="handle-preview"></p>
+          <label class="check">
+            <input type="checkbox" id="native" />
+            <span>I am a native speaker of Lhasa Tibetan</span>
+          </label>
+          <p class="hint">
+            Only a native speaker's review, with a handle, can mark an entry
+            <em>native-verified</em>. Reviews from other people are still useful and are kept as
+            <em>needs-native-review</em>. No other personal data is collected.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Saved session</h3>
+          <p>
+            Your word list, verdicts and these settings are saved automatically in this browser only
+            (local storage). Nothing is sent anywhere.
+          </p>
+          <button type="button" class="btn danger" id="clear-session">Clear session</button>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="panel-about" class="panel" aria-labelledby="h-about" hidden>
+        <h2 id="h-about" tabindex="-1">About</h2>
+        <div class="card">
+          <ul>
+            <li>
+              This is a <strong>draft tool</strong> for building an open pronunciation lexicon of
+              Lhasa colloquial Tibetan.
+            </li>
+            <li>
+              The pronunciations it proposes are <strong>machine-generated</strong> by simple rules.
+              They are often wrong, and that is why your review matters.
+            </li>
+            <li>
+              The maintainers are <strong>not native speakers</strong> and claim no linguistic
+              authority. Only native speakers can verify an entry.
+            </li>
+            <li>
+              Pronunciation is written in THL Simplified Phonetic Transcription, with one tone per
+              spoken syllable: <strong>H</strong> (high register) or <strong>L</strong> (low
+              register).
+            </li>
+            <li>
+              The data is licensed <strong>CC BY-SA 4.0</strong>. The code is <strong>MIT</strong>.
+            </li>
+            <li>
+              This page works offline, makes no network requests and has no analytics. Version
+              <span id="version"></span>.
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <div id="live" class="sr-only" aria-live="polite" role="status"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

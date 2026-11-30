@@ -17,7 +17,9 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present typecheck",
     "data:build": "tsx scripts/build-data.ts",
     "data:check": "tsx scripts/build-data.ts --check",
-    "lexicon:import": "tsx scripts/import-annotations.ts"
+    "lexicon:import": "tsx scripts/import-annotations.ts",
+    "annotator:release": "pnpm --filter @colloquial-tibetan/annotator build:release",
+    "annotator:check": "pnpm --filter @colloquial-tibetan/annotator build && pnpm --filter @colloquial-tibetan/annotator exec node scripts/release.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "9.15.0",

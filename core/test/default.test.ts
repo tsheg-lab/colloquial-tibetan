@@ -111,17 +111,28 @@ describe("default dictionary and pronouncer (bundled data)", () => {
     const segs = defaultPronouncer().pronounceText("ལྔ་བཅུ་དང་བཞི་བཅུ།");
     const words = segs.filter((s) => s.segment.type === "word");
     expect(words.map((s) => s.segment.syllables.join("་"))).toEqual(["ལྔ་བཅུ", "དང", "བཞི་བཅུ"]);
-    expect(words.map((s) => s.g2p?.thl)).toEqual(["ngapchu", "dang", "zhipchu"]);
-    expect(words[0]?.g2p).toMatchObject({ method: "lexicon", confidence: "low" });
+    // lexicon words come from the entry (which a contribution may have verified or corrected),
+    // the rest from the rules
+    for (const w of words) {
+      const word = w.segment.syllables.join("་");
+      const entry = lexicon.find((e) => e.word === word);
+      expect(w.g2p?.method, word).toBe(entry ? "lexicon" : "rules");
+      if (entry) expect(w.g2p?.thl, word).toBe(entry.pronunciation.thl);
+    }
+    expect(words[0]?.g2p?.method).toBe("lexicon");
+    if (!lexicon.some((e) => e.word === "དང")) expect(words[1]?.g2p?.thl).toBe("dang");
   });
 
   it("ཆུ་བོ་ཆེན་པོ་འདུག: known words stay together, unknown ones fall apart into syllables", () => {
+    // A small dictionary of its own: whether ཆུ་བོ is in the bundled lexicon depends on which
+    // contributions have been merged, but the mechanism is the same.
     const text = "ཆུ་བོ་ཆེན་པོ་འདུག";
-    const segs = defaultPronouncer().pronounceText(text);
+    const dict = new Set(["ཆེན་པོ", "འདུག"]);
+    const segs = createPronouncer({ dict }).pronounceText(text);
     expect(segs.map((s) => s.segment.text).join("")).toBe(text);
     const words = segs.map((s) => [s.segment.syllables.join("་"), s.segment.inDict]);
-    // ཆེན་པོ and འདུག are in the table; ཆུ་བོ is not, so it is cut into ཆུ and བོ, and the
-    // b → w compound rule never sees them together (the documented limitation)
+    // ཆུ་བོ is not in the dictionary, so it is cut into ཆུ and བོ, and the b → w compound rule
+    // never sees them together (the documented limitation)
     expect(words).toEqual([
       ["ཆུ", false],
       ["བོ", false],
@@ -130,10 +141,7 @@ describe("default dictionary and pronouncer (bundled data)", () => {
     ]);
     expect(segs.map((s) => s.g2p?.thl)).toEqual(["chu", "bo", "chenpo", "duk"]);
     // once the word is in the dictionary the compound rule applies
-    const withWord = createPronouncer({
-      lexicon,
-      dict: new Set([...defaultDictionary(), "ཆུ་བོ"]),
-    });
+    const withWord = createPronouncer({ dict: new Set([...dict, "ཆུ་བོ"]) });
     expect(withWord.pronounceText(text).map((s) => s.g2p?.thl)).toEqual(["chuwo", "chenpo", "duk"]);
   });
 

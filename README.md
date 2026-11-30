@@ -63,6 +63,19 @@ pnpm test
 pnpm lint
 ```
 
+## Review pronunciations
+
+The annotator is a single HTML file that works offline, with nothing to install. Download
+[`annotator/annotator.html`](annotator/annotator.html) from this repository (on GitHub, open the file
+and use the "Download raw file" button), then double-click it to open it in a browser. Review the
+proposed pronunciations, tick the CC BY-SA 4.0 consent line and export your annotations (see
+[annotator/README.md](annotator/README.md)). Send the file via the "Lexicon contribution" issue form
+or a pull request to `data/contributions/`. Maintainers merge it with:
+
+```bash
+pnpm lexicon:import data/contributions/<file>.json
+```
+
 ## Using the core library
 
 ```ts
