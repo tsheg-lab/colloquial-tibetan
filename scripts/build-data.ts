@@ -4,9 +4,10 @@
  *   pnpm data:check          fail if generated files are stale or data is invalid
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  DataFileError,
   parseTsv,
   validateLexicon,
   validateSources,
@@ -23,12 +24,16 @@ const outDir = join(root, "core/src/generated");
 const check = process.argv.includes("--check");
 
 export function loadSources(): SourceInfo[] {
-  return parseTsv(readFileSync(join(dataDir, "sources.tsv"), "utf8")) as unknown as SourceInfo[];
+  return parseTsv(
+    readFileSync(join(dataDir, "sources.tsv"), "utf8"),
+    "data/sources.tsv",
+  ) as unknown as SourceInfo[];
 }
 
 export function loadVariants(): VariantRow[] {
   return parseTsv(
     readFileSync(join(dataDir, "orthography/variants.tsv"), "utf8"),
+    "data/orthography/variants.tsv",
   ) as unknown as VariantRow[];
 }
 
@@ -40,7 +45,11 @@ export function loadLexiconFile(path: string): LexiconEntry[] {
       try {
         return JSON.parse(l) as LexiconEntry;
       } catch (e) {
-        throw new Error(`${path}:${i + 1}: invalid JSON: ${(e as Error).message}`);
+        throw new DataFileError(
+          relative(root, path),
+          i + 1,
+          `invalid JSON: ${(e as Error).message}`,
+        );
       }
     });
 }
@@ -95,4 +104,12 @@ function main(): void {
   );
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  try {
+    main();
+  } catch (e) {
+    if (!(e instanceof DataFileError)) throw e;
+    console.error(`error: ${e.message}`);
+    process.exit(1);
+  }
+}
