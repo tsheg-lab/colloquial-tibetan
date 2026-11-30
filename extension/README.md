@@ -121,15 +121,17 @@ default Manifest V3 content security policy.
 Measured in headless Chromium in a sandbox with `test/perf.mjs` (page-load) and the unit tests (the
 rest); your machine will differ, and these are medians of several runs, to give an order of magnitude.
 
-| What                                                                                      | Before this change                                                | Now                                                               |
-| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `content.js` on a page without Tibetan, first load (no code cache): compile + run         | 4.5 to 4.8 ms                                                     | **3.7 to 3.9 ms** (2.5 compile + 1.2 run)                         |
-| the same, later loads (cached)                                                            | 0.7 to 0.85 ms                                                    | **0.63 ms**                                                       |
-| for scale: a content script that only registers one listener and reads storage            | -                                                                 | 1.0 ms first load, 0.4 ms later                                   |
-| `content.js` size                                                                         | 126.20 kB                                                         | 105.13 kB as Vite counts it (120.58 kB on disk, 27.74 kB gzipped) |
-| hover on a 158,000-character text node (`wordAt` and segmentation)                        | about 66 ms (measured in the review)                              | **0.2 to 0.6 ms**                                                 |
-| first Tibetan selection or hover on a page: unpack data + build the engine, once per page | about 14 ms (engine only; the data was already evaluated at load) | about 14 ms, once (unpacking the data is about 1 ms of it)        |
-| later lookups: 12 syllables / 200 syllables (the maximum)                                 | -                                                                 | 0.15 to 0.3 ms / 2 to 4 ms                                        |
+| What                                                                       | Measured                                                       |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `content.js` on a page without Tibetan, first load (no code cache)         | about 5 to 6 ms                                                |
+| the same, later loads (cached)                                             | about 1.6 to 2.1 ms                                            |
+| `content.js` size                                                          | about 125 kB as Vite counts it (146 kB on disk, 33 kB gzipped) |
+| hover on a 158,000-character text node                                     | 0.2 to 0.6 ms                                                  |
+| first Tibetan selection or hover on a page (unpack data, build the engine) | about 14 ms, once per page                                     |
+| later lookups: 12 syllables / 200 syllables (the maximum)                  | 0.15 to 0.3 ms / 2 to 4 ms                                     |
+
+The numbers grew slightly after the seed lexicon and the larger default dictionary were merged
+(measured in review round 3).
 
 What changed: the bundled data used to be JavaScript object literals evaluated at every page load.
 It is now a few _strings_ (keys once, rows as value arrays; see `src/data.ts` and
