@@ -125,11 +125,16 @@ describe("normalizeUnicode: tsheg", () => {
     expect(nu("ཀ་\u0F0C་ཁ")).toBe("ཀ་ཁ");
   });
 
-  it("removes spaces inside words", () => {
-    expect(nu("ཀ་ ཁ")).toBe("ཀ་ཁ");
+  it("removes blanks before a tsheg", () => {
     expect(nu("ཀ ་ཁ")).toBe("ཀ་ཁ");
-    expect(nu("ཀ ་ ཁ")).toBe("ཀ་ཁ");
-    expect(nu("ཀ་  \t ཁ་ ག")).toBe("ཀ་ཁ་ག");
+    expect(nu("ཀ ་ ་ཁ")).toBe("ཀ་ཁ");
+  });
+
+  it("keeps a space after a tsheg as a phrase boundary (one space)", () => {
+    expect(nu("ཀ་ ཁ")).toBe("ཀ་ ཁ");
+    expect(nu("ཀ ་ ཁ")).toBe("ཀ་ ཁ");
+    expect(nu("ཀ་  \t ཁ་ ག")).toBe("ཀ་ ཁ་ ག");
+    expect(nu("ཡ་ ཚན་རིག")).toBe("ཡ་ ཚན་རིག");
   });
 
   it("keeps spaces without a tsheg", () => {
@@ -198,7 +203,7 @@ describe("normalizeUnicode: whitespace", () => {
   it("removes a non-breaking space before a tsheg or a shad", () => {
     expect(nu("ཀ\u00A0་ཁ")).toBe("ཀ་ཁ");
     expect(nu("ཀ་\u00A0\u00A0་ཁ")).toBe("ཀ་ཁ");
-    expect(nu("ཀ་\u00A0ཁ")).toBe("ཀ་ཁ");
+    expect(nu("ཀ་\u00A0ཁ")).toBe("ཀ་ ཁ");
     expect(nu("ཁོང\u00A0།")).toBe("ཁོང་།");
     expect(nu("ཀ\u00A0 ། ཁ")).toBe("ཀ། ཁ");
   });
@@ -339,7 +344,7 @@ describe("createNormalizer", () => {
   });
 
   it("also runs the unicode clean-up first", () => {
-    expect(n.normalize(" ཁོ་ ཡོ་རེ་། ")).toBe(" ཁོ་ཡོད་རེད། ");
+    expect(n.normalize(" ཁོ་ ཡོ་རེ་། ")).toBe(" ཁོ་ ཡོད་རེད། ");
     expect(n.normalize("ཁོ་ཡོ\u200B་རེ")).toBe("ཁོ་ཡོད་རེད");
   });
 
@@ -357,9 +362,20 @@ describe("createNormalizer", () => {
     expect(only.normalize("ཡོ་རེ")).toBe("ཡོད་རེད");
   });
 
+  it("never matches across a tsheg + space (a space typed instead of a shad)", () => {
+    const only = createNormalizer([row("v1", "ཡོ་རེ", "ཡོད་རེད")]);
+    expect(only.normalize("ཡོ་ རེ")).toBe("ཡོ་ རེ");
+    expect(only.normalize("ཡོ་  \t རེ")).toBe("ཡོ་ རེ");
+    expect(only.normalize("ཡོ་\u00A0རེ")).toBe("ཡོ་ རེ");
+    // a match may start or end at such a boundary
+    expect(only.normalize("ཁོ་ ཡོ་རེ")).toBe("ཁོ་ ཡོད་རེད");
+    expect(only.normalize("ཡོ་རེ་ ཁོ")).toBe("ཡོད་རེད་ ཁོ");
+    expect(only.normalize("ཁོ་ཡོ་ རེ་ཡོ་རེ")).toBe("ཁོ་ཡོ་ རེ་ཡོད་རེད");
+  });
+
   it("keeps a trailing tsheg after the match", () => {
-    expect(n.normalize("ཡོ་རེ་ ཁོ")).toBe("ཡོད་རེད་ཁོ");
-    expect(n.normalize("ཡོ་ ཁོ")).toBe("ཡོད་ཁོ");
+    expect(n.normalize("ཡོ་རེ་ ཁོ")).toBe("ཡོད་རེད་ ཁོ");
+    expect(n.normalize("ཡོ་ ཁོ")).toBe("ཡོད་ ཁོ");
   });
 
   it("passes foreign text through", () => {
@@ -411,7 +427,73 @@ describe("createNormalizer", () => {
 
   it("works with an empty table", () => {
     const e = createNormalizer([]);
-    expect(e.normalize("ཀ་ ཁ་།")).toBe("ཀ་ཁ།");
+    expect(e.normalize("ཀ་ ཁ་།")).toBe("ཀ་ ཁ།");
+  });
+});
+
+describe("createNormalizer: tsheg + space is a phrase boundary", () => {
+  const rows = [
+    row("a", "ཡ་ཚན", "ཡ་མཚན"),
+    row("b", "ད་ཏ", "ད་ལྟ"),
+    row("c", "ཡོ་རེ", "ཡོད་རེད"),
+    row("d", "ཡོ", "ཡོད"),
+    row("e", "ཀ་ཁ་ག", "ཀ་ཁ་གི"),
+  ];
+  const n = createNormalizer(rows);
+
+  it("does not glue two short sentences into one match", () => {
+    expect(n.normalize("ཡ་ ཚན་རིག་གི་དཔེ་ཆ")).toBe("ཡ་ ཚན་རིག་གི་དཔེ་ཆ");
+    expect(n.normalize("ད་ ཏ་ཤི་དེ་ལེ")).toBe("ད་ ཏ་ཤི་དེ་ལེ");
+    // the same words written without the space are the variant, as before
+    expect(n.normalize("ཡ་ཚན")).toBe("ཡ་མཚན");
+    expect(n.normalize("ད་ཏ")).toBe("ད་ལྟ");
+  });
+
+  it("reports offsets in the text that keeps the space", () => {
+    const input = "ཀ་ཁ་ ག་ ཡོ་རེ";
+    const r = n.normalizeWithReport(input);
+    expect(r.text).toBe("ཀ་ཁ་ ག་ ཡོད་རེད");
+    expect(r.changes).toHaveLength(1);
+    const c = r.changes[0]!;
+    expect(input.slice(c.start, c.end)).toBe("ཡོ་རེ");
+    expect(c.start).toBe(input.indexOf("ཡོ"));
+  });
+
+  it("is idempotent on pseudo-random text full of tsheg + space", () => {
+    const alphabet = [
+      "ཡ",
+      "ཚན",
+      "ད",
+      "ཏ",
+      "ཡོ",
+      "རེ",
+      "ཀ",
+      "ཁ",
+      "ག",
+      "་",
+      "་",
+      " ",
+      "  ",
+      "\t",
+      "\u00A0",
+      "།",
+      "\n",
+      "a",
+    ];
+    let seed = 987;
+    const rnd = (): number => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed >>> 4;
+    };
+    for (let k = 0; k < 3000; k++) {
+      let s = "";
+      const len = 1 + (rnd() % 16);
+      for (let j = 0; j < len; j++) s += alphabet[rnd() % alphabet.length];
+      const once = n.normalize(s);
+      expect(n.normalize(once), JSON.stringify(s)).toBe(once);
+      // a variant never crosses a space of the original input
+      expect(nu(once), JSON.stringify(s)).toBe(once);
+    }
   });
 });
 
@@ -682,9 +764,9 @@ describe("normalizeWithReport", () => {
   });
 
   it("offsets refer to the unicode-normalized text, not the raw input", () => {
-    const raw = "\u200Bཁོ་  ཡོ"; // ZWSP and a space after tsheg are removed first
+    const raw = "\u200Bཁོ་  ཡོ"; // ZWSP is removed and the blanks after the tsheg become one space
     const { changes } = n.normalizeWithReport(raw);
-    const cleaned = "ཁོ་ཡོ";
+    const cleaned = "ཁོ་ ཡོ";
     expect(changes).toHaveLength(1);
     expect(cleaned.slice(changes[0]!.start, changes[0]!.end)).toBe("ཡོ");
   });

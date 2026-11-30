@@ -249,7 +249,9 @@ describe("g2pWord: result shape", () => {
 
   it("normalizes its input first (shad, spaces, decomposed letters)", () => {
     expect(g2pWord("ཆོས།").word).toBe("ཆོས");
-    expect(g2pWord(" ཆུ་ བོ ").thl).toBe("chuwo");
+    // "tsheg + space" is a phrase boundary since normalizeUnicode keeps it (see normalize.ts).
+    expect(g2pWord(" ཆུ་ བོ ").thl).toBe("chu bo");
+    expect(g2pWord(" ཆུ་བོ ").thl).toBe("chuwo");
     expect(g2pWord("ཆུ་བོ།  ").thl).toBe("chuwo");
   });
 

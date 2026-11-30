@@ -23,7 +23,7 @@ describe("default normalizer (bundled data)", () => {
   });
 
   it("always applies the unicode clean-up", () => {
-    expect(normalize("ཀ་ ཁ་། ང།").startsWith("ཀ་ཁ།")).toBe(true);
+    expect(normalize("ཀ་ ཁ་། ང།").startsWith("ཀ་ ཁ།")).toBe(true);
     expect(normalize("你好  abc")).toBe(normalizeUnicode("你好  abc"));
   });
 
@@ -50,6 +50,24 @@ describe("default normalizer (bundled data)", () => {
       expect(normalize(x), x).toBe(x);
       expect(normalizeWithReport(x).changes, x).toEqual([]);
     }
+  });
+
+  it("does not match across tsheg + space, even with the flagged rows switched on", () => {
+    const all = createNormalizer(variants, { includeAmbiguous: true, includeDisputed: true });
+    // chat style: a space instead of a shad between two short sentences
+    for (const x of ["ཡ་ ཚན་རིག་གི་དཔེ་ཆ", "ཡ་ ཚན་རིག་གི་དཔེ་ཆ་ཉོས་པ་ཡིན།", "ད་ ཏ་ལའི་བླ་མ"]) {
+      expect(all.normalize(x), x).toBe(x);
+      expect(all.normalizeWithReport(x).changes, x).toEqual([]);
+      expect(all.normalize(all.normalize(x)), x).toBe(all.normalize(x));
+    }
+    // a match may still start at the boundary: the second phrase is itself a variant
+    const t = all.normalizeWithReport("ད་ ཏ་ཤི་དེ་ལེ");
+    expect(t.text).toBe("ད་ བཀྲ་ཤིས་བདེ་ལེགས");
+    expect(t.changes.map((c) => c.from)).toEqual(["ཏ་ཤི་དེ་ལེ"]);
+    expect(all.normalize(t.text)).toBe(t.text);
+    // without the space the rows still match, which is why they are flagged
+    expect(all.normalize("ཡ་ཚན")).toBe("ཡ་མཚན");
+    expect(all.normalize("ད་ཏ")).toBe("ད་ལྟ");
   });
 });
 

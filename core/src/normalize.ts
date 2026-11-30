@@ -2,7 +2,12 @@
  * Text normalization for Tibetan.
  *
  * - `normalizeUnicode`: clean-up of Tibetan text (NFC, zero-width characters, tsheg, shad,
- *   whitespace near Tibetan). Idempotent. See its comment for the exact rules.
+ *   whitespace near Tibetan). Idempotent. See its comment for the exact rules. A space after a
+ *   tsheg ("ཡ་ ཚན་རིག") is kept as one space and read as a phrase boundary: chat writers type it
+ *   instead of a shad. Variant matching never crosses a space, so two short sentences are not
+ *   glued into one match. (The alternative, removing the space and remembering where it was only
+ *   during the first normalization, is not idempotent: the second call would no longer see the
+ *   boundary and could match across it.)
  * - `createNormalizer`: `normalizeUnicode` plus replacement of variant spellings by the standard
  *   spelling, using rows of the variant table (data/orthography/variants.tsv), repeated until
  *   the text stops changing (idempotent as well). If the replacements cycle, the result is the
@@ -44,8 +49,8 @@ const RE = {
   /** Blanks between a syllable (or tsheg) and a following tsheg. */
   blankBeforeTsheg: new RegExp(`(?<=${S}|${TSHEG})${B}+(?=${TSHEG})`, "g"),
   tshegRun: new RegExp(`${TSHEG}{2,}`, "g"),
-  /** Blanks between "syllable + tsheg" and the next syllable. */
-  blankInsidePhrase: new RegExp(`(?<=${S}${TSHEG})${B}+(?=${S})`, "g"),
+  /** Blanks between "syllable + tsheg" and the next syllable: a phrase boundary, kept as one space. */
+  blankAfterTsheg: new RegExp(`(?<=${S}${TSHEG})${B}+(?=${S})`, "g"),
   blankBeforeShad: new RegExp(`(?<=${S}|${TSHEG})${B}+(?=${SH})`, "g"),
   /** A tsheg between a syllable not ending in ང and a shad. */
   tshegBeforeShad: new RegExp(`(?<=${S})(?<!${NGA})${TSHEG}(?=${SH})`, "g"),
@@ -114,8 +119,12 @@ function zeroWidthReplacer(run: string, offset: number, text: string): string {
  *    checks it against `String.prototype.normalize`).
  * 3. Non-breaking tsheg U+0F0C becomes U+0F0B.
  * 4. Collapse tsheg runs; remove blanks (space, tab, NBSP U+00A0) between a syllable or tsheg and
- *    a following tsheg, and between "syllable + tsheg" and the next syllable ("ཀ་ ཁ" becomes
- *    "ཀ་ཁ"; "ཀ\u00A0་" becomes "ཀ་").
+ *    a following tsheg ("ཀ ་ཁ" becomes "ཀ་ཁ"; "ཀ\u00A0་" becomes "ཀ་"). A run of blanks between
+ *    "syllable + tsheg" and the next syllable is NOT removed but becomes one space: "tsheg +
+ *    space" is a phrase boundary ("ཡ་ ཚན་རིག", chat style: a space where a shad belongs), and
+ *    `createNormalizer` never matches a variant across it. Keeping the space is what makes the
+ *    whole pipeline idempotent: deleting it would join the two phrases, and the next call
+ *    could then match a variant across them.
  * 5. Shad (U+0F0D །, U+0F0E ༎, U+0F11 ༑): blanks directly after a syllable or tsheg and before
  *    the shad are removed; a tsheg before it is removed except after ང, and ང directly followed
  *    by shad gets its tsheg ("ཀ་།" → "ཀ།", "ང།" → "ང་།", "ང༎" → "ང་༎"). Other punctuation
@@ -131,7 +140,7 @@ export function normalizeUnicode(text: string): string {
   t = t
     .replace(RE.blankBeforeTsheg, "")
     .replace(RE.tshegRun, TSHEG)
-    .replace(RE.blankInsidePhrase, "");
+    .replace(RE.blankAfterTsheg, " ");
   t = t.replace(RE.blankBeforeShad, "").replace(RE.tshegBeforeShad, "").replace(RE.ngaShad, TSHEG);
   return t.replace(RE.blanksNearTibetan, " ");
 }
@@ -276,7 +285,8 @@ export function appliedRows(
  * Text is first passed through `normalizeUnicode`. Then variants are replaced by standards in
  * passes. Within one pass, replacement is one left-to-right scan, longest match first, where a
  * match is a sequence of whole syllables joined by single tshegs. Matches never start or end
- * inside a syllable and never span punctuation, spaces or other text. Output of a pass is not
+ * inside a syllable and never span punctuation, spaces (including "tsheg + space", which stays in
+ * the text) or other text. Output of a pass is not
  * rescanned within that pass, but the next pass scans it again (after `normalizeUnicode`), until
  * a pass changes nothing. This makes `normalize` idempotent even when a standard is the variant
  * of another row, or when a replacement creates a new match across a row boundary. At most
