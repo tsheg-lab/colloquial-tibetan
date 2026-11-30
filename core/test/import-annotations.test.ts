@@ -147,15 +147,15 @@ describe("importAnnotationFiles", () => {
     expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(before);
   });
 
-  it("creates the lexicon file for a new dialect and keeps dialects separate", () => {
+  it("rejects a dialect the lexicon does not support and writes nothing", () => {
     const dir = tempLexicon("dialect");
     const file = parseAnnotationFile(readFileSync(fixture, "utf8"));
     const amdoPath = join(tmp, "amdo.json");
     writeFileSync(amdoPath, toJson({ ...file, dialect: "amdo" }));
     const res = importAnnotationFiles([amdoPath], { lexiconDir: dir });
-    expect(res.ok).toBe(true);
-    expect(existsSync(lexiconPath(dir, "amdo"))).toBe(true);
-    expect(readFileSync(lexiconPath(dir, "amdo"), "utf8")).toContain('"id":"amdo-000001"');
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/dialect must be one of: lhasa/);
+    expect(existsSync(lexiconPath(dir, "amdo"))).toBe(false);
     expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(readFileSync(realLexicon, "utf8"));
   });
 
