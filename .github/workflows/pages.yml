@@ -5,7 +5,9 @@
 #   1. Settings → Pages → Build and deployment → Source: "GitHub Actions".
 #   2. Settings → Secrets and variables → Actions → Variables → New variable:
 #      PAGES_ENABLED = true   (so every push to main redeploys)
-#   3. Actions → "Deploy annotator to Pages" → Run workflow (first deploy).
+#   3. Actions → "Deploy annotator to Pages" → Run workflow (first deploy). The workflow only
+#      appears in the Actions tab once this file is on main. If PAGES_ENABLED is set first,
+#      the next push to main deploys too, so this step can be skipped.
 # Until then the job is skipped, so main stays green.
 name: Deploy annotator to Pages
 
@@ -24,7 +26,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -39,7 +41,6 @@ jobs:
         run: |
           mkdir -p _site
           cp annotator/annotator.html _site/index.html
-          touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
