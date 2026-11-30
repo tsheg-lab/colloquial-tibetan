@@ -143,3 +143,36 @@ describe("createPronouncer", () => {
     expect(out.filter((o) => o.g2p).map((o) => o.g2p?.thl)).toEqual(["chuwo", "khalak"]);
   });
 });
+
+describe("createPronouncer: maxSyllables from the dictionary", () => {
+  const long = "ཀ་ཁ་ག་ང་ཅ་ཆ་ཇ་ཉ"; // 8 syllables
+  const text = long + "།";
+
+  it("finds the longest word of a Set, a Map keyed by word and a generic iterable", () => {
+    const sources = {
+      set: new Set([long]),
+      map: new Map([[long, 1]]),
+      array: [long],
+      generator: (function* () {
+        yield long;
+      })(),
+    };
+    for (const [name, dict] of Object.entries(sources)) {
+      const segs = createPronouncer({ dict }).pronounceText(text);
+      expect(segs[0]?.segment.syllables, name).toHaveLength(8);
+      expect(segs[0]?.segment.inDict, name).toBe(true);
+    }
+  });
+
+  it("an explicit maxSyllables wins; a bare lookup needs it", () => {
+    const lookup = { has: (w: string) => w === long };
+    expect(createPronouncer({ dict: lookup }).pronounceText(text)[0]?.segment.inDict).toBe(false);
+    expect(
+      createPronouncer({ dict: lookup, maxSyllables: 8 }).pronounceText(text)[0]?.segment.inDict,
+    ).toBe(true);
+    expect(
+      createPronouncer({ dict: new Set([long]), maxSyllables: 3 }).pronounceText(text)[0]?.segment
+        .inDict,
+    ).toBe(false);
+  });
+});

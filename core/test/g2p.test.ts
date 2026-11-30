@@ -136,7 +136,7 @@ describe("g2pWord: words", () => {
     expect(thl("པྱ")).toBe("cha");
   });
 
-  it("reads བ as w after an open syllable and after ng, r, l; otherwise it stays b", () => {
+  it("reads བ as w after an open syllable and (a, o only) after ng, r, l; otherwise it stays b", () => {
     expect(thl("རྒྱལ་བ")).toBe("gyelwa");
     expect(thl("གསང་བ")).toBe("sangwa");
     expect(thl("སེར་བ")).toBe("serwa");
@@ -153,6 +153,20 @@ describe("g2pWord: words", () => {
     expect(thl("ཁས་བ")).toBe("kheba");
     expect(thl("ཁ་པ")).toBe("khapa"); // པ is never lenited
     expect(thl("ཁ་བཟང")).toBe("khazang"); // prefixed བ is silent
+  });
+
+  it("keeps b in བུ after ng, r, l (norbu, drilbu); བེ and བི keep b there too", () => {
+    expect(thl("ནོར་བུ")).toBe("norbu");
+    expect(thl("དྲིལ་བུ")).toBe("drilbu");
+    expect(thl("གསང་བུ")).toBe("sangbu");
+    expect(thl("གསང་བི")).toBe("sangbi");
+    expect(thl("གསང་བེ")).toBe("sangbe");
+    expect(g2pWord("ནོར་བུ").rules).toEqual([]);
+    // བོ and བ are still lenited there, and བུ after an open syllable too
+    expect(thl("གསང་བོ")).toBe("sangwo");
+    expect(thl("ཆེར་བོ")).toBe("cherwo");
+    expect(thl("ཆུ་བུ")).toBe("chuwu");
+    expect(g2pWord("གསང་བ").rules).toEqual(["b-to-w:1"]);
   });
 
   it("nasalizes before prefix འ and མ only after open syllables", () => {
@@ -261,9 +275,29 @@ describe("g2pWord: result shape", () => {
 });
 
 describe("g2pWord: confidence", () => {
-  it("high for a single regular syllable", () => {
-    expect(g2pWord("ཆོས").confidence).toBe("high");
-    expect(g2pWord("དགེ").confidence).toBe("high");
+  it("rules never give high: a single regular syllable is medium", () => {
+    expect(g2pWord("ཆོས").confidence).toBe("medium");
+    expect(g2pWord("དགེ").confidence).toBe("medium");
+    expect(g2pWord("གནས").confidence).toBe("medium");
+  });
+
+  it("a phrase with the 'pronounced separately' warning is at most medium, even from native-verified entries", () => {
+    const r = g2pWord("ཆུ བོ");
+    expect(r.warnings.join()).toContain("pronounced separately");
+    expect(r.confidence).toBe("medium");
+    const verified = (word: string): LexiconEntry => ({
+      id: "lhasa-000001",
+      word,
+      dialect: "lhasa",
+      pronunciation: { thl: "x", tones: ["H"] },
+      gloss_en: "",
+      source: "test",
+      license: "CC-BY-SA-4.0",
+      status: "native-verified",
+    });
+    const lexicon = [verified("ཆུ"), verified("བོ")];
+    expect(g2pWord("ཆུ", { lexicon }).confidence).toBe("high");
+    expect(g2pWord("ཆུ བོ", { lexicon }).confidence).toBe("medium");
   });
 
   it("medium for multisyllabic words and compound rules", () => {
@@ -317,7 +351,6 @@ describe("g2pWord: confidence", () => {
     const r = g2pWord("དགའོ");
     expect(r.confidence).toBe("medium");
     expect(r.warnings.join()).toContain("ambiguous");
-    expect(g2pWord("གནས").confidence).toBe("high");
   });
 
   it("notes nasalization before an aspirated initial as uncertain", () => {
@@ -448,9 +481,14 @@ describe("g2pSyllable", () => {
     expect(g2pSyllable(p, { index: 1, prevOpen: false }).thl).toBe("bo");
     const r = g2pSyllable(p, { index: 1, prevOpen: true });
     expect(r.thl).toBe("wo");
-    expect(r.compoundRule).toBe(true);
+    expect(r.rules).toEqual(["b-to-w"]);
     expect(g2pSyllable(p, { index: 1, prevOpen: false, prevCoda: "ng" }).thl).toBe("wo");
     expect(g2pSyllable(p, { index: 1, prevOpen: false, prevCoda: "k" }).thl).toBe("bo");
+    expect(g2pSyllable(p, { index: 1, prevOpen: false, prevCoda: "k" }).rules).toEqual([]);
+    // བུ is lenited after an open syllable only
+    const bu = analyzeSyllable("བུ")!;
+    expect(g2pSyllable(bu, { index: 1, prevOpen: true }).thl).toBe("wu");
+    expect(g2pSyllable(bu, { index: 1, prevOpen: false, prevCoda: "r" }).thl).toBe("bu");
   });
 
   it("umlauts a o u before ད ས ན ལ but not before other finals", () => {

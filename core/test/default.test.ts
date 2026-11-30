@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { variants } from "../src/data.js";
-import { createNormalizer, normalizeUnicode } from "../src/index.js";
-import { defaultNormalizer, normalize, normalizeWithReport } from "../src/default.js";
+import { lexicon, variants } from "../src/data.js";
+import {
+  createNormalizer,
+  createPronouncer,
+  joinSyllables,
+  normalizeUnicode,
+  splitSyllables,
+} from "../src/index.js";
+import {
+  defaultDictionary,
+  defaultNormalizer,
+  defaultPronouncer,
+  normalize,
+  normalizeWithReport,
+} from "../src/default.js";
 
 describe("default normalizer (bundled data)", () => {
   it("behaves like a normalizer built from the bundled table", () => {
@@ -31,5 +43,89 @@ describe("default normalizer (bundled data)", () => {
     expect(r.passes).toBeGreaterThanOrEqual(1);
     expect(r.warnings).toEqual([]);
     expect(r.changes.every((c) => c.pass >= 1 && c.pass <= r.passes)).toBe(true);
+  });
+
+  it("leaves approximate number ranges and fixed expressions alone", () => {
+    for (const x of ["ལོ་བཅུ་དྲུག་བཅུ་བདུན", "བཅོ་བརྒྱད་བཅུ་དགུ", "ཚེས་བཅུ་གུ་རུ"]) {
+      expect(normalize(x), x).toBe(x);
+      expect(normalizeWithReport(x).changes, x).toEqual([]);
+    }
+  });
+});
+
+describe("default dictionary and pronouncer (bundled data)", () => {
+  const key = (w: string): string => joinSyllables(splitSyllables(normalizeUnicode(w)));
+
+  it("holds lexicon words, every standard and every default-applied variant of the table", () => {
+    const dict = defaultDictionary();
+    expect(lexicon.length).toBeGreaterThan(0);
+    for (const e of lexicon) expect(dict.has(key(e.word)), e.word).toBe(true);
+    for (const r of variants) {
+      expect(dict.has(key(r.standard)), r.standard).toBe(true);
+      if (!/^(AMBIGUOUS|DISPUTED):/.test(r.note)) {
+        expect(dict.has(key(r.variant)), r.variant).toBe(true);
+      }
+    }
+  });
+
+  it("leaves out variants of flagged rows (they mislead segmentation)", () => {
+    // v0003-style collision: ཡོད་རེ is a flagged variant, so ཡོད་རེ་རེ must not segment as ཡོད་རེ + རེ.
+    const dict = defaultDictionary();
+    const flagged = variants.filter(
+      (r) => /^(AMBIGUOUS|DISPUTED):/.test(r.note) && !dict.has(key(r.variant)),
+    );
+    expect(flagged.length).toBeGreaterThan(0);
+  });
+
+  it("includes standards of flagged (AMBIGUOUS:/DISPUTED:) rows too", () => {
+    const flagged = variants.filter((r) => /^(AMBIGUOUS|DISPUTED):/.test(r.note));
+    expect(flagged.length).toBeGreaterThan(0);
+    for (const r of flagged)
+      expect(defaultDictionary().has(key(r.standard)), r.standard).toBe(true);
+  });
+
+  it("is built once", () => {
+    expect(defaultDictionary()).toBe(defaultDictionary());
+    expect(defaultPronouncer()).toBe(defaultPronouncer());
+  });
+
+  it("segments running text with the words it knows and pronounces lexicon words", () => {
+    const segs = defaultPronouncer().pronounceText("ལྔ་བཅུ་དང་བཞི་བཅུ།");
+    const words = segs.filter((s) => s.segment.type === "word");
+    expect(words.map((s) => s.segment.syllables.join("་"))).toEqual(["ལྔ་བཅུ", "དང", "བཞི་བཅུ"]);
+    expect(words.map((s) => s.g2p?.thl)).toEqual(["ngapchu", "dang", "zhipchu"]);
+    expect(words[0]?.g2p).toMatchObject({ method: "lexicon", confidence: "low" });
+  });
+
+  it("ཆུ་བོ་ཆེན་པོ་འདུག: known words stay together, unknown ones fall apart into syllables", () => {
+    const text = "ཆུ་བོ་ཆེན་པོ་འདུག";
+    const segs = defaultPronouncer().pronounceText(text);
+    expect(segs.map((s) => s.segment.text).join("")).toBe(text);
+    const words = segs.map((s) => [s.segment.syllables.join("་"), s.segment.inDict]);
+    // ཆེན་པོ and འདུག are in the table; ཆུ་བོ is not, so it is cut into ཆུ and བོ, and the
+    // b → w compound rule never sees them together (the documented limitation)
+    expect(words).toEqual([
+      ["ཆུ", false],
+      ["བོ", false],
+      ["ཆེན་པོ", true],
+      ["འདུག", true],
+    ]);
+    expect(segs.map((s) => s.g2p?.thl)).toEqual(["chu", "bo", "chenpo", "duk"]);
+    // once the word is in the dictionary the compound rule applies
+    const withWord = createPronouncer({
+      lexicon,
+      dict: new Set([...defaultDictionary(), "ཆུ་བོ"]),
+    });
+    expect(withWord.pronounceText(text).map((s) => s.g2p?.thl)).toEqual(["chuwo", "chenpo", "duk"]);
+  });
+
+  it("segments un-normalized (variant) spellings because variants are in the dictionary", () => {
+    const variant = variants.find(
+      (r) => r.variant.includes("་") && !/^(AMBIGUOUS|DISPUTED)/.test(r.note),
+    );
+    expect(variant).toBeDefined();
+    const segs = defaultPronouncer().pronounceText(variant?.variant ?? "");
+    expect(segs).toHaveLength(1);
+    expect(segs[0]?.segment.inDict).toBe(true);
   });
 });

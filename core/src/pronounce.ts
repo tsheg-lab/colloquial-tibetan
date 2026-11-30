@@ -11,6 +11,7 @@ import {
   toWordSet,
   type Segment,
   type SegmentOptions,
+  type WordDict,
   type WordLookup,
 } from "./segment.js";
 import { joinSyllables } from "./syllables.js";
@@ -20,8 +21,12 @@ const DEFAULT_MAX_SYLLABLES = 6;
 const TSHEG = "་";
 
 export interface PronouncerOptions extends SegmentOptions {
-  /** Words (syllables joined by tsheg) used for segmentation. Optional. */
-  dict?: Iterable<string>;
+  /**
+   * Words (syllables joined by tsheg) used for segmentation. Optional. A `Set`, a `Map` keyed by
+   * word or any other iterable of words also sets the default `maxSyllables`; a bare `WordLookup`
+   * (only `has`) cannot be iterated, so pass `maxSyllables` yourself if it has words longer than 6.
+   */
+  dict?: WordDict;
   /**
    * Pronunciation lexicon. Its words are also used for segmentation, so lexicon words are kept
    * together, and its entries override the rules. A `Map` is taken as an index already built
@@ -68,7 +73,11 @@ export function createPronouncer(opts: PronouncerOptions = {}): Pronouncer {
 
   let longest = DEFAULT_MAX_SYLLABLES;
   if (index) for (const w of index.keys()) longest = Math.max(longest, syllableCount(w));
-  if (dict instanceof Set) for (const w of dict) longest = Math.max(longest, syllableCount(w));
+  // A Set (the caller's own, or the copy toWordSet made of any other iterable) and a Map keyed by
+  // word can be walked; a bare WordLookup cannot, so it needs an explicit `maxSyllables`.
+  const listed: Iterable<string> | undefined =
+    dict instanceof Set ? dict : dict instanceof Map ? dict.keys() : undefined;
+  if (listed) for (const w of listed) longest = Math.max(longest, syllableCount(w));
   const maxSyllables = opts.maxSyllables ?? longest;
 
   const words: WordLookup =

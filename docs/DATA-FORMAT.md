@@ -64,7 +64,15 @@ The pronunciation lexicon. One JSON object per line (`LexiconEntry` in `core/src
 
 - `pronunciation.thl` is THL Simplified Phonetic Transcription written as one word.
 - `pronunciation.tones` has one `H` (high register) or `L` (low register) per spoken syllable.
+  This can differ from the number of written syllables (པདྨ is one written syllable, two spoken
+  ones); `g2pWord` then warns that the per-syllable tones are approximate.
 - `gloss_en` may only come from an openly licensed source; otherwise it is `""`.
+- `note` (optional) says why the entry is in the lexicon, e.g. `irregular: rules give doje`.
+- Hand-drafted entries use `source` `ct-draft` and status `needs-native-review`; the validator
+  rejects `seed` and `native-verified` for machine-written sources.
+- When `g2pWord` finds a word in the lexicon it returns the entry as is (`method: "lexicon"`);
+  its `confidence` follows the status: `native-verified` high, `seed` medium, `auto` and
+  `needs-native-review` low. Pronunciations from the rules are at most `medium`.
 - `native-verified` entries also carry `reviewer` (e.g. a GitHub handle) and `reviewed_at` (ISO date).
 
 ## Annotation export files
