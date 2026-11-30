@@ -31,3 +31,26 @@ jobs:
           name: extension-dist
           path: extension/dist
           if-no-files-found: ignore
+
+  # Optional: loads the built extension in Chromium and checks it offline (see extension/README.md).
+  # Not part of the required checks; allowed to fail.
+  extension-e2e:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @colloquial-tibetan/extension build
+      - name: Install Playwright (not a repo dependency)
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: End-to-end test (offline, headless)
+        run: node extension/test/e2e.mjs --no-real
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
