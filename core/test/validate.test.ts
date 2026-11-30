@@ -146,7 +146,14 @@ describe("validateVariants: stricter row rules", () => {
   });
 
   it("rejects notes that look like a flag but are not exactly a prefix", () => {
-    for (const note of ["Ambiguous: x", "ambiguous - x", "DISPUTED x", " Disputed: x"]) {
+    for (const note of [
+      "Ambiguous: x",
+      "ambiguous - x",
+      "DISPUTED x",
+      " Disputed: x",
+      "AMBIGOUS: x",
+      "DISPUTD: x",
+    ]) {
       const rows = [row("v0001", "ཀ", "ཁ", { note, status: "needs-native-review" })];
       expect(hasError(rows, /looks like a flag/), note).toBe(true);
     }

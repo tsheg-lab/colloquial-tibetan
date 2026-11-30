@@ -395,7 +395,13 @@ export function validateVariants(
         ),
       );
     }
-    if (!flags.ambiguous && !flags.disputed && /^\s*(ambiguous|disputed)\b/i.test(r.note)) {
+    // Catch near-miss flags: wrong case ("Ambiguous:"), missing colon, or a typo in an
+    // upper-case prefix ("AMBIGOUS:"). Any of these would silently apply the row by default.
+    if (
+      !flags.ambiguous &&
+      !flags.disputed &&
+      (/^\s*(ambiguous|disputed)\b/i.test(r.note) || /^\s*[A-Z]{4,}\s*:/.test(r.note))
+    ) {
       issues.push(
         err(
           file,

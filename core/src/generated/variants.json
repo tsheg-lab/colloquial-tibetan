@@ -366,7 +366,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "there probably is",
-  "note": "suffix ད dropped as in speech",
+  "note": "AMBIGUOUS: also matches ཡོད་ས 'place where there is' + རེ 'each' (e.g. ཚོང་ཁང་ཡོད་ས་རེ་རེ་ལ 'at each place with a shop' must not become ཡོད་ས་རེད་རེ་ལ), the same collision as v0003; suffix ད dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -378,7 +378,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "probably is",
-  "note": "suffix ད dropped as in speech",
+  "note": "AMBIGUOUS: also matches ཡིན་ས 'place that is' + རེ 'each' (e.g. ཕ་ཡུལ་ཡིན་ས་རེ་རེ་ལ must not become ཡིན་ས་རེད་རེ་ལ), the same collision as v0031 and v0003; suffix ད dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -390,7 +390,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "seems there is",
-  "note": "prefix འ of འདྲ dropped",
+  "note": "AMBIGUOUS: matches across a word boundary: a clause nominalized with ཡོད་པ can be followed by དྲ་རྒྱ 'internet' or དྲ་བ 'net' (e.g. ཁོང་ལྷ་སར་ཡོད་པ་དྲ་རྒྱའི་ཐོག་ནས་ཤེས་སོང must not become ཡོད་པ་འདྲ་རྒྱའི); prefix འ of འདྲ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -414,7 +414,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "seems to be",
-  "note": "prefix འ of འདྲ dropped",
+  "note": "AMBIGUOUS: matches across a word boundary: a clause nominalized with ཡིན་པ can be followed by དྲ་རྒྱ 'internet' or དྲ་བ 'net' (e.g. དེ་བདེན་པ་ཡིན་པ་དྲ་རྒྱའི་ཐོག་ནས་ཤེས་སོང must not become ཡིན་པ་འདྲ་རྒྱའི); prefix འ of འདྲ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -438,10 +438,10 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "ate (nominalized)",
-  "note": "nominalizer is པ after suffix ས",
+  "note": "AMBIGUOUS: ཟས is also the noun 'food' (ཁ་ཟས), which can be followed by a word starting with བ (e.g. ཁོས་ཁ་ཟས་བ་ལང་ལ་སྤྲད་སོང 'he gave the food to the cow' must not become ཁ་ཟས་པ་ལང); nominalizer is པ after suffix ས",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0038",
@@ -522,10 +522,10 @@
   "dialect": "lhasa",
   "kind": "negation",
   "gloss_en": "not having (nominalized)",
-  "note": "nominalizer is པ after suffix ད",
+  "note": "AMBIGUOUS: matches the end of བུད་མེད 'woman' followed by a word starting with བ (e.g. བུད་མེད་བ་ལང་འཇོ་གི་འདུག 'the woman is milking the cow' must not become བུད་མེད་པ་ལང); nominalizer is པ after suffix ད",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0045",
@@ -546,10 +546,10 @@
   "dialect": "lhasa",
   "kind": "negation",
   "gloss_en": "there is not (seen)",
-  "note": "prefix འ dropped as in speech",
+  "note": "AMBIGUOUS: also matches མི 'person' (or the end of ཞི་མི 'cat') + དུག 'poison' (e.g. ཞི་མི་དུག་གིས་ཤི་སོང 'the cat died of poison' must not become ཞི་མི་འདུག་གིས), the same collision as v0004; prefix འ dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0047",
@@ -558,7 +558,7 @@
   "dialect": "lhasa",
   "kind": "negation",
   "gloss_en": "there is not (seen)",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: ཌུག is also a phonetic spelling of དྲུག 'six' (see v0005), so མི་ཌུག may mean མི་དྲུག 'six people' (མི་ཌུག་ཡོང་གི་རེད would become མི་འདུག་ཡོང་གི་རེད); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -630,10 +630,10 @@
   "dialect": "lhasa",
   "kind": "negation",
   "gloss_en": "is not doing (seen)",
-  "note": "prefix འ dropped",
+  "note": "AMBIGUOUS: also matches genitive གི + མི 'person' + དུག 'poison' (e.g. ཕ་གི་མི་དུག་གིས་ན་གི་འདུག 'that man is ill from poison' must not become ཕ་གི་མི་འདུག་གིས), the same collision as v0046; prefix འ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0054",
@@ -714,7 +714,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "yes (polite)",
-  "note": "extra ས added",
+  "note": "AMBIGUOUS: སོས 'healed, recovered' is a word, so ལགས can be followed by it (e.g. ཨ་མ་ལགས་སོས་སོང་ངམ 'has mother recovered?' must not become ཨ་མ་ལགས་སོ་སོང་ངམ); extra ས added",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1122,7 +1122,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "how; what kind",
-  "note": "prefix འ dropped",
+  "note": "AMBIGUOUS: also matches ཁྱོ་ག 'husband' followed by དྲ་རྒྱ 'internet' or དྲ་བ (e.g. ང་དང་ཁྱོ་ག་དྲ་རྒྱའི་ཐོག་ནས་ཐུག་པ་ཡིན must not become ཁྱོ་ག་འདྲ་རྒྱའི), the same ཁྱོ་ག collision as v0081 and v0088; prefix འ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1662,7 +1662,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "body (hon.)",
-  "note": "prefix ག and suffix ས of གཟུགས dropped",
+  "note": "AMBIGUOUS: ཟུག 'pain' is a word (ཟུག་གཟེར), so སྐུ 'body (hon.)' + ཟུག can be correct text (e.g. ཁོང་གི་སྐུ་ཟུག་གཟེར must not become སྐུ་གཟུགས་གཟེར); prefix ག and suffix ས of གཟུགས dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1770,7 +1770,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "computer",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: ཁོར is also ཁོ 'he' + locative ར 'to him', so the row matches after a word ending in ཙི, such as the interjection ཨ་ཙི (ཨ་ཙི་ཁོར་ག་རེ་བྱུང་སོང 'oh dear, what happened to him?' must not become ཨ་རྩིས་འཁོར); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1782,7 +1782,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "computer",
-  "note": "prefix འ dropped",
+  "note": "AMBIGUOUS: ཁོར is also ཁོ 'he' + locative ར 'to him', and རྩིས 'accounts' is a word (e.g. ང་ཚོས་རྩིས་ཁོར་སྤྲད་ཚར་སོང 'we gave him the accounts' must not become རྩིས་འཁོར་སྤྲད); prefix འ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1818,7 +1818,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "train",
-  "note": "prefix འ dropped",
+  "note": "AMBIGUOUS: ཁོར is also ཁོ 'he' + locative ར 'to him', and མེ 'fire; lamp' ends words such as མཆོད་མེ (e.g. ང་ཚོས་མཆོད་མེ་ཁོར་སྤྲད་པ་ཡིན 'we gave him a butter lamp' must not become མཆོད་མེ་འཁོར); prefix འ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1830,7 +1830,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "car; motor vehicle",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: ཁོར is also ཁོ 'he' + locative ར 'to him', and ལང ends བ་ལང 'cow' (e.g. ང་ཚོས་བ་ལང་ཁོར་སྤྲད་པ་ཡིན 'we gave him a cow' must not become བ་རླངས་འཁོར); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1878,7 +1878,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "airplane",
-  "note": "prefix ག dropped",
+  "note": "AMBIGUOUS: also matches ནམ 'when' + གྲུ 'boat' (e.g. ཁོ་ནམ་གྲུ་ཁར་ཕྱིན་པ་རེད 'when did he go to the ferry?' must not become གནམ་གྲུ་ཁར), the same collision as v0177; prefix ག dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2070,7 +2070,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "thought; idea",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: also matches the particle སམ 'or' (after ས) followed by ལོ 'year' (e.g. ཟླ་བ་བཅུ་གཉིས་སམ་ལོ་གཅིག 'twelve months or a year' must not become བཅུ་གཉིས་བསམ་བློ་གཅིག); ལོ is also the quotative particle; spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2094,7 +2094,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "work; job",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: matches across a word boundary after ཀ་ལེ 'slowly' (see v0332) and the interjection ཨ་ལེ (e.g. ཀ་ལེ་ཀ་ལེ་ཕེབས 'go slowly' must not become ཀ་ལས་ཀ་ལེ་ཕེབས, and ཨ་ལེ་ཀ་རེ་རེད must not become ཨ་ལས་ཀ་རེ་རེད); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2262,7 +2262,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "white",
-  "note": "prefix ད dropped",
+  "note": "AMBIGUOUS: ཀར is also a word ending in ཀ (ལམ་ཀ, ལས་ཀ, ཨ་མེ་རི་ཀ) + locative ར, and པོ begins པོ་ལགས 'grandfather' and པོ་ཏ་ལ (e.g. ལམ་ཀར་པོ་ལགས་དང་ཐུག་སོང 'met grandfather on the road' must not become ལམ་དཀར་པོ་ལགས); prefix ད dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2298,7 +2298,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "please (do)",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: also matches the end of the address ཨ་རོ 'hey, friend' (or རོ 'taste; corpse') followed by ནང 'inside' (e.g. ཨ་རོ་ནང་ལ་ཤོག 'hey, come in' must not become ཨ་རོགས་གནང་ལ་ཤོག); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2334,7 +2334,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "easy",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: also matches ལས 'work' + dative ལ followed by པོ་ཏ་ལ or པོ་ལགས 'grandfather' (e.g. ཁོང་ལས་ལ་པོ་ཏ་ལར་ཕེབས་སོང 'he went to the Potala for work' must not become ལས་སླ་པོ་ཏ་ལར); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2418,7 +2418,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "new",
-  "note": "prefix ག dropped",
+  "note": "AMBIGUOUS: also matches ས 'place' + locative ར (ལྷ་སར 'to Lhasa') followed by a word starting with པ, such as the name པ་སངས or པ་ལགས 'father' (e.g. ང་ལྷ་སར་པ་སངས་དང་མཉམ་དུ་ཕྱིན་པ་ཡིན must not become ལྷ་གསར་པ་སངས); prefix ག dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2442,7 +2442,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "half",
-  "note": "suffix ད dropped",
+  "note": "AMBIGUOUS: ཕྱེ 'flour' (བག་ཕྱེ) can be followed by ཀ་ལེ 'slowly' (see v0332) or ཀ་བ 'pillar' (e.g. བག་ཕྱེ་ཀ་ལེ་ཀ་ལེ་བླུགས 'pour the flour in slowly' must not become བག་ཕྱེད་ཀ་ལེ); suffix ད dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2682,7 +2682,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "car (from 'motor')",
-  "note": "spelling closer to English 'motor'",
+  "note": "AMBIGUOUS: མོ་ཊར is also the standard མོ་ཊ with the locative ར, which attaches directly to an open syllable (e.g. ང་མོ་ཊར་བསྡད་ནས་ཕྱིན་པ་ཡིན 'I went by car' must not become མོ་ཊ་བསྡད); the row would delete a case marker; spelling closer to English 'motor'",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3270,7 +3270,7 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "half",
-  "note": "aspirated ཁ for ཀ",
+  "note": "AMBIGUOUS: ཕྱེད 'half' can be followed by a word starting with ཁ, such as ཁ་པར 'phone' or ཁ་ལག 'food' (e.g. ང་ཆུ་ཚོད་ཕྱེད་ཁ་པར་བཏང་བ་ཡིན 'I phoned for half an hour' must not become ཕྱེད་ཀ་པར); aspirated ཁ for ཀ",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3390,7 +3390,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "Wednesday",
-  "note": "prefix ག and suffix འ of གཟའ dropped",
+  "note": "AMBIGUOUS: also matches ཟ 'eat' followed by ལྷག་པ, which is also a common personal name and means 'extra' (e.g. ཁ་ལག་ཟ་ལྷག་པ་ལགས), the same collision as v0280 and v0281; prefix ག and suffix འ of གཟའ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3414,7 +3414,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "Thursday",
-  "note": "prefix ག and suffix འ of གཟའ dropped",
+  "note": "AMBIGUOUS: also matches ཟ 'eat' followed by the common personal name ཕུར་བུ (e.g. ཁ་ལག་ཟ་ཕུར་བུ་ལགས), the same collision as v0280 and v0281; prefix ག and suffix འ of གཟའ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3666,7 +3666,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "morning",
-  "note": "suffix ས dropped",
+  "note": "AMBIGUOUS: also matches the imperative ཞོག 'put!' followed by a word starting with པ, such as པ་ལགས 'father' or the name པ་སངས (e.g. ཕ་གིར་ཞོག་པ་ལགས 'put it over there, father' must not become ཞོགས་པ་ལགས); suffix ས dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3690,7 +3690,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "last year",
-  "note": "standard choice: ན་ནིང; ན་ཉིང is a frequent misspelling",
+  "note": "AMBIGUOUS: also matches the conditional ན followed by ཉིང་ཁྲི 'Nyingchi' or ཉིང་མ (e.g. ཕེབས་ཀྱི་ཡིན་ན་ཉིང་ཁྲི་ལ་ཕེབས་རོགས་གནང must not become ཡིན་ན་ནིང་ཁྲི); standard choice: ན་ནིང; ན་ཉིང is a frequent misspelling",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3834,7 +3834,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "very",
-  "note": "aspirated ཆ for ཅ",
+  "note": "AMBIGUOUS: also matches the end of ཧ་ཧ 'haha', common in chat, followed by ཆང 'beer' (e.g. ཧ་ཧ་ཆང་མང་པོ་བཏུང་སོང must not become ཧ་ཧ་ཅང་མང་པོ); aspirated ཆ for ཅ",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4002,7 +4002,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "goodbye (to one staying)",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: ག་ལེ་བཞུ is also ག་ལེ 'slowly' + བཞུ 'melt' (e.g. མར་ག་ལེ་བཞུ་དགོས 'the butter must be melted slowly' must not become ག་ལེ་བཞུགས་དགོས), like v0335; spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4446,7 +4446,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "television",
-  "note": "prefix འ dropped",
+  "note": "AMBIGUOUS: also matches the end of གློག་བརྙན 'film' (or སྐུ་བརྙན, པར་བརྙན) followed by ཕྲིན་ལས (a common name) or ཕྲིན་ཡིག 'letter' (e.g. ཁོས་གློག་བརྙན་ཕྲིན་ལས་ལ་སྤྲད་སོང 'he gave the film to Trinley' must not become གློག་བརྙན་འཕྲིན་ལས); prefix འ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4494,10 +4494,10 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "young person",
-  "note": "པ after suffix ན",
+  "note": "AMBIGUOUS: also matches the noun ན་གཞོན 'youth' followed by a word starting with བ (e.g. ན་གཞོན་བ་ལང་འཚོ་གི་འདུག 'the young man is herding cows' must not become ན་གཞོན་པ་ལང); པ after suffix ན",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0381",
