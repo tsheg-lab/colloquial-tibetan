@@ -51,7 +51,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give data; a nasal is heard before the ལྟ stack; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give data; a nasal is heard before the ལྟ stack; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000004",
@@ -142,7 +142,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "rules agree; kept as a reference entry: Sanskrit syllable; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "rules agree; kept as a reference entry: Sanskrit syllable; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000009",
@@ -159,7 +159,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give hum; Sanskrit ཧཱུྃ; read hung (anusvara as ng), the rules give m; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give hum; Sanskrit ཧཱུྃ; read hung (anusvara as ng), the rules give m; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000010",
@@ -177,7 +177,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "rules agree; kept as a reference entry: Sanskrit ཎ; reference entry for the mantra, rules flag it as Sanskrit; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "rules agree; kept as a reference entry: Sanskrit ཎ; reference entry for the mantra, rules flag it as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000011",
@@ -217,7 +217,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give dza; Sanskrit vajra as read in mantras (benza guru ...); tones approximate; tones: register by root letter; Sanskrit syllables follow the same rule (unprefixed མ is low); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give dza; Sanskrit vajra as read in mantras (benza guru ...); tones approximate; tones: register by root letter; both roots (བ, ཛ) are voiced, so both syllables are low; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000013",
@@ -235,7 +235,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "rules agree; kept as a reference entry: loan word (Mongolian dalai); rules flag the long ཱ as Sanskrit; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "rules agree; kept as a reference entry: loan word (Mongolian dalai); rules flag the long ཱ as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000014",
@@ -255,7 +255,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "rules agree; kept as a reference entry: loan word; rules flag the long ཱ as Sanskrit; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "rules agree; kept as a reference entry: loan word; rules flag the long ཱ as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000015",
@@ -273,7 +273,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give yinji; དབྱ is read as a vowel (no y) in this word; UNSURE about the nasal; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give yinji; དབྱ is read as a vowel (no y) in this word; UNSURE: some speakers keep the y (yinji); the spelling choice ཨིན་ཇི vs དབྱིན་ཇི is DISPUTED in the variant table; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000017",
@@ -291,7 +291,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give ngachu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give ngachu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000018",
@@ -345,7 +345,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chusum; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chusum; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000021",
@@ -399,6 +399,6 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chogye; བཅོ with a stop before བརྒྱད; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chogye; the prefix བ of བརྒྱད is heard as the final of བཅོ; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
  }
 ]

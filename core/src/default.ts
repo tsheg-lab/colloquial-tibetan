@@ -51,7 +51,7 @@ function dictionaryKey(word: string): string {
  * - every word of the pronunciation lexicon;
  * - every `standard` of the variant table, flagged (AMBIGUOUS:/DISPUTED:) or not, since a standard
  *   is a real word whether or not the normalizer would rewrite to it;
- * - every `variant` of the table, so that text that has not been normalized still segments.
+ * - every variant of a default-applied (unflagged) row, so that text that has not been normalized still segments.
  *
  * Limitation: this is a small, hand-made list, not a dictionary of Tibetan. A word that is not in
  * it is split into single syllables (`inDict: false`), and the compound rules of the G2P (b → w,
