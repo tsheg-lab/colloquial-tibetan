@@ -30,10 +30,10 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "there is; has (factual)",
-  "note": "suffix ད of རེད dropped as in speech",
+  "note": "AMBIGUOUS: also matches ཡོད + རེ 'each/hope' (e.g. ཡོད་རེ་རེ, ཡོད་རེ་བ), the same collision as v0013; suffix ད of རེད dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0004",
@@ -66,7 +66,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "is doing (seen)",
-  "note": "prefix འ dropped; rare collision with genitive གི + དུག 'poison'",
+  "note": "AMBIGUOUS: also matches genitive གི + དུག 'poison' (e.g. ཁོང་གི་དུག 'his poison'), the same collision as v0004; prefix འ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -210,7 +210,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "doing (imperfective)",
-  "note": "standard choice disputed: classical agreement gives ཀྱི after ད; many writers use གི after every verb",
+  "note": "DISPUTED: classical agreement gives ཀྱི after ད; many writers use གི after every verb",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -222,7 +222,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "knows (imperfective)",
-  "note": "standard choice disputed: classical agreement gives ཀྱི after ས; many writers use གི after every verb",
+  "note": "DISPUTED: classical agreement gives ཀྱི after ས; many writers use གི after every verb",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -234,7 +234,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "can (imperfective)",
-  "note": "standard choice disputed: classical agreement gives ཀྱི after བ; many writers use གི after every verb",
+  "note": "DISPUTED: classical agreement gives ཀྱི after བ; many writers use གི after every verb",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -246,7 +246,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "staying (imperfective)",
-  "note": "standard choice disputed: classical agreement gives ཀྱི after ད; many writers use གི after every verb",
+  "note": "DISPUTED: classical agreement gives ཀྱི after ད; many writers use གི after every verb",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -258,7 +258,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "saying (imperfective)",
-  "note": "standard choice disputed: classical agreement gives ཀྱི after ད; many writers use གི after every verb",
+  "note": "DISPUTED: classical agreement gives ཀྱི after ད; many writers use གི after every verb",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -270,7 +270,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "says (imperfective)",
-  "note": "standard choice disputed: classical agreement gives གྱི after ར; many writers use གི after every verb",
+  "note": "DISPUTED: classical agreement gives གྱི after ར; many writers use གི after every verb",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -282,7 +282,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "sleeping (imperfective)",
-  "note": "standard choice disputed: classical agreement gives གྱི after ལ; many writers use གི after every verb",
+  "note": "DISPUTED: classical agreement gives གྱི after ལ; many writers use གི after every verb",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -306,7 +306,7 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "going (imperfective)",
-  "note": "after an open syllable colloquial writing uses གི; ཀྱི is a hypercorrection",
+  "note": "DISPUTED: after an open syllable colloquial writing uses གི, but ཀྱི here follows the same 'one form after every verb' question as v0018; possibly a hypercorrection",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -738,7 +738,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "is it? (question)",
-  "note": "ending spelled as pronounced; spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: matches across a word boundary when the next word starts with པེ (e.g. ཡིན་པེ་ཅིང '… is Beijing', པེ་ཆ); question ending spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -750,7 +750,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "is it? (question)",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: matches across a word boundary when the next word starts with བེ (e.g. བེ་ཅོན 'club'); question ending spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -786,7 +786,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "is there? (question)",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: matches across a word boundary when the next word starts with པེ (e.g. ཡོད་པེ་ཅིང '… there is Beijing', པེ་ཆ); question ending spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -798,7 +798,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "is there? (question)",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: matches across a word boundary when the next word starts with བེ (e.g. བེ་ཅོན 'club'); question ending spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -834,7 +834,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "is it? (factual question)",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: matches across a word boundary when the next word starts with པེ (e.g. ཡོད་རེད་པེ་ཅིང 'is … Beijing' would become ཡོད་རེད་པས་ཅིང); question ending spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -846,7 +846,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "is there? (seen, question)",
-  "note": "standard choice disputed: classical form is འདུག་གམ; colloquial writing often has འདུག་གས",
+  "note": "DISPUTED: the classical form is འདུག་གམ; colloquial writing often has འདུག་གས",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -858,7 +858,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "is there? (seen, question)",
-  "note": "standard choice disputed (see འདུག་གེ)",
+  "note": "DISPUTED: the standard choice is open (see v0071, འདུག་གེ)",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -882,7 +882,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "is there? (seen, question)",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: དུག is also 'poison' (see v0004), and the row matches across a word boundary when the next word starts with གེ (e.g. གེ་སར); question ending spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -894,7 +894,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "because (it is)",
-  "note": "standard choice disputed: ཡིན་ཙང and ཡིན་ཚང both appear; written registers prefer ཡིན་སྟབས",
+  "note": "DISPUTED: ཡིན་ཙང and ཡིན་ཚང both appear; written registers prefer ཡིན་སྟབས",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -930,7 +930,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "well then; in that case",
-  "note": "standard choice disputed: classical spelling is འོ་ན; ཨོ་ན is very common in colloquial writing",
+  "note": "DISPUTED: the classical spelling is འོ་ན, but ཨོ་ན is so common in colloquial writing that it may be the preferred colloquial form (ཨོ is also the interjection 'oh'); unlike འོ་མ (v0344) and འོན་ཀྱང (v0402), whose འ spelling is not contested",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -966,7 +966,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "what",
-  "note": "standard choice disputed: ག་རེད (as if 'what is') is also seen in print",
+  "note": "AMBIGUOUS: also matches ཁྱོ་ག 'husband' + རེད (ཁྱོ་ག་རེད 'it is the husband'), and may be a contraction of ག་རེ་རེད 'what is it'; the standard choice is also disputed, since ག་རེད is seen in print",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -978,7 +978,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "what",
-  "note": "standard choice: ག་རེ is the most widespread written form",
+  "note": "AMBIGUOUS: ཀ ends many words (ལས་ཀ, ཕྱེད་ཀ, ཨ་མེ་རི་ཀ), so this also matches e.g. ལས་ཀ་རེ་རེ 'each job'; voiceless spelling of the first syllable",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1014,7 +1014,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "where",
-  "note": "standard choice disputed: ག་བར is also common",
+  "note": "DISPUTED: ག་བར is also common",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1026,7 +1026,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "where",
-  "note": "voiceless spelling of the first syllable",
+  "note": "AMBIGUOUS: ཀ ends many words (ལས་ཀ, ཕྱེད་ཀ, ཨ་མེ་རི་ཀ), so this also matches ཀ + པར 'photo; print'; voiceless spelling of the first syllable",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1050,7 +1050,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "how much; how many",
-  "note": "suffix ད dropped as in speech",
+  "note": "AMBIGUOUS: also matches ཁྱོ་ག 'husband' + plural ཚོ (ཁྱོ་ག་ཚོ 'husbands'); suffix ད dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1062,7 +1062,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "how much; how many",
-  "note": "standard choice disputed: ག་ཚད also appears in older writing",
+  "note": "DISPUTED: ག་ཚད also appears in older writing, which this convention does not rewrite",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1074,7 +1074,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "how much; how many",
-  "note": "voiceless spelling of the first syllable",
+  "note": "AMBIGUOUS: ཀ ends many words (ལས་ཀ, ཕྱེད་ཀ, ཨ་མེ་རི་ཀ), so this also matches ཀ + ཚོད 'about; estimate'; voiceless spelling of the first syllable",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1098,7 +1098,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "when",
-  "note": "voiceless spelling of the first syllable",
+  "note": "AMBIGUOUS: ཀ ends many words, so this also matches e.g. ལས་ཀ་དུས་ཚོད 'working hours'; voiceless spelling of the first syllable",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1146,7 +1146,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "how; what kind",
-  "note": "voiceless spelling of the first syllable",
+  "note": "AMBIGUOUS: ཀ ends many words, so this also matches e.g. ཨ་མེ་རི་ཀ་འདྲ 'like America'; voiceless spelling of the first syllable",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1206,7 +1206,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "which",
-  "note": "voiceless spelling of the first syllable",
+  "note": "AMBIGUOUS: ཀ ends many words, so this also matches ཀ + colloquial genitive or connective གི (e.g. ནོར་བུ་གླིང་ཀ་གི); voiceless spelling of the first syllable",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1440,18 +1440,6 @@
   "status": "auto"
  },
  {
-  "id": "v0121",
-  "variant": "ང་ཚོ་ཡི",
-  "standard": "ང་ཚོའི",
-  "dialect": "lhasa",
-  "kind": "pronoun",
-  "gloss_en": "our",
-  "note": "standard choice: contracted ཚོའི is the usual form; ཚོ་ཡི is literary/metrical",
-  "source": "ct-draft",
-  "license": "CC-BY-SA-4.0",
-  "status": "needs-native-review"
- },
- {
   "id": "v0122",
   "variant": "ང་ཚོ་གི",
   "standard": "ང་ཚོའི",
@@ -1518,7 +1506,7 @@
   "dialect": "lhasa",
   "kind": "pronoun",
   "gloss_en": "the two of them (hon.)",
-  "note": "prefix ག of གཉིས dropped",
+  "note": "AMBIGUOUS: ཉིས is also the combining form of 'two' in numbers, so this also matches ཁོང + ཉིས་བརྒྱ / ཉིས་སྟོང; prefix ག of གཉིས dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1530,7 +1518,7 @@
   "dialect": "lhasa",
   "kind": "pronoun",
   "gloss_en": "the two of us",
-  "note": "prefix ག of གཉིས dropped",
+  "note": "AMBIGUOUS: ཉིས is also the combining form of 'two' in numbers, so this also matches ང + ཉིས་བརྒྱ / ཉིས་སྟོང; prefix ག of གཉིས dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1542,7 +1530,7 @@
   "dialect": "lhasa",
   "kind": "pronoun",
   "gloss_en": "the two of us",
-  "note": "prefix ག of གཉིས dropped",
+  "note": "AMBIGUOUS: ཉིས is also the combining form of 'two' in numbers, so this also matches ང་ཚོ + ཉིས་བརྒྱ / ཉིས་སྟོང (e.g. ང་ཚོ་ཉིས་བརྒྱ་ཡོད 'we are two hundred'); prefix ག of གཉིས dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2190,7 +2178,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "young",
-  "note": "prefix ག dropped",
+  "note": "AMBIGUOUS: also matches conditional ན + ཞོན 'ride' (e.g. རྟ་ཡོད་ན་ཞོན 'if there is a horse, ride'); prefix ག dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2370,7 +2358,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "clean",
-  "note": "prefix ག dropped as in speech",
+  "note": "AMBIGUOUS: also matches ཡིན་ཙང 'because' + negation མ (e.g. ཡིན་ཙང་མ་འགྲོ); prefix ག dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2586,7 +2574,7 @@
   "dialect": "lhasa",
   "kind": "honorific",
   "gloss_en": "older sister; miss (address)",
-  "note": "standard choice disputed; ཨ་ཅེ may be preferred by some writers",
+  "note": "DISPUTED: ཨ་ཅེ may be preferred by some writers",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2622,7 +2610,7 @@
   "dialect": "lhasa",
   "kind": "honorific",
   "gloss_en": "sir; respected person",
-  "note": "standard choice disputed: may also represent སྐུ་ཞོགས; spelled as pronounced; attestation not yet checked",
+  "note": "DISPUTED: ཀུ་ཤོ is usually written as pronounced; that its etymological spelling is སྐུ་ཞབས needs checking; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2658,7 +2646,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "English (language)",
-  "note": "standard choice disputed: ཨིན་ཇི is widespread in exile writing, དབྱིན་ཇི in Tibet",
+  "note": "DISPUTED: ཨིན་ཇི is widespread in exile writing, དབྱིན་ཇི in Tibet",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2682,7 +2670,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "car (from 'motor')",
-  "note": "standard choice disputed; ཊ reflects the retroflex of the source",
+  "note": "DISPUTED: ཊ reflects the retroflex of the source, but མོ་ཏ is also written; the row also matches across word boundaries (མོ ends words such as ཉིན་མོ)",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2695,18 +2683,6 @@
   "kind": "loanword",
   "gloss_en": "car (from 'motor')",
   "note": "spelling closer to English 'motor'",
-  "source": "ct-draft",
-  "license": "CC-BY-SA-4.0",
-  "status": "needs-native-review"
- },
- {
-  "id": "v0226",
-  "variant": "ཨོ་ཀེ",
-  "standard": "ཨོ་ཁེ",
-  "dialect": "lhasa",
-  "kind": "loanword",
-  "gloss_en": "OK",
-  "note": "standard choice disputed; no established spelling known",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2730,7 +2706,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "doctor (traditional)",
-  "note": "vowel sign dropped",
+  "note": "DISPUTED: ཨམ་ཆི is itself a widespread spelling (especially in Himalayan usage); standard choice open",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2742,7 +2718,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "Chinese cabbage (from Chinese báicài)",
-  "note": "standard choice disputed",
+  "note": "DISPUTED: པེ་ཚལ is also common",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2778,7 +2754,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "chili pepper",
-  "note": "standard choice disputed: both spellings common",
+  "note": "DISPUTED: both spellings are common",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2790,7 +2766,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "potato",
-  "note": "standard choice disputed: ཞོག་ཁོག also common",
+  "note": "DISPUTED: ཞོག་ཁོག is also common",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2838,7 +2814,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "Chengdu",
-  "note": "standard follows the Chinese transliteration scheme used in Tibet; needs checking",
+  "note": "DISPUTED: the standard follows the Chinese transliteration scheme used in Tibet; needs checking",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2850,7 +2826,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "Chengdu",
-  "note": "standard follows the Chinese transliteration scheme used in Tibet; needs checking",
+  "note": "DISPUTED: the standard follows the Chinese transliteration scheme used in Tibet; needs checking",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2862,7 +2838,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "America",
-  "note": "standard choice disputed; colloquial ཨ་རི is a separate word and is not mapped",
+  "note": "DISPUTED: standard choice open; colloquial ཨ་རི is a separate word and is not mapped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2874,7 +2850,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "Delhi",
-  "note": "retroflex spelling; standard choice disputed",
+  "note": "DISPUTED: ཌི་ལི is a retroflex spelling that is also used; standard choice open",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2958,7 +2934,7 @@
   "dialect": "lhasa",
   "kind": "place-name",
   "gloss_en": "Potala",
-  "note": "Sanskritized long vowel; standard choice open",
+  "note": "DISPUTED: པོ་ཏཱ་ལ is a legitimate Sanskritized spelling (Sanskrit Potala) used in literary writing, which this convention does not rewrite",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2994,7 +2970,7 @@
   "dialect": "lhasa",
   "kind": "place-name",
   "gloss_en": "Barkhor",
-  "note": "standard choice disputed: བར་འཁོར also seen",
+  "note": "DISPUTED: བར་འཁོར is also seen",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3006,7 +2982,7 @@
   "dialect": "lhasa",
   "kind": "place-name",
   "gloss_en": "Barkhor",
-  "note": "standard choice disputed",
+  "note": "DISPUTED: standard choice open between བར་སྐོར and བར་འཁོར",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3054,7 +3030,7 @@
   "dialect": "lhasa",
   "kind": "place-name",
   "gloss_en": "Tsetang",
-  "note": "suffix ད dropped; standard choice should be checked",
+  "note": "DISPUTED: རྩེ་ཐང may be the common, and perhaps official, spelling of Tsetang; the direction of this row needs checking",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3066,7 +3042,7 @@
   "dialect": "lhasa",
   "kind": "place-name",
   "gloss_en": "Tsetang",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "DISPUTED: the standard depends on v0255 (རྩེད་ཐང or རྩེ་ཐང); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3186,7 +3162,7 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "twenty",
-  "note": "twenty is ཉི་ཤུ, not 'two-ten'",
+  "note": "AMBIGUOUS: also matches གཉིས 'two; both' followed by a number that starts with བཅུ (e.g. ཁོང་གཉིས་བཅུ་…); twenty is ཉི་ཤུ, not 'two-ten'",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3222,10 +3198,10 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "fifteen",
-  "note": "fifteen is written བཅོ་ལྔ",
+  "note": "AMBIGUOUS: inside a compound number written without its connective (e.g. བཞི་བཅུ་ལྔ '45') this is not 'fifteen'; fifteen is written བཅོ་ལྔ",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0270",
@@ -3234,10 +3210,10 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "eighteen",
-  "note": "eighteen is written བཅོ་བརྒྱད",
+  "note": "AMBIGUOUS: inside a compound number written without its connective (e.g. བཞི་བཅུ་བརྒྱད '48') this is not 'eighteen'; eighteen is written བཅོ་བརྒྱད",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0271",
@@ -3246,10 +3222,10 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "eleven",
-  "note": "prefix ག dropped",
+  "note": "AMBIGUOUS: also a valid phrase with the colloquial indefinite ཅིག ('a ten; about ten'); prefix ག dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0272",
@@ -3270,7 +3246,7 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "two hundred",
-  "note": "two hundred is written ཉིས་བརྒྱ",
+  "note": "AMBIGUOUS: also matches a word ending in གཉིས 'two; both' (ཁོང་གཉིས, བཅུ་གཉིས) followed by བརྒྱ 'hundred'; two hundred is written ཉིས་བརྒྱ",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3282,7 +3258,7 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "three hundred",
-  "note": "three hundred is written སུམ་བརྒྱ",
+  "note": "AMBIGUOUS: also matches a word ending in གསུམ 'three' (ཁོང་ཚོ་གསུམ, བཅུ་གསུམ) followed by བརྒྱ 'hundred'; three hundred is written སུམ་བརྒྱ",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3534,7 +3510,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "tomorrow",
-  "note": "suffix ན dropped as in speech",
+  "note": "AMBIGUOUS: also matches ཁ་སང 'yesterday' + ཉི་མ 'sun; day' (e.g. ཁ་སང་ཉི་མ་…); suffix ན dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3546,7 +3522,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "tomorrow",
-  "note": "extra suffix ས",
+  "note": "AMBIGUOUS: also matches པ་སངས 'Friday' + ཉིན 'day' (e.g. གཟའ་པ་སངས་ཉིན 'on Friday'); extra suffix ས",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3774,7 +3750,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "time",
-  "note": "suffix ས dropped",
+  "note": "AMBIGUOUS: also matches terminative དུ + ཚོད (e.g. སྔོན་དུ་ཚོད་དཔག 'estimate beforehand'); suffix ས dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3906,7 +3882,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "child",
-  "note": "standard choice disputed: ཕྲུག་གུ is very common in print",
+  "note": "DISPUTED: ཕྲུག་གུ is very common in print",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3942,7 +3918,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "pen",
-  "note": "standard choice disputed: སྨྱུག་གུ also appears in dictionaries",
+  "note": "DISPUTED: སྨྱུག་གུ also appears in dictionaries",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3966,7 +3942,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "green",
-  "note": "standard choice disputed: ལྗང་གུ is also an accepted spelling",
+  "note": "DISPUTED: ལྗང་གུ is also an accepted spelling",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3978,7 +3954,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "slowly; gently (as in ག་ལེ་ཕེབས)",
-  "note": "standard choice disputed: ཀ་ལེ and ག་ལེ are both widespread",
+  "note": "DISPUTED: ཀ་ལེ and ག་ལེ are both widespread",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4074,7 +4050,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "meat pastry",
-  "note": "standard choice disputed; spelled as pronounced; attestation not yet checked",
+  "note": "DISPUTED: standard choice open (ཤ་བག་ལེབ or ཤ་ཕག་ལེབ); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4098,7 +4074,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "meat pastry",
-  "note": "standard choice disputed",
+  "note": "DISPUTED: standard choice open (ཤ་བག་ལེབ or ཤ་ཕག་ལེབ)",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4110,7 +4086,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "flat bread",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: both syllables are very common (nominalizer བ; ལེ begins ལེ་ཚན, ལེ་ལན), so this matches across word boundaries; spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4122,7 +4098,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "milk",
-  "note": "ཨ written for འ",
+  "note": "ཨ written for འ; འོ་མ is the established spelling in both literary and colloquial writing and is not contested (contrast v0078)",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "auto"
@@ -4272,37 +4248,13 @@
   "status": "auto"
  },
  {
-  "id": "v0357",
-  "variant": "ཁང་བ",
-  "standard": "ཁང་པ",
-  "dialect": "lhasa",
-  "kind": "common-word",
-  "gloss_en": "house",
-  "note": "established spelling is ཁང་པ",
-  "source": "ct-draft",
-  "license": "CC-BY-SA-4.0",
-  "status": "needs-native-review"
- },
- {
-  "id": "v0358",
-  "variant": "ཆར་བ",
-  "standard": "ཆར་པ",
-  "dialect": "lhasa",
-  "kind": "common-word",
-  "gloss_en": "rain",
-  "note": "established spelling is ཆར་པ; ཆར་བ also seen",
-  "source": "ct-draft",
-  "license": "CC-BY-SA-4.0",
-  "status": "needs-native-review"
- },
- {
   "id": "v0359",
   "variant": "དགའ་བོ",
   "standard": "དགའ་པོ",
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "fond of; liking",
-  "note": "standard choice disputed",
+  "note": "DISPUTED: དགའ་བོ is a valid classical spelling (བོ after འ); colloquial writing has དགའ་པོ",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4326,19 +4278,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "cute; lovely",
-  "note": "standard choice disputed",
-  "source": "ct-draft",
-  "license": "CC-BY-SA-4.0",
-  "status": "needs-native-review"
- },
- {
-  "id": "v0362",
-  "variant": "གསར་བ",
-  "standard": "གསར་པ",
-  "dialect": "lhasa",
-  "kind": "common-word",
-  "gloss_en": "new",
-  "note": "established spelling is གསར་པ",
+  "note": "DISPUTED: the established colloquial spelling is སྙིང་རྗེ་པོ, but the agreement rule gives བོ after an open syllable",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4362,7 +4302,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "alone; only one",
-  "note": "standard choice disputed: both spellings occur",
+  "note": "AMBIGUOUS: also matches གཅིག + བུ 'son' or བུ་མོ 'girl' (e.g. བུ་གཅིག་བུ་མོ་གཅིག 'one son and one daughter'); the standard choice is also disputed, as both spellings occur",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4422,7 +4362,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "strange",
-  "note": "standard choice disputed",
+  "note": "DISPUTED: ཡ་མཚན་བོ also occurs; standard choice open",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4470,7 +4410,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "study",
-  "note": "extra suffix ས",
+  "note": "AMBIGUOUS: སྦྱོངས is the imperative of སྦྱོང, so སློབ་སྦྱོངས 'study!' is a valid form; otherwise an extra suffix ས",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4680,18 +4620,6 @@
   "status": "auto"
  },
  {
-  "id": "v0391",
-  "variant": "བདེ་བོ",
-  "standard": "བདེ་པོ",
-  "dialect": "lhasa",
-  "kind": "typo",
-  "gloss_en": "well; fine",
-  "note": "established spelling is བདེ་པོ",
-  "source": "ct-draft",
-  "license": "CC-BY-SA-4.0",
-  "status": "needs-native-review"
- },
- {
   "id": "v0392",
   "variant": "དགོངས་དགས",
   "standard": "དགོངས་དག",
@@ -4818,7 +4746,7 @@
   "dialect": "lhasa",
   "kind": "typo",
   "gloss_en": "however",
-  "note": "ཨ written for འ",
+  "note": "ཨ written for འ; འོན་ཀྱང is the established spelling and is not contested (contrast v0078)",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "auto"
