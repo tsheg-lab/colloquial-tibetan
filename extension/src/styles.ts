@@ -79,7 +79,9 @@ export const RESULT_CSS = `
 export const POPOVER_CSS = `
 :host { all: initial; }
 .ct-root.ct-pop {
-  position: fixed; z-index: 2147483647; width: 360px; max-width: calc(100vw - 16px);
+  position: fixed; z-index: 2147483647; inset: auto; margin: 0; box-sizing: border-box;
+  width: 360px; height: auto; max-width: calc(100vw - 16px);
+  user-select: none; -webkit-user-select: none;
   max-height: min(70vh, 520px); display: flex; flex-direction: column; overflow: hidden;
   background: var(--ct-bg); color: var(--ct-fg); border: 1px solid var(--ct-border);
   border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.28);

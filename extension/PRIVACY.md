@@ -15,10 +15,15 @@ it _could_ read it. This is what it actually does:
 - It **does not read, scan, store or send page content.** It does not look at the page text at
   all until you act. It does not scan pages, collect links, read forms, cookies, history or
   anything else, and it ignores text boxes and editable fields.
-- The only page text it touches is **the text you select, or the single word you point at while
-  holding the hover key** (and the few characters of the same line next to that word, so that a
-  word split by markup is found whole). That text is analysed **on your device**, by code and
-  data bundled inside the extension, and the result is shown in a popover on the page.
+- The only page text it touches is **the text you select, or the word you point at while holding
+  the hover key**. For a selection that is exactly the selected text. For hover it reads a small
+  window of the page around the pointer so that it can find the word you point at, also when markup
+  splits it (`<b>ཡོ</b>་རེ`): up to 512 characters on each side of the pointer in the text node under
+  it, plus (only where that reaches the edge of the node) up to 256 characters in total on each side
+  from the neighbouring inline text nodes of the same line. It looks for the word in that window
+  and shows only that word. That text is analysed **on your
+  device**, by code and data bundled inside the extension, and the result is shown in a popover on
+  the page.
 - That text is **not saved, logged or sent anywhere**. It lives in the page's memory only while the
   popover is shown, and is gone when the popover closes or the page is closed.
 - The extension makes **no network requests** of any kind: the code contains no network calls
@@ -31,8 +36,10 @@ access**: "On click" or "On specific sites".
 
 ## What it stores
 
-Only your three settings, using the browser's `chrome.storage` (`sync` if you are signed in to
-Chrome with sync on, so Chrome may copy them between your devices; otherwise `local`):
+Only your three settings, using the browser's `chrome.storage.sync` (if you are signed in to Chrome
+with sync on, Chrome may copy them between your devices). Only if `sync` is not available (it throws
+an error) does the extension use `chrome.storage.local` instead, which stays on this device. The
+three settings are:
 
 - whether the extension is enabled,
 - whether hover mode is on,

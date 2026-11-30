@@ -48,12 +48,16 @@ actually does.
   paragraph) or select all with Ctrl/Cmd+A. You can also _extend_ an existing selection with
   Shift+arrow keys (Chrome does not start a selection from a text cursor on ordinary pages, so
   Shift+arrows alone does nothing). A popover appears next to the visible part of the selection.
-  Up to about 200 syllables are analysed; longer selections say "Showing first N words". The card
+  Select all followed by copy copies only the page's text: the card is not selectable and never
+  ends up on the clipboard. Up to about 200 syllables are analysed; longer selections say "Showing first N words". The card
   is always inside the window; if its content is taller than 70% of the window it scrolls inside.
 - **Hover**: hold the hover key and point at a Tibetan word. The popover shows the word under the
   pointer. The hover key is **Alt** (Option on macOS) by default and can be changed in the toolbar
   popup to **Shift**, **Ctrl** or **no key** (the last can be annoying on pages with a lot of
-  Tibetan). Hover can also be turned off there.
+  Tibetan). Hover can also be turned off there. Hover is also the way to look up **link text**:
+  Chrome does not let a mouse drag select the text of a link (the drag starts dragging the link),
+  so hold the key and point at it instead. Pointing exactly at the tsheg after a word shows that
+  word (the one before the tsheg).
   - _Windows caveat (not tested):_ on Windows a lone press and release of Alt can move focus to the
     browser's menu or toolbar, and on some Linux desktops Alt+drag moves windows. If Alt gets in the
     way, choose Shift or Ctrl in the popup. We have not been able to test on Windows or ChromeOS.
@@ -106,7 +110,9 @@ in Chrome: `chrome://extensions` > Details > **Site access** > "On click" or "On
 
 There is no background page or service worker, and none of `tabs`, `activeTab`, `scripting`,
 `webRequest`, `cookies` or `history`. The popover lives in a closed Shadow DOM so the page cannot
-read it and its styles cannot leak. (While a popover is open, a page script can see that an element
+read it and its styles cannot leak, and it is shown in the browser's top layer (`popover="manual"`,
+Chrome 114 or later), so page CSS such as `transform` or `filter` on `*` or `html` cannot move it
+out of the window. (While a popover is open, a page script can see that an element
 called `colloquial-tibetan-popover` exists; it cannot read what is in it.) The extension uses the
 default Manifest V3 content security policy.
 

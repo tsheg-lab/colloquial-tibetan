@@ -6,8 +6,8 @@ import { RESULT_CSS, THEME_CSS } from "./styles";
 
 const EXAMPLE = "ཁོང་ཡོ་རེ། དེ་རིང་གནམ་གཤིས་ཡག་པོ་འདུག";
 const POPUP_CSS = `
-body { margin: 0; width: 380px; background: var(--ct-bg, #fff); }
-.ct-root { background: var(--ct-bg); padding: 12px 14px; min-height: 100%; }
+body { margin: 0; width: 380px; background: var(--ct-bg); color-scheme: light dark; }
+#app { padding: 12px 14px; }
 .p-head h1 { margin: 0; font-size: 16px; color: var(--ct-accent); }
 .p-sub { margin: 0 0 10px; color: var(--ct-muted); font-size: 12px; }
 .p-sec { margin: 0 0 12px; }

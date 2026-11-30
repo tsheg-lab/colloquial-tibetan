@@ -3,6 +3,15 @@
  * page scripts cannot reach it and its styles cannot leak out. Styles are applied with a
  * constructable stylesheet (not subject to the page's inline-style CSP), with a <style> fallback.
  *
+ * Top layer: the card is a `popover="manual"` element shown with `showPopover()` (Chrome 114+),
+ * so it is rendered above everything, outside the page's stacking and containing-block rules: a
+ * hostile `* { transform: ... !important }` or `html { filter: ... }` cannot move it off screen.
+ * The host also carries inline `!important` declarations, for the case where the top layer is not
+ * available (the card is then plain `position: fixed`).
+ *
+ * Not selectable: select-all followed by copy must not put the card's text on the clipboard, so
+ * the host and the card are `user-select: none`.
+ *
  * Placement guarantee: the card is always fully inside the viewport, whatever the size and
  * position of the selection (see `placeCard`). If the content is taller than the room available,
  * the card is capped at 70% of the viewport height and its body scrolls.
@@ -17,6 +26,35 @@ import { h, renderFooter, renderResult, summarize } from "./render";
 import { POPOVER_CSS, RESULT_CSS, THEME_CSS } from "./styles";
 
 export const HOST_TAG = "colloquial-tibetan-popover";
+/**
+ * Inline and `!important`, so the page's author rules (even `!important` ones such as
+ * `* { transform: translateZ(0) !important }`) cannot turn the host into the containing block of
+ * the fixed card, hide it, or make its text selectable.
+ */
+export const HOST_STYLE = [
+  "all: initial",
+  "display: block",
+  "position: static",
+  "transform: none",
+  "translate: none",
+  "rotate: none",
+  "scale: none",
+  "filter: none",
+  "backdrop-filter: none",
+  "perspective: none",
+  "contain: none",
+  "container-type: normal",
+  "content-visibility: visible",
+  "will-change: auto",
+  "mask: none",
+  "clip-path: none",
+  "opacity: 1",
+  "visibility: visible",
+  "user-select: none",
+  "-webkit-user-select: none",
+]
+  .map((d) => `${d} !important`)
+  .join("; ");
 const CSS = THEME_CSS + RESULT_CSS + POPOVER_CSS;
 const MARGIN = 8;
 const MAX_HEIGHT = 520;
@@ -105,9 +143,13 @@ export class Popover {
   }
 
   private ensure(doc: Document): ShadowRoot {
-    if (this.shadow && this.host?.isConnected) return this.shadow;
+    if (this.shadow && this.host) {
+      // The page may have removed the host: put the same one back (styles and live region intact).
+      if (!this.host.isConnected) doc.documentElement.append(this.host);
+      return this.shadow;
+    }
     const host = doc.createElement(HOST_TAG);
-    host.style.cssText = "all: initial; display: block; position: static;";
+    host.style.cssText = HOST_STYLE;
     const shadow = host.attachShadow({ mode: "closed" });
     try {
       const sheet = new CSSStyleSheet();
@@ -146,12 +188,18 @@ export class Popover {
       body,
       renderFooter(doc),
     );
+    card.setAttribute("popover", "manual");
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-label", "Colloquial Tibetan: spelling, pronunciation and meaning");
     card.tabIndex = -1;
     card.style.visibility = "hidden";
     shadow.append(card);
     this.card = card;
+    try {
+      (card as HTMLElement & { showPopover?: () => void }).showPopover?.();
+    } catch {
+      // no top layer (older Chrome): the card stays a plain fixed element
+    }
     this.reanchor = opts.reanchor;
     this.place(doc, opts.anchor);
     // A body that scrolls must be reachable from the keyboard (older Chrome does not do it itself).
@@ -193,6 +241,7 @@ export class Popover {
       height: doc.documentElement.clientHeight || doc.defaultView?.innerHeight || 768,
     };
     card.style.maxHeight = `${Math.round(maxCardHeight(vp.height))}px`;
+    card.style.maxWidth = `${Math.max(0, vp.width - 2 * MARGIN)}px`;
     const p = placeCard(anchor, { width: card.offsetWidth, height: card.offsetHeight }, vp);
     card.style.top = `${Math.round(p.top)}px`;
     card.style.left = `${Math.round(p.left)}px`;

@@ -56,7 +56,7 @@ the user selects or hovers on a web page.
 
   > The extension's single purpose is to show the spelling, pronunciation and meaning of Tibetan
   > text on web pages. Tibetan text appears on any website (news, Wikipedia, social media, learning
-  > sites, PDFs rendered in the browser), so the content script has to be present on all pages.
+  > sites), so the content script has to be present on all pages.
   > The script does not read, collect, store or transmit page content. It does nothing until the
   > user selects text or holds the hover key over a word; it then analyses only that selected or
   > hovered text, locally in the page, with data bundled in the extension, and shows the result in
@@ -83,15 +83,17 @@ the user selects or hovers on a web page.
 ## Assets still needed
 
 - Icon 128x128: `public/icons/icon-128.png` (included).
-- At least one screenshot, 1280x800 or 640x400. `docs/images/extension.png` is a retina crop made in
-  a sandbox **without a Tibetan font**, so its glyphs are poor. Retake it on a machine with a Tibetan
-  font before submitting.
+- At least one screenshot, 1280x800 or 640x400. `docs/images/extension.png` is a retina crop of a
+  made-up test page, taken with the open-licensed Noto Serif Tibetan font (SIL OFL 1.1) injected into
+  that page only (`--font` in the e2e test), so the glyphs are proper. It is smaller than the
+  required size and shows a test page, not a real site: retake it at 1280x800 (ideally on a real
+  Tibetan page) before submitting.
 - Optional: small promo tile 440x280.
 
 ## Before publishing (owner checklist)
 
 1. Create the developer account and decide the publisher name/contact email (not set up by the builders).
-2. Retake screenshots with a proper Tibetan font; test on Windows, macOS and ChromeOS.
+2. Retake the screenshot at 1280x800; test on Windows, macOS and ChromeOS.
 3. Ideally have a native speaker review the spelling table and the pronunciations shown by default.
 4. Replace the version in `package.json` and `public/manifest.json` (they must match; a test checks it),
    run `pnpm --filter @colloquial-tibetan/extension package` and upload
@@ -114,8 +116,8 @@ some users' trust, even though the extension does not read page content. A possi
   demand (this needs a background service worker, the `contextMenus` and `scripting` permissions,
   and a bit of message passing);
 - **the cost**: hover would be lost (nothing is on the page until the user acts), selection would
-  need one extra step (a menu click or key press) instead of showing at once, and iframes and PDFs
-  would behave differently. The current bundle would mostly be reused.
+  need one extra step (a menu click or key press) instead of showing at once, and iframes would
+  behave differently. The current bundle would mostly be reused.
 
 Which trade-off is right (convenience, or a smaller permission footprint) is the owner's call. The
 builders did not change the design because that choice changes the product.

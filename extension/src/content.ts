@@ -122,6 +122,18 @@ function caretAt(x: number, y: number): Caret | null {
   return null;
 }
 
+type Word = NonNullable<ReturnType<typeof wordAcross<Text>>>;
+
+/** Rectangles where the pointer counts as "on the word": the word and the tsheg right after it. */
+function hitRects(word: Word): DOMRect[] {
+  const range = document.createRange();
+  range.setStart(word.from.node, word.from.offset);
+  const end = word.to.node;
+  const afterTsheg = end.data.charAt(word.to.offset) === "་";
+  range.setEnd(end, word.to.offset + (afterTsheg ? 1 : 0));
+  return Array.from(range.getClientRects());
+}
+
 function hoverAt(x: number, y: number): void {
   if (!settings.enabled || !settings.hover) return;
   const el = document.elementFromPoint(x, y);
@@ -132,21 +144,35 @@ function hoverAt(x: number, y: number): void {
   const near = caret.node.substringData(Math.max(0, caret.offset - 1), 2);
   if (!hasTibetan(near)) return;
 
-  // The word may continue in neighbouring inline elements (`<b>ཡོ</b>་རེ`): gather a bounded run.
-  const run = gatherRun(caret.node, caret.offset);
   const engine = getEngine(); // first Tibetan hover on this page: data is parsed here
-  const word = wordAcross(run.pieces, run.index, caret.offset, (r) => engine.segmentRaw(r));
-  if (!word) return;
-
-  // The caret position snaps to the nearest character even in empty space: check the pointer is
-  // really over the word.
+  // The caret snaps to the nearest character boundary, so over a tsheg it may sit just after it:
+  // then also try the position before the tsheg (the word that precedes it).
+  const offsets = [caret.offset];
+  if (caret.offset > 0 && caret.node.data.charAt(caret.offset - 1) === "་") {
+    offsets.push(caret.offset - 1);
+  }
+  let found: { word: Word; over: DOMRect } | undefined;
+  for (const offset of offsets) {
+    // The word may continue in neighbouring inline elements (`<b>ཡོ</b>་རེ`): gather a bounded run.
+    const run = gatherRun(caret.node, offset);
+    const w = wordAcross(run.pieces, run.index, offset, (r) => engine.segmentRaw(r));
+    if (!w) continue;
+    // The caret position snaps to the nearest character even in empty space: check the pointer is
+    // really over the word (or over the tsheg that follows it).
+    const hit = hitRects(w);
+    const over = hit.find(
+      (r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2,
+    );
+    if (over) {
+      found = { word: w, over };
+      break;
+    }
+  }
+  if (!found) return;
+  const { word, over } = found;
   const range = document.createRange();
   range.setStart(word.from.node, word.from.offset);
   range.setEnd(word.to.node, word.to.offset);
-  const over = Array.from(range.getClientRects()).find(
-    (r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2,
-  );
-  if (!over) return;
 
   const key = `${word.text}@${Math.round(over.left)},${Math.round(over.top)}`;
   if (key === hoverKey && popover.isOpen) return;
@@ -194,7 +220,9 @@ function onMouseMove(e: MouseEvent): void {
 
 function onKeyDown(e: KeyboardEvent): void {
   if (e.key === "Escape" && popover.isOpen) {
+    // The card handled this Esc: the page's own handlers (closing a modal, say) should not also see it.
     hide();
+    e.stopPropagation();
     return;
   }
   // The hover key pressed while the pointer rests on a word: no mouse movement is needed.

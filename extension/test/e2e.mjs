@@ -82,6 +82,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const userDataDir = mkdtempSync(join(tmpdir(), "ct-e2e-"));
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 const context = await chromium.launchPersistentContext(userDataDir, {
+  permissions: ["clipboard-read", "clipboard-write"],
   headless: !headed,
   channel: headed ? undefined : "chromium",
   args: [
@@ -171,6 +172,27 @@ async function waitPopover(page, pred = () => true, ms = 3000) {
     await sleep(100);
   }
   return s ?? (await popoverState(page));
+}
+
+/**
+ * Ctrl+A, then wait until the keyboard-opened card has focus. (A plain wait for "a popover is
+ * open" can be satisfied by a leftover mouse-opened one while the keyboard one is still coming,
+ * which then shows up later and gets in the way of the next step.)
+ */
+async function selectAllAndWait(page, ms = 4000) {
+  await page.keyboard.press("Control+A");
+  const end = Date.now() + ms;
+  let st;
+  while (Date.now() < end) {
+    st = await popoverState(page);
+    const focused = await page.evaluate(
+      () => document.activeElement?.localName === "colloquial-tibetan-popover",
+    );
+    st.focused = focused;
+    if (st.open && st.box && focused) return st;
+    await sleep(100);
+  }
+  return st ?? (await popoverState(page));
 }
 
 const VIEW = { width: 900, height: 700 };
@@ -412,12 +434,11 @@ try {
   ]) {
     await scrollTo(y);
     await page.mouse.click(870, 300); // focus the page body, collapse selection
-    await page.keyboard.press("Control+A");
-    s = await waitPopover(page, () => true, 4000);
+    s = await selectAllAndWait(page);
     check(
       `Ctrl+A at the ${name}: the popover is inside the viewport`,
       s.open && inView(s.box),
-      boxStr(s),
+      `${boxStr(s)} open=${s.open} focused=${s.focused} ${s.text.slice(0, 60)}`,
     );
     await page.keyboard.press("Escape");
     await sleep(100);
@@ -503,8 +524,7 @@ try {
     (await activeTag()) === "focus-link",
     await activeTag(),
   );
-  await page.keyboard.press("Control+A");
-  s = await waitPopover(page, () => true, 4000);
+  s = await selectAllAndWait(page);
   check("Ctrl+A again opens it", s.open);
   await page.keyboard.press("Escape");
   await sleep(150);
@@ -683,6 +703,154 @@ try {
   await page.evaluate(() => document.getElementById("huge").remove());
   await scrollTo(0);
   await sleep(150);
+
+  // 7g. Select all, then copy: the clipboard holds the page's text, never the popover's.
+  await scrollTo(0);
+  await page.mouse.click(870, 650);
+  s = await selectAllAndWait(page);
+  check("Ctrl+A with the card open: popover is shown", s.open);
+  const pageSelection = await page.evaluate(() => window.getSelection().toString());
+  await page.keyboard.press("Control+C");
+  await sleep(300);
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  // Chrome also copies the value of the fixture's <textarea>, which `getSelection().toString()` leaves out.
+  const taValue = await page.evaluate(() => document.getElementById("ta").value);
+  const squeeze = (t) => t.replace(/\s+/g, "");
+  const expected = squeeze(pageSelection);
+  const copied = squeeze(clip).replace(squeeze(taValue), "");
+  check(
+    "Ctrl+A, Ctrl+C copies the page text without the popover's text",
+    clip.length > 100 &&
+      !/Machine-generated, not reviewed|Normalized spelling|Data CC BY-SA|Colloquial Tibetan:/i.test(
+        clip,
+      ) &&
+      copied === expected,
+    `clipboard ${clip.length} chars, selection ${pageSelection.length} chars (${copied.length} vs ${expected.length} without whitespace); has card text: ${/not reviewed/i.test(clip)}`,
+  );
+  await page.keyboard.press("Escape");
+  await page.mouse.click(870, 650);
+
+  // 7h. Hostile page CSS must not push the card out of the viewport or hide it.
+  await page.addStyleTag({
+    content:
+      "* { transform: translateZ(0) !important; filter: blur(0px) !important; will-change: transform !important; contain: paint !important }" +
+      "html { filter: brightness(1) !important; perspective: 100px !important; transform: scale(1) !important }" +
+      "colloquial-tibetan-popover { transform: translateY(5000px) !important; display: none !important; opacity: 0 !important }",
+  });
+  await scrollTo(0);
+  const hostile = await rectOf(page, "phrase", "དཔེ་ཆ་ཡོ་རེ");
+  await dragSelect(page, hostile);
+  s = await waitPopover(page);
+  check(
+    "hostile page CSS (transform/filter/contain on * and html): the popover is inside the viewport",
+    s.open && inView(s.box),
+    boxStr(s),
+  );
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => {
+    // remove the hostile style tag added above (the last <style> of the document)
+    const styles = document.querySelectorAll("style");
+    styles[styles.length - 1]?.remove();
+  });
+  await sleep(100);
+
+  // 7i. A narrow viewport (a small window, or 200 to 250 % page zoom): the card fits.
+  await page.setViewportSize({ width: 320, height: 560 });
+  await sleep(200);
+  await page.evaluate(() => document.getElementById("phrase").scrollIntoView({ block: "center" }));
+  await sleep(100);
+  const narrow = await rectOf(page, "phrase", "དཔེ་ཆ་ཡོ་རེ");
+  await dragSelect(page, narrow, [300, 20]);
+  s = await waitPopover(page);
+  check(
+    "320 px wide viewport: the card fits inside it with a margin",
+    s.open && inView(s.box, { width: 320, height: 560 }) && s.box.width <= 320 - 16 + 0.5,
+    boxStr(s),
+  );
+  await page.keyboard.press("Escape");
+  await page.mouse.click(300, 20);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await sleep(200);
+
+  // 7j. Esc: the page's handlers only see it when the card did not use it.
+  await page.evaluate(() => {
+    window.__esc = 0;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") window.__esc++;
+    });
+  });
+  await scrollTo(0);
+  await dragSelect(page, phrase);
+  s = await waitPopover(page);
+  await page.keyboard.press("Escape");
+  await sleep(150);
+  const escWithCard = await page.evaluate(() => window.__esc);
+  check(
+    "Esc that closes the card does not reach the page's handlers",
+    s.open && !(await popoverState(page)).open && escWithCard === 0,
+    `open=${s.open} page saw Esc ${escWithCard} times`,
+  );
+  await page.keyboard.press("Escape");
+  await sleep(100);
+  check(
+    "Esc with no card open still reaches the page",
+    (await page.evaluate(() => window.__esc)) === 1,
+  );
+
+  // 7k. The page removes the popover element: the next selection shows it again.
+  await dragSelect(page, phrase);
+  s = await waitPopover(page);
+  await page.evaluate(() => document.querySelector("colloquial-tibetan-popover")?.remove());
+  await sleep(100);
+  check("the page removed the popover element", !(await popoverState(page)).open);
+  await dragSelect(page, phrase);
+  s = await waitPopover(page);
+  check("... and the next selection attaches it again", s.open && inView(s.box), boxStr(s));
+  await page.keyboard.press("Escape");
+  await sleep(100);
+
+  // 7l. Hover exactly on a tsheg between two words shows the word before it.
+  await page.evaluate(() => {
+    const d = document.createElement("div");
+    d.id = "tsheg";
+    d.textContent = "ཁོང་ཡོ་རེ";
+    d.style.cssText =
+      "position:fixed;top:300px;left:100px;margin:0;padding:0;background:#fff;color:#000;font:48px/1.5 sans-serif;z-index:5";
+    document.body.append(d);
+  });
+  {
+    const t = await page.evaluate(() => {
+      const n = document.getElementById("tsheg").firstChild;
+      const r = document.createRange();
+      r.setStart(n, 3);
+      r.setEnd(n, 4); // the tsheg after ཁོང
+      const b = r.getBoundingClientRect();
+      return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+    });
+    const ty = (t.top + t.bottom) / 2;
+    await page.keyboard.down("Alt");
+    for (const [name, tx] of [
+      ["left half", t.left + (t.right - t.left) * 0.25],
+      ["right half", t.left + (t.right - t.left) * 0.75],
+    ]) {
+      await page.mouse.move(20, 20);
+      await page.mouse.move(tx - 1, ty);
+      await page.mouse.move(tx, ty);
+      s = await waitPopover(page, () => true, 3000);
+      check(
+        `hover on the ${name} of the tsheg after ཁོང shows ཁོང, not the next word`,
+        s.open && s.text.includes("ཁོང") && !s.text.includes("ཡོད་རེད"),
+        `tsheg ${JSON.stringify(t)} ${s.text.slice(0, 200)}`,
+      );
+      await page.keyboard.up("Alt");
+      await page.keyboard.press("Escape");
+      await sleep(150);
+      await page.keyboard.down("Alt");
+    }
+    await page.keyboard.up("Alt");
+  }
+  await page.evaluate(() => document.getElementById("tsheg")?.remove());
+  await page.mouse.click(870, 650);
 
   check(
     "no network request was made after going offline",
