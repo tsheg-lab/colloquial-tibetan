@@ -395,6 +395,15 @@ export function validateVariants(
         ),
       );
     }
+    if (!flags.ambiguous && !flags.disputed && /^\s*(ambiguous|disputed)\b/i.test(r.note)) {
+      issues.push(
+        err(
+          file,
+          r.id,
+          `note looks like a flag but does not start with exactly "AMBIGUOUS:" or "DISPUTED:"; the row would be applied by default`,
+        ),
+      );
+    }
     checkTibetan(file, r.id, "variant", r.variant, issues);
     checkTibetan(file, r.id, "standard", r.standard, issues);
     checkCellShape(file, r.id, "variant", r.variant, issues);

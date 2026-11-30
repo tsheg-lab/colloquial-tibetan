@@ -145,6 +145,13 @@ describe("validateVariants: stricter row rules", () => {
     expect(errors([row("v0001", "ཀ", "ཁ", { note: "not AMBIGUOUS: here" })])).toEqual([]);
   });
 
+  it("rejects notes that look like a flag but are not exactly a prefix", () => {
+    for (const note of ["Ambiguous: x", "ambiguous - x", "DISPUTED x", " Disputed: x"]) {
+      const rows = [row("v0001", "ཀ", "ཁ", { note, status: "needs-native-review" })];
+      expect(hasError(rows, /looks like a flag/), note).toBe(true);
+    }
+  });
+
   it("rejects leading tsheg, double tsheg, shad, U+0F0C, Latin and digits in Tibetan cells", () => {
     const cases: [string, RegExp][] = [
       ["་ཀ", /starts with a tsheg/],

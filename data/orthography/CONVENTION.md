@@ -99,6 +99,9 @@ In detail, `normalize()` does the following to the text around Tibetan character
 
 - **Shad.** The shad rules apply to the shad ། (U+0F0D), the double shad ༎ (U+0F0E) and the
   tsheg-like shad ༑ (U+0F11).
+- **Trailing tsheg in running text.** A tsheg at the end of a phrase with no shad after it is
+  kept (རྐང་འཁོར་ stays as it is), because many writers end a line that way. Only words in the data
+  files must have no trailing tsheg.
 - **Whitespace before tsheg or shad.** Spaces, tabs and no-break spaces (U+00A0) directly before a
   tsheg or a shad are removed: ཀ ་ཁ becomes ཀ་ཁ, and ཡོད་རེད ། becomes ཡོད་རེད།.
 - **Whitespace inside a phrase.** A space after a tsheg and before the next syllable is removed:
@@ -172,12 +175,12 @@ negation མ is real text (ཨོ་མ་རེད "oh, it isn't"), and must no
 
 ### `interrogative` — question words
 
-| Variant | Standard | Note                                          |
-| ------- | -------- | --------------------------------------------- |
-| ཀ་རེ    | ག་རེ     | "What". Ambiguous: ཀ ends many words (ལས་ཀ).  |
-| ག་བར    | ག་པར     | "Where". Both spellings are common; disputed. |
-| ག་ཚོ    | ག་ཚོད    | "How much". Suffix ད dropped.                 |
-| ག་དྲ    | ག་འདྲ    | "How". Prefix འ dropped.                      |
+| Variant | Standard | Note                                                                   |
+| ------- | -------- | ---------------------------------------------------------------------- |
+| ཀ་རེ    | ག་རེ     | "What". Ambiguous: ཀ ends many words (ལས་ཀ).                           |
+| ག་བར    | ག་པར     | "Where". Both spellings are common; disputed.                          |
+| ག་ཚོ    | ག་ཚོད    | "How much". Ambiguous: collides with ཁྱོ་ག་ཚོ; not applied by default. |
+| ག་དྲ    | ག་འདྲ    | "How". Prefix འ dropped.                                               |
 
 ### `pronoun` — personal and demonstrative pronouns
 
@@ -254,12 +257,12 @@ For the same reason, the rows སུམ་བཅུ, དྲུག་བཅུ, �
 
 ### `time-expression` — days, times of day and other time words
 
-| Variant  | Standard  | Note                                       |
-| -------- | --------- | ------------------------------------------ |
-| ཟ་ཉི་མ   | གཟའ་ཉི་མ  | "Sunday". Ambiguous: ཟ "eat" + ཉི་མ "day". |
-| གཟའ་པ་སང | གཟའ་པ་སངས | "Friday".                                  |
-| སང་ཉི    | སང་ཉིན    | "Tomorrow".                                |
-| ཞོག་པ    | ཞོགས་པ    | "Morning".                                 |
+| Variant  | Standard  | Note                                                                   |
+| -------- | --------- | ---------------------------------------------------------------------- |
+| ཟ་ཉི་མ   | གཟའ་ཉི་མ  | "Sunday". Ambiguous: ཟ "eat" + ཉི་མ "day".                             |
+| གཟའ་པ་སང | གཟའ་པ་སངས | "Friday".                                                              |
+| སང་ཉི    | སང་ཉིན    | "Tomorrow". Ambiguous (collides with སང་ཉི་མ); not applied by default. |
+| ཞོག་པ    | ཞོགས་པ    | "Morning".                                                             |
 
 ### `common-word` — other everyday vocabulary with competing spellings
 
@@ -318,9 +321,16 @@ entry such as མི་དུག → མི་འདུག is therefore used eve
 A replacement can create a new match with the syllables next to it. For example, ཡིན་བ་མ་རེ first
 becomes ཡིན་པ་མ་རེ (ཡིན་བ → ཡིན་པ), which then matches ཡིན་པ་མ་རེ → ཡིན་པ་མ་རེད. `normalize()`
 therefore repeats the replacement pass until the text no longer changes, at most four times.
-`pnpm data:check` joins every pair of strings in the table with a tsheg and fails if a pair does
-not settle within four passes. It warns about pairs that need more than one pass, because they
-often point to a match across a word boundary.
+If the text ever returns to an earlier state (a cycle), `normalize()` stops and returns the
+alphabetically smallest state of the cycle, so running it twice always gives the same result.
+
+`pnpm data:check` tests the rows that are applied by default in two ways. First, it joins every
+pair of strings in the table with a tsheg. Second, it joins every table string with every run of
+syllables taken from inside another table string, in both orders. The check fails if any of these
+inputs cycles or does not settle, and it warns about inputs that need several passes, because
+they often point to a match across a word boundary. It also runs the same check on the opt-in
+rows (`AMBIGUOUS:` and `DISPUTED:`), but there it only prints a count as a warning, because those
+rows are for suggestions, not automatic replacement.
 
 Two rows can also undo each other when their variants overlap by one syllable. For example,
 ཁ་ལགས → ཁ་ལག and ལག་སོ → ལགས་སོ would turn ཁ་ལགས་སོ into ཁ་ལག་སོ and back again. Rows like

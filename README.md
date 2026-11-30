@@ -60,6 +60,14 @@ pnpm test
 pnpm lint
 ```
 
+## Using the core library
+
+```ts
+import { normalize } from "@colloquial-tibetan/core/default";
+
+normalize("ཁོ་ཡོ་རེ།"); // → "ཁོ་ཡོད་རེད།" (spelling variant replaced, using data/orthography)
+```
+
 ## Contributing
 
 See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Native speakers of Lhasa Tibetan are the most

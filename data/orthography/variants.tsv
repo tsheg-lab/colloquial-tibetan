@@ -162,7 +162,7 @@ v0161	སྙིང་ཇེ་པོ	སྙིང་རྗེ་པོ	lhasa	pho
 v0162	ཀྱི་པོ	སྐྱིད་པོ	lhasa	phonetic-respelling	fun; happy	AMBIGUOUS: also reads as genitive ཀྱི + པོ; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0163	སྐྱི་པོ	སྐྱིད་པོ	lhasa	phonetic-respelling	fun; happy	suffix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0164	ཏྲོག་པོ	གྲོགས་པོ	lhasa	phonetic-respelling	friend	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0165	གྲོག་པོ	གྲོགས་པོ	lhasa	phonetic-respelling	friend	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0165	གྲོག་པོ	གྲོགས་པོ	lhasa	phonetic-respelling	friend	AMBIGUOUS: གྲོག་པོ is also a real word ("ravine, gorge"); e.g. དེ་གྲོག་པོ་ཆེན་པོ་ཞིག་རེད would become "a big friend". Suffix ས dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0166	གེ་གན	དགེ་རྒན	lhasa	phonetic-respelling	teacher	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0167	དགེ་གན	དགེ་རྒན	lhasa	phonetic-respelling	teacher	superscript ར dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0168	ཉུ་གུ	སྨྱུ་གུ	lhasa	phonetic-respelling	pen	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -201,7 +201,7 @@ v0200	ཡང་ཀྱར	ཡང་བསྐྱར	lhasa	phonetic-respelling	agai
 v0201	ཡང་སྐྱར	ཡང་བསྐྱར	lhasa	phonetic-respelling	again	prefix བ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0202	ཉིང་པ	རྙིང་པ	lhasa	phonetic-respelling	old (of things)	superscript ར dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0203	སར་པ	གསར་པ	lhasa	phonetic-respelling	new	prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0204	ཆུ་ཚོ	ཆུ་ཚོད	lhasa	phonetic-respelling	hour; clock	suffix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0204	ཆུ་ཚོ	ཆུ་ཚོད	lhasa	phonetic-respelling	hour; clock	AMBIGUOUS: ཆུ་ཚོ can be ཆུ "water" + plural ཚོ; would wrongly become ཆུ་ཚོད "hour". Suffix ད dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0205	ཕྱེ་ཀ	ཕྱེད་ཀ	lhasa	phonetic-respelling	half	suffix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0206	རོག་གནང	རོགས་གནང	lhasa	honorific	please (do)	suffix ས of རོགས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0207	རོགས་ནང	རོགས་གནང	lhasa	honorific	please (do)	prefix ག of གནང dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -277,7 +277,7 @@ v0277	རྒོར་མོ	སྒོར་མོ	lhasa	number	yuan; dollar (uni
 v0278	ཐེང་གཅིག	ཐེངས་གཅིག	lhasa	number	once; one time	suffix ས of ཐེངས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0279	ཐེང་དང་པོ	ཐེངས་དང་པོ	lhasa	number	the first time	suffix ས of ཐེངས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0280	ཟ་ཉི་མ	གཟའ་ཉི་མ	lhasa	time-expression	Sunday	AMBIGUOUS: also matches ཟ 'eat' followed by ཉི་མ 'day; sun' (e.g. ཁ་ལག་ཟ་ཉི་མ་རེ་རེ); prefix ག and suffix འ of གཟའ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0281	ཟ་ཟླ་བ	གཟའ་ཟླ་བ	lhasa	time-expression	Monday	prefix ག and suffix འ of གཟའ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0281	ཟ་ཟླ་བ	གཟའ་ཟླ་བ	lhasa	time-expression	Monday	AMBIGUOUS: ཟ "eat" + ཟླ་བ collides the same way as v0280. Prefix ག and suffix འ of གཟའ dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0282	གཟའ་མིག་མར	གཟའ་མིག་དམར	lhasa	time-expression	Tuesday	prefix ད of དམར dropped	ct-draft	CC-BY-SA-4.0	auto
 v0283	ཟ་མིག་མར	གཟའ་མིག་དམར	lhasa	time-expression	Tuesday	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0284	གཟའ་ལྷག་བ	གཟའ་ལྷག་པ	lhasa	time-expression	Wednesday	པ after suffix ག	ct-draft	CC-BY-SA-4.0	auto
@@ -331,7 +331,7 @@ v0331	ལྗང་གུ	ལྗང་ཁུ	lhasa	common-word	green	DISPUTED: �
 v0332	ཀ་ལེ	ག་ལེ	lhasa	common-word	slowly; gently (as in ག་ལེ་ཕེབས)	DISPUTED: ཀ་ལེ and ག་ལེ are both widespread	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0333	ག་ལེ་ཕེབ	ག་ལེ་ཕེབས	lhasa	common-word	goodbye (to one leaving)	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0334	ག་ལེ་ཕེ	ག་ལེ་ཕེབས	lhasa	common-word	goodbye (to one leaving)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0335	ག་ལེ་ཞུགས	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	prefix བ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0335	ག་ལེ་ཞུགས	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	AMBIGUOUS: ཞུགས is also "enter" (ཆུ་ནང་ལ་ག་ལེ་ཞུགས "go into the water slowly"). Prefix བ dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0336	ག་ལེ་བཞུ	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0337	མོ་མོ	མོག་མོག	lhasa	common-word	momo (dumpling)	AMBIGUOUS: མོ་མོ is also a kinship term in some areas	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0338	མོག་མོ	མོག་མོག	lhasa	common-word	momo (dumpling)	AMBIGUOUS: also matches the end of a correct མོག་མོག followed by a word starting with མོ, e.g. the pronoun མོ 'she' (མོག་མོག་མོ་ལ་སྤྲད 'gave the momos to her' must not become མོག་མོག་མོག་ལ…); suffix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -385,8 +385,8 @@ v0388	དཀྲ་ཤིས	བཀྲ་ཤིས	lhasa	typo	good fortune	prefix
 v0389	སྐུ་ཟུགས	སྐུ་གཟུགས	lhasa	typo	body (hon.)	prefix ག of གཟུགས dropped	ct-draft	CC-BY-SA-4.0	auto
 v0390	སྐུ་གཟུག	སྐུ་གཟུགས	lhasa	typo	body (hon.)	suffix ས of གཟུགས dropped	ct-draft	CC-BY-SA-4.0	auto
 v0392	དགོངས་དགས	དགོངས་དག	lhasa	typo	sorry; excuse me	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0393	དགོང་དགས	དགོང་དག	lhasa	typo	evening	extra suffix ས; do not confuse with དགོངས་དག 'sorry'	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0394	དགོང་ཏག	དགོང་དག	lhasa	typo	evening	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0393	དགོང་དགས	དགོང་དག	lhasa	typo	evening	AMBIGUOUS: the writer may mean དགོངས་དག "sorry" rather than དགོང་དག "evening". Extra suffix ས.	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0394	དགོང་ཏག	དགོང་དག	lhasa	typo	evening	AMBIGUOUS: may be a phonetic spelling of དགོངས་དག "sorry" as well as དགོང་དག "evening". Attestation not yet checked.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0395	སློབ་གྲ	སློབ་གྲྭ	lhasa	typo	school	subscript ྭ (wazur) dropped; very common	ct-draft	CC-BY-SA-4.0	auto
 v0396	བཟོ་གྲ	བཟོ་གྲྭ	lhasa	typo	factory	subscript ྭ (wazur) dropped	ct-draft	CC-BY-SA-4.0	auto
 v0397	རྐད་ཆ	སྐད་ཆ	lhasa	typo	speech; talk	superscript ར for ས	ct-draft	CC-BY-SA-4.0	needs-native-review

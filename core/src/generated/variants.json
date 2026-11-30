@@ -1962,7 +1962,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "friend",
-  "note": "suffix ས dropped",
+  "note": "AMBIGUOUS: གྲོག་པོ is also a real word (\"ravine, gorge\"); e.g. དེ་གྲོག་པོ་ཆེན་པོ་ཞིག་རེད would become \"a big friend\". Suffix ས dropped.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2430,7 +2430,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "hour; clock",
-  "note": "suffix ད dropped",
+  "note": "AMBIGUOUS: ཆུ་ཚོ can be ཆུ \"water\" + plural ཚོ; would wrongly become ཆུ་ཚོད \"hour\". Suffix ད dropped.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3342,7 +3342,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "Monday",
-  "note": "prefix ག and suffix འ of གཟའ dropped",
+  "note": "AMBIGUOUS: ཟ \"eat\" + ཟླ་བ collides the same way as v0280. Prefix ག and suffix འ of གཟའ dropped.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3990,7 +3990,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "goodbye (to one staying)",
-  "note": "prefix བ dropped",
+  "note": "AMBIGUOUS: ཞུགས is also \"enter\" (ཆུ་ནང་ལ་ག་ལེ་ཞུགས \"go into the water slowly\"). Prefix བ dropped.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4638,7 +4638,7 @@
   "dialect": "lhasa",
   "kind": "typo",
   "gloss_en": "evening",
-  "note": "extra suffix ས; do not confuse with དགོངས་དག 'sorry'",
+  "note": "AMBIGUOUS: the writer may mean དགོངས་དག \"sorry\" rather than དགོང་དག \"evening\". Extra suffix ས.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4650,7 +4650,7 @@
   "dialect": "lhasa",
   "kind": "typo",
   "gloss_en": "evening",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: may be a phonetic spelling of དགོངས་དག \"sorry\" as well as དགོང་དག \"evening\". Attestation not yet checked.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
