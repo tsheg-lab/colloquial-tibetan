@@ -76,6 +76,13 @@ or a pull request to `data/contributions/`. Maintainers merge it with:
 pnpm lexicon:import data/contributions/<file>.json
 ```
 
+## Try the extension
+
+Build it (`pnpm build`), open `chrome://extensions`, switch on Developer mode, choose **Load
+unpacked** and pick `extension/dist`. Select Tibetan text on any page, or hold Alt and point at a
+word. It works offline and collects nothing. Details, privacy and Web Store notes (not published):
+[extension/README.md](extension/README.md).
+
 ## Using the core library
 
 ```ts
