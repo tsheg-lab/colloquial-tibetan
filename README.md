@@ -34,6 +34,9 @@ docs/               decisions, status, contributing, data format (CC BY-SA 4.0)
 
 - **Code** (`core/`, `annotator/`, `extension/`, `scripts/`, root config): [MIT](LICENSE).
 - **Data** (`data/`) and **docs** (`docs/`): [CC BY-SA 4.0](data/LICENSE).
+- **Compiled data inside code folders** (`core/src/generated/*.json`, and the data bundled into
+  the annotator and extension builds) is a copy of `data/` and stays under CC BY-SA 4.0. If you
+  redistribute those builds, keep the attribution and share-alike terms for the data.
 
 Each top-level folder has its own `LICENSE` file. The split lets anyone reuse the code freely,
 while improvements to the shared lexicon and convention stay open (share-alike). Only openly
@@ -58,6 +61,14 @@ pnpm test
 
 ```bash
 pnpm lint
+```
+
+## Using the core library
+
+```ts
+import { normalize } from "@colloquial-tibetan/core/default";
+
+normalize("ཁོ་ཡོ་རེ།"); // → "ཁོ་ཡོད་རེད།" (spelling variant replaced, using data/orthography)
 ```
 
 ## Contributing

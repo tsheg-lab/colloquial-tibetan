@@ -1,9 +1,12 @@
 {
+  // `core` is consumed as TypeScript source by the workspace packages (package.json "exports"
+  // point at src/*.ts; Vite, vitest and tsx compile it, including the generated JSON imports).
+  // "build" therefore only type-checks the shipped sources; nothing is emitted. An emitted
+  // dist/ would not run in Node without JSON import attributes.
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "noEmit": false
+    "noEmit": true,
+    "types": ["node"]
   },
   "include": ["src/**/*.ts", "src/**/*.json"]
 }
