@@ -8,8 +8,16 @@
  * consumers who only need the tokenizer or `createNormalizer` do not bundle the table.
  * The normalizer is built lazily on first use.
  */
-import { variants } from "./data.js";
-import { createNormalizer, type NormalizeReport, type Normalizer } from "./normalize.js";
+import { lexicon, variants } from "./data.js";
+import {
+  createNormalizer,
+  normalizeUnicode,
+  rowFlags,
+  type NormalizeReport,
+  type Normalizer,
+} from "./normalize.js";
+import { createPronouncer, type Pronouncer } from "./pronounce.js";
+import { joinSyllables, splitSyllables } from "./syllables.js";
 
 let cached: Normalizer | undefined;
 
@@ -27,4 +35,55 @@ export function normalize(text: string): string {
 /** Like `normalize`, also returning the replacements made. */
 export function normalizeWithReport(text: string): NormalizeReport {
   return defaultNormalizer().normalizeWithReport(text);
+}
+
+let cachedDictionary: ReadonlySet<string> | undefined;
+let cachedPronouncer: Pronouncer | undefined;
+
+/** A word as it is stored in a dictionary: NFC, syllables joined by tsheg, no trailing tsheg. */
+function dictionaryKey(word: string): string {
+  return joinSyllables(splitSyllables(normalizeUnicode(word)));
+}
+
+/**
+ * The segmentation dictionary built from the bundled data, created once:
+ *
+ * - every word of the pronunciation lexicon;
+ * - every `standard` of the variant table, flagged (AMBIGUOUS:/DISPUTED:) or not, since a standard
+ *   is a real word whether or not the normalizer would rewrite to it;
+ * - every variant of a default-applied (unflagged) row, so that text that has not been normalized still segments.
+ *
+ * Limitation: this is a small, hand-made list, not a dictionary of Tibetan. A word that is not in
+ * it is split into single syllables (`inDict: false`), and the compound rules of the G2P (b → w,
+ * nasalization) never see its syllables together, so its pronunciation is syllable by syllable.
+ * The dictionary grows with the lexicon and the variant table.
+ */
+export function defaultDictionary(): ReadonlySet<string> {
+  if (!cachedDictionary) {
+    const words = new Set<string>();
+    const add = (w: string): void => {
+      const key = dictionaryKey(w);
+      if (key !== "") words.add(key);
+    };
+    for (const e of lexicon) add(e.word);
+    for (const r of variants) {
+      add(r.standard);
+      // Variants of flagged rows are often real words or cross word boundaries (that is why they
+      // are flagged), so they would mislead segmentation. Only default-applied variants are added.
+      const f = rowFlags(r);
+      if (!f.ambiguous && !f.disputed) add(r.variant);
+    }
+    cachedDictionary = words;
+  }
+  return cachedDictionary;
+}
+
+/**
+ * A pronouncer over the bundled lexicon and `defaultDictionary()`, created once on first use.
+ * Normalize the text first (`normalize` above) if it may contain zero-width characters or variant
+ * spellings; see `defaultDictionary` for what to expect from words that are not in the data.
+ */
+export function defaultPronouncer(): Pronouncer {
+  cachedPronouncer ??= createPronouncer({ lexicon, dict: defaultDictionary() });
+  return cachedPronouncer;
 }
