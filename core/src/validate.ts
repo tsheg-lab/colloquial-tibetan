@@ -395,6 +395,17 @@ export function validateVariants(
         ),
       );
     }
+    // Catch near-miss flags: wrong case ("Ambiguous:"), missing colon, or a misspelled prefix in
+    // any case ("AMBIGOUS:", "disputd:"). Any of these would silently apply the row by default.
+    if (!flags.ambiguous && !flags.disputed && looksLikeFlag(r.note)) {
+      issues.push(
+        err(
+          file,
+          r.id,
+          `note looks like a flag but does not start with exactly "AMBIGUOUS:" or "DISPUTED:"; the row would be applied by default`,
+        ),
+      );
+    }
     checkTibetan(file, r.id, "variant", r.variant, issues);
     checkTibetan(file, r.id, "standard", r.standard, issues);
     checkCellShape(file, r.id, "variant", r.variant, issues);
@@ -443,4 +454,31 @@ export function validateLexicon(
     }
   }
   return issues;
+}
+
+/** Edit distance (Levenshtein), small inputs only. */
+function editDistance(a: string, b: string): number {
+  const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0]!;
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j]!;
+      prev[j] = Math.min(prev[j]! + 1, prev[j - 1]! + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length]!;
+}
+
+/**
+ * True if a note starts with something that looks like an AMBIGUOUS:/DISPUTED: flag but is not
+ * exactly one: a different case, a missing colon, or a word within edit distance 2 of a flag.
+ */
+export function looksLikeFlag(note: string): boolean {
+  if (/^\s*(ambiguous|disputed)\b/i.test(note)) return true;
+  const m = /^\s*([A-Za-z]{5,12})\s*:/.exec(note);
+  if (!m) return false;
+  const word = m[1]!.toUpperCase();
+  return ["AMBIGUOUS", "DISPUTED"].some((f) => editDistance(word, f) <= 2);
 }

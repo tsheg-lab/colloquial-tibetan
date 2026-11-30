@@ -29,36 +29,36 @@ v0027	ཡོད་སི	ཡོད་སྲིད	lhasa	auxiliary	there might be
 v0028	ཡོ་སི	ཡོད་སྲིད	lhasa	auxiliary	there might be	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0029	ཡིན་སི	ཡིན་སྲིད	lhasa	auxiliary	might be	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0030	ཡོ་ས་རེ	ཡོད་ས་རེད	lhasa	auxiliary	there probably is	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0031	ཡོད་ས་རེ	ཡོད་ས་རེད	lhasa	auxiliary	there probably is	suffix ད dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0032	ཡིན་ས་རེ	ཡིན་ས་རེད	lhasa	auxiliary	probably is	suffix ད dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0033	ཡོད་པ་དྲ	ཡོད་པ་འདྲ	lhasa	auxiliary	seems there is	prefix འ of འདྲ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0031	ཡོད་ས་རེ	ཡོད་ས་རེད	lhasa	auxiliary	there probably is	AMBIGUOUS: also matches ཡོད་ས 'place where there is' + རེ 'each' (e.g. ཚོང་ཁང་ཡོད་ས་རེ་རེ་ལ 'at each place with a shop' must not become ཡོད་ས་རེད་རེ་ལ), the same collision as v0003; suffix ད dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0032	ཡིན་ས་རེ	ཡིན་ས་རེད	lhasa	auxiliary	probably is	AMBIGUOUS: also matches ཡིན་ས 'place that is' + རེ 'each' (e.g. ཕ་ཡུལ་ཡིན་ས་རེ་རེ་ལ must not become ཡིན་ས་རེད་རེ་ལ), the same collision as v0031 and v0003; suffix ད dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0033	ཡོད་པ་དྲ	ཡོད་པ་འདྲ	lhasa	auxiliary	seems there is	AMBIGUOUS: matches across a word boundary: a clause nominalized with ཡོད་པ can be followed by དྲ་རྒྱ 'internet' or དྲ་བ 'net' (e.g. ཁོང་ལྷ་སར་ཡོད་པ་དྲ་རྒྱའི་ཐོག་ནས་ཤེས་སོང must not become ཡོད་པ་འདྲ་རྒྱའི); prefix འ of འདྲ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0034	ཡོད་བ་འདྲ	ཡོད་པ་འདྲ	lhasa	auxiliary	seems there is	nominalizer is པ after suffix ད	ct-draft	CC-BY-SA-4.0	auto
-v0035	ཡིན་པ་དྲ	ཡིན་པ་འདྲ	lhasa	auxiliary	seems to be	prefix འ of འདྲ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0035	ཡིན་པ་དྲ	ཡིན་པ་འདྲ	lhasa	auxiliary	seems to be	AMBIGUOUS: matches across a word boundary: a clause nominalized with ཡིན་པ can be followed by དྲ་རྒྱ 'internet' or དྲ་བ 'net' (e.g. དེ་བདེན་པ་ཡིན་པ་དྲ་རྒྱའི་ཐོག་ནས་ཤེས་སོང must not become ཡིན་པ་འདྲ་རྒྱའི); prefix འ of འདྲ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0036	བྱས་བ	བྱས་པ	lhasa	auxiliary	did (nominalized)	nominalizer is པ after suffix ས	ct-draft	CC-BY-SA-4.0	auto
-v0037	ཟས་བ	ཟས་པ	lhasa	auxiliary	ate (nominalized)	nominalizer is པ after suffix ས	ct-draft	CC-BY-SA-4.0	auto
+v0037	ཟས་བ	ཟས་པ	lhasa	auxiliary	ate (nominalized)	AMBIGUOUS: ཟས is also the noun 'food' (ཁ་ཟས), which can be followed by a word starting with བ (e.g. ཁོས་ཁ་ཟས་བ་ལང་ལ་སྤྲད་སོང 'he gave the food to the cow' must not become ཁ་ཟས་པ་ལང); nominalizer is པ after suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0038	ཡོ་མ་རེ	ཡོད་མ་རེད	lhasa	negation	there is not (factual)	suffixes dropped as in speech	ct-draft	CC-BY-SA-4.0	auto
 v0039	ཡོད་མ་རེ	ཡོད་མ་རེད	lhasa	negation	there is not (factual)	suffix ད of རེད dropped	ct-draft	CC-BY-SA-4.0	auto
 v0040	ཡོ་མ་རེད	ཡོད་མ་རེད	lhasa	negation	there is not (factual)	suffix ད of ཡོད dropped	ct-draft	CC-BY-SA-4.0	auto
 v0041	མ་རེ	མ་རེད	lhasa	negation	is not (factual)	AMBIGUOUS: also matches མ 'mother' + རེ 'each' (e.g. ཨ་མ་རེ་རེ)	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0042	མེད་པ་རེ	མེད་པ་རེད	lhasa	negation	there is not (factual)	AMBIGUOUS: also matches མེད་པ + རེ 'each; hope' (e.g. མེད་པ་རེ་བ, མེད་པ་རེ་རེ), the same collision as v0013; suffix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0043	མེ་པ་རེ	མེད་པ་རེད	lhasa	negation	there is not (factual)	both suffixes dropped; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0044	མེད་བ	མེད་པ	lhasa	negation	not having (nominalized)	nominalizer is པ after suffix ད	ct-draft	CC-BY-SA-4.0	auto
+v0044	མེད་བ	མེད་པ	lhasa	negation	not having (nominalized)	AMBIGUOUS: matches the end of བུད་མེད 'woman' followed by a word starting with བ (e.g. བུད་མེད་བ་ལང་འཇོ་གི་འདུག 'the woman is milking the cow' must not become བུད་མེད་པ་ལང); nominalizer is པ after suffix ད	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0045	མེད་བ་རེ	མེད་པ་རེད	lhasa	negation	there is not (factual)	བ for པ and dropped ད, as in speech	ct-draft	CC-BY-SA-4.0	auto
-v0046	མི་དུག	མི་འདུག	lhasa	negation	there is not (seen)	prefix འ dropped as in speech	ct-draft	CC-BY-SA-4.0	auto
-v0047	མི་ཌུག	མི་འདུག	lhasa	negation	there is not (seen)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0046	མི་དུག	མི་འདུག	lhasa	negation	there is not (seen)	AMBIGUOUS: also matches མི 'person' (or the end of ཞི་མི 'cat') + དུག 'poison' (e.g. ཞི་མི་དུག་གིས་ཤི་སོང 'the cat died of poison' must not become ཞི་མི་འདུག་གིས), the same collision as v0004; prefix འ dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0047	མི་ཌུག	མི་འདུག	lhasa	negation	there is not (seen)	AMBIGUOUS: ཌུག is also a phonetic spelling of དྲུག 'six' (see v0005), so མི་ཌུག may mean མི་དྲུག 'six people' (མི་ཌུག་ཡོང་གི་རེད would become མི་འདུག་ཡོང་གི་རེད); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0048	མིན་འདུག	མི་འདུག	lhasa	negation	there is not (seen)	ན added following the nasal heard in speech; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0049	མིན་དུག	མི་འདུག	lhasa	negation	there is not (seen)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0050	ཡིན་པ་མ་རེ	ཡིན་པ་མ་རེད	lhasa	negation	is not (factual)	suffix ད dropped	ct-draft	CC-BY-SA-4.0	auto
 v0051	གི་མ་རེ	གི་མ་རེད	lhasa	negation	will not; does not (factual)	suffix ད dropped; rare collision with གི + མ 'mother' + རེ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0052	ཀི་མ་རེད	གི་མ་རེད	lhasa	negation	will not; does not (factual)	ཀི is not a standard spelling of the imperfective marker	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0053	གི་མི་དུག	གི་མི་འདུག	lhasa	negation	is not doing (seen)	prefix འ dropped	ct-draft	CC-BY-SA-4.0	auto
+v0053	གི་མི་དུག	གི་མི་འདུག	lhasa	negation	is not doing (seen)	AMBIGUOUS: also matches genitive གི + མི 'person' + དུག 'poison' (e.g. ཕ་གི་མི་དུག་གིས་ན་གི་འདུག 'that man is ill from poison' must not become ཕ་གི་མི་འདུག་གིས), the same collision as v0046; prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0054	ཡོང་གི་མ་རེ	ཡོང་གི་མ་རེད	lhasa	negation	will not come	suffix ད dropped	ct-draft	CC-BY-SA-4.0	auto
 v0055	མི་གོས	མི་དགོས	lhasa	negation	is not needed	AMBIGUOUS: also reads as མི 'person' + གོས 'clothes'	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0056	མི་ཀོས	མི་དགོས	lhasa	negation	is not needed	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0057	ཧ་མ་ཀོ	ཧ་མ་གོ	lhasa	negation	did not understand	voiceless spelling of the low-tone syllable; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0058	ལ་སོ	ལགས་སོ	lhasa	particle	yes (polite)	AMBIGUOUS: also reads as dative ལ + སོ 'tooth'; ལགས written as pronounced	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0059	ལག་སོ	ལགས་སོ	lhasa	particle	yes (polite)	AMBIGUOUS: also matches the end of ཁ་ལག or ཞལ་ལག 'food' followed by སོ (e.g. ཁ་ལག་སོ་སོར 'food, separately' must not become ཁ་ལགས་སོ་སོར); together with v0211/v0319 it also made ཁ་ལགས་སོ flip back and forth; suffix ས of ལགས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0060	ལགས་སོས	ལགས་སོ	lhasa	particle	yes (polite)	extra ས added	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0060	ལགས་སོས	ལགས་སོ	lhasa	particle	yes (polite)	AMBIGUOUS: སོས 'healed, recovered' is a word, so ལགས can be followed by it (e.g. ཨ་མ་ལགས་སོས་སོང་ངམ 'has mother recovered?' must not become ཨ་མ་ལགས་སོ་སོང་ངམ); extra ས added	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0061	ཡིན་བས	ཡིན་པས	lhasa	particle	is it? (question)	standard choice: པས after ན; ཡིན་བས is also seen	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0062	ཡིན་པེ	ཡིན་པས	lhasa	particle	is it? (question)	AMBIGUOUS: matches across a word boundary when the next word starts with པེ (e.g. ཡིན་པེ་ཅིང '… is Beijing', པེ་ཆ); question ending spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0063	ཡིན་བེ	ཡིན་པས	lhasa	particle	is it? (question)	AMBIGUOUS: matches across a word boundary when the next word starts with བེ (e.g. བེ་ཅོན 'club'); question ending spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -89,10 +89,10 @@ v0087	ག་ཕར	ག་པར	lhasa	interrogative	where	AMBIGUOUS: ཕར 'ove
 v0088	ག་ཚོ	ག་ཚོད	lhasa	interrogative	how much; how many	AMBIGUOUS: also matches ཁྱོ་ག 'husband' + plural ཚོ (ཁྱོ་ག་ཚོ 'husbands'); suffix ད dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0089	ག་ཚད	ག་ཚོད	lhasa	interrogative	how much; how many	DISPUTED: ག་ཚད also appears in older writing, which this convention does not rewrite	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0090	ཀ་ཚོད	ག་ཚོད	lhasa	interrogative	how much; how many	AMBIGUOUS: ཀ ends many words (ལས་ཀ, ཕྱེད་ཀ, ཨ་མེ་རི་ཀ), so this also matches ཀ + ཚོད 'about; estimate'; voiceless spelling of the first syllable	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0091	ག་དུ	ག་དུས	lhasa	interrogative	when	suffix ས dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0091	ག་དུ	ག་དུས	lhasa	interrogative	when	AMBIGUOUS: ཕ་ག "over there" + དུ་བ "smoke" (ཕ་ག་དུ་བ) would become ག་དུས. Suffix ས dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0092	ཀ་དུས	ག་དུས	lhasa	interrogative	when	AMBIGUOUS: ཀ ends many words, so this also matches e.g. ལས་ཀ་དུས་ཚོད 'working hours'; voiceless spelling of the first syllable	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0093	ག་ཏུས	ག་དུས	lhasa	interrogative	when	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0094	ག་དྲ	ག་འདྲ	lhasa	interrogative	how; what kind	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0094	ག་དྲ	ག་འདྲ	lhasa	interrogative	how; what kind	AMBIGUOUS: also matches ཁྱོ་ག 'husband' followed by དྲ་རྒྱ 'internet' or དྲ་བ (e.g. ང་དང་ཁྱོ་ག་དྲ་རྒྱའི་ཐོག་ནས་ཐུག་པ་ཡིན must not become ཁྱོ་ག་འདྲ་རྒྱའི), the same ཁྱོ་ག collision as v0081 and v0088; prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0095	ག་ཌ	ག་འདྲ	lhasa	interrogative	how; what kind	retroflex spelled with ཌ as pronounced; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0096	ཀ་འདྲ	ག་འདྲ	lhasa	interrogative	how; what kind	AMBIGUOUS: ཀ ends many words, so this also matches e.g. ཨ་མེ་རི་ཀ་འདྲ 'like America'; voiceless spelling of the first syllable	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0097	ག་ཏྲ	ག་འདྲ	lhasa	interrogative	how; what kind	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -137,7 +137,7 @@ v0136	ཏ་ཤི་དེ་ལེ	བཀྲ་ཤིས་བདེ་ལེ�
 v0137	ཀྲ་ཤིས་བདེ་ལེགས	བཀྲ་ཤིས་བདེ་ལེགས	lhasa	phonetic-respelling	hello; good luck	prefix བ dropped	ct-draft	CC-BY-SA-4.0	auto
 v0138	བཀྲ་ཤིས་དེ་ལེགས	བཀྲ་ཤིས་བདེ་ལེགས	lhasa	phonetic-respelling	hello; good luck	prefix བ of བདེ dropped	ct-draft	CC-BY-SA-4.0	auto
 v0139	ཀུ་ཟུག	སྐུ་གཟུགས	lhasa	phonetic-respelling	body (hon.)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0140	སྐུ་ཟུག	སྐུ་གཟུགས	lhasa	phonetic-respelling	body (hon.)	prefix ག and suffix ས of གཟུགས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0140	སྐུ་ཟུག	སྐུ་གཟུགས	lhasa	phonetic-respelling	body (hon.)	AMBIGUOUS: ཟུག 'pain' is a word (ཟུག་གཟེར), so སྐུ 'body (hon.)' + ཟུག can be correct text (e.g. ཁོང་གི་སྐུ་ཟུག་གཟེར must not become སྐུ་གཟུགས་གཟེར); prefix ག and suffix ས of གཟུགས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0141	བོད་ཀད	བོད་སྐད	lhasa	phonetic-respelling	Tibetan language	superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0142	བོ་ཀད	བོད་སྐད	lhasa	phonetic-respelling	Tibetan language	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0143	རྒྱ་ཀད	རྒྱ་སྐད	lhasa	phonetic-respelling	Chinese language	superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -146,34 +146,34 @@ v0145	ལོབ་ཏྲ	སློབ་གྲྭ	lhasa	phonetic-respelling	scho
 v0146	ལོབ་གྲྭ	སློབ་གྲྭ	lhasa	phonetic-respelling	school	superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0147	ལོབ་ཕྲུག	སློབ་ཕྲུག	lhasa	phonetic-respelling	student	superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0148	ལོབ་ཇོང	སློབ་སྦྱོང	lhasa	phonetic-respelling	study	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0149	ཙི་ཁོར	རྩིས་འཁོར	lhasa	phonetic-respelling	computer	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0150	རྩིས་ཁོར	རྩིས་འཁོར	lhasa	phonetic-respelling	computer	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0149	ཙི་ཁོར	རྩིས་འཁོར	lhasa	phonetic-respelling	computer	AMBIGUOUS: ཁོར is also ཁོ 'he' + locative ར 'to him', so the row matches after a word ending in ཙི, such as the interjection ཨ་ཙི (ཨ་ཙི་ཁོར་ག་རེ་བྱུང་སོང 'oh dear, what happened to him?' must not become ཨ་རྩིས་འཁོར); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0150	རྩིས་ཁོར	རྩིས་འཁོར	lhasa	phonetic-respelling	computer	AMBIGUOUS: ཁོར is also ཁོ 'he' + locative ར 'to him', and རྩིས 'accounts' is a word (e.g. ང་ཚོས་རྩིས་ཁོར་སྤྲད་ཚར་སོང 'we gave him the accounts' must not become རྩིས་འཁོར་སྤྲད); prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0151	ཀང་ཁོར	རྐང་འཁོར	lhasa	phonetic-respelling	bicycle	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0152	རྐང་ཁོར	རྐང་འཁོར	lhasa	phonetic-respelling	bicycle	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0153	མེ་ཁོར	མེ་འཁོར	lhasa	phonetic-respelling	train	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0154	ལང་ཁོར	རླངས་འཁོར	lhasa	phonetic-respelling	car; motor vehicle	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0153	མེ་ཁོར	མེ་འཁོར	lhasa	phonetic-respelling	train	AMBIGUOUS: ཁོར is also ཁོ 'he' + locative ར 'to him', and མེ 'fire; lamp' ends words such as མཆོད་མེ (e.g. ང་ཚོས་མཆོད་མེ་ཁོར་སྤྲད་པ་ཡིན 'we gave him a butter lamp' must not become མཆོད་མེ་འཁོར); prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0154	ལང་ཁོར	རླངས་འཁོར	lhasa	phonetic-respelling	car; motor vehicle	AMBIGUOUS: ཁོར is also ཁོ 'he' + locative ར 'to him', and ལང ends བ་ལང 'cow' (e.g. ང་ཚོས་བ་ལང་ཁོར་སྤྲད་པ་ཡིན 'we gave him a cow' must not become བ་རླངས་འཁོར); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0155	རླང་འཁོར	རླངས་འཁོར	lhasa	phonetic-respelling	car; motor vehicle	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0156	མན་ཁང	སྨན་ཁང	lhasa	phonetic-respelling	hospital; clinic	superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0157	ངུལ་ཁང	དངུལ་ཁང	lhasa	phonetic-respelling	bank	prefix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0158	ནམ་གྲུ	གནམ་གྲུ	lhasa	phonetic-respelling	airplane	prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0158	ནམ་གྲུ	གནམ་གྲུ	lhasa	phonetic-respelling	airplane	AMBIGUOUS: also matches ནམ 'when' + གྲུ 'boat' (e.g. ཁོ་ནམ་གྲུ་ཁར་ཕྱིན་པ་རེད 'when did he go to the ferry?' must not become གནམ་གྲུ་ཁར), the same collision as v0177; prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0159	ནམ་ཏྲུ	གནམ་གྲུ	lhasa	phonetic-respelling	airplane	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0160	ཉིང་ཇེ་པོ	སྙིང་རྗེ་པོ	lhasa	phonetic-respelling	cute; lovely	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0161	སྙིང་ཇེ་པོ	སྙིང་རྗེ་པོ	lhasa	phonetic-respelling	cute; lovely	superscript ར dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0162	ཀྱི་པོ	སྐྱིད་པོ	lhasa	phonetic-respelling	fun; happy	AMBIGUOUS: also reads as genitive ཀྱི + པོ; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0163	སྐྱི་པོ	སྐྱིད་པོ	lhasa	phonetic-respelling	fun; happy	suffix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0164	ཏྲོག་པོ	གྲོགས་པོ	lhasa	phonetic-respelling	friend	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0165	གྲོག་པོ	གྲོགས་པོ	lhasa	phonetic-respelling	friend	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0165	གྲོག་པོ	གྲོགས་པོ	lhasa	phonetic-respelling	friend	AMBIGUOUS: གྲོག་པོ is also a real word ("ravine, gorge"); e.g. དེ་གྲོག་པོ་ཆེན་པོ་ཞིག་རེད would become "a big friend". Suffix ས dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0166	གེ་གན	དགེ་རྒན	lhasa	phonetic-respelling	teacher	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0167	དགེ་གན	དགེ་རྒན	lhasa	phonetic-respelling	teacher	superscript ར dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0168	ཉུ་གུ	སྨྱུ་གུ	lhasa	phonetic-respelling	pen	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0169	པེ་ཆ	དཔེ་ཆ	lhasa	phonetic-respelling	book	prefix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0170	ཆུར་བ	ཕྱུར་བ	lhasa	phonetic-respelling	dried cheese	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0170	ཆུར་བ	ཕྱུར་བ	lhasa	phonetic-respelling	dried cheese	AMBIGUOUS: ཆུར "into the water" + a word starting with བ (ཆུར་བ་ལང) would become ཕྱུར་བ.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0171	ཙམ་པ	རྩམ་པ	lhasa	phonetic-respelling	tsampa (roasted barley flour)	AMBIGUOUS: also reads as ཙམ 'about; only' + པ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0172	སོལ་ཇ	གསོལ་ཇ	lhasa	phonetic-respelling	tea (hon.)	prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0173	ཡ་ཚན	ཡ་མཚན	lhasa	phonetic-respelling	strange; surprising	prefix མ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0174	སམ་ལོ	བསམ་བློ	lhasa	phonetic-respelling	thought; idea	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0173	ཡ་ཚན	ཡ་མཚན	lhasa	phonetic-respelling	strange; surprising	AMBIGUOUS: chat ཡ "OK" + a word starting with ཚན (ཡ་ ཚན་རིག "OK, science…") would become ཡ་མཚན. Prefix མ dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0174	སམ་ལོ	བསམ་བློ	lhasa	phonetic-respelling	thought; idea	AMBIGUOUS: also matches the particle སམ 'or' (after ས) followed by ལོ 'year' (e.g. ཟླ་བ་བཅུ་གཉིས་སམ་ལོ་གཅིག 'twelve months or a year' must not become བཅུ་གཉིས་བསམ་བློ་གཅིག); ལོ is also the quotative particle; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0175	བསམ་ལོ	བསམ་བློ	lhasa	phonetic-respelling	thought; idea	prefix and superscript of བློ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0176	ལེ་ཀ	ལས་ཀ	lhasa	phonetic-respelling	work; job	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0176	ལེ་ཀ	ལས་ཀ	lhasa	phonetic-respelling	work; job	AMBIGUOUS: matches across a word boundary after ཀ་ལེ 'slowly' (see v0332) and the interjection ཨ་ལེ (e.g. ཀ་ལེ་ཀ་ལེ་ཕེབས 'go slowly' must not become ཀ་ལས་ཀ་ལེ་ཕེབས, and ཨ་ལེ་ཀ་རེ་རེད must not become ཨ་ལས་ཀ་རེ་རེད); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0177	ནམ་ཤི	གནམ་གཤིས	lhasa	phonetic-respelling	weather	AMBIGUOUS: also matches ནམ 'when' + ཤི 'die' (e.g. ཁོ་ནམ་ཤི་པ་རེད 'when did he die?' must not become ཁོ་གནམ་གཤིས་པ་རེད); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0178	ནམ་ཤིས	གནམ་གཤིས	lhasa	phonetic-respelling	weather	prefixes dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0179	གནམ་ཤིས	གནམ་གཤིས	lhasa	phonetic-respelling	weather	prefix ག of གཤིས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -187,22 +187,22 @@ v0186	ཕུ་གུ	ཕྲུ་གུ	lhasa	phonetic-respelling	child	subscri
 v0187	ཁ་ཤེ	ཁ་ཤས	lhasa	phonetic-respelling	some; a few	vowel spelled as pronounced	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0188	ཇང་ཁུ	ལྗང་ཁུ	lhasa	phonetic-respelling	green	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0189	ངོན་པོ	སྔོན་པོ	lhasa	phonetic-respelling	blue	superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0190	ཀར་པོ	དཀར་པོ	lhasa	phonetic-respelling	white	prefix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0190	ཀར་པོ	དཀར་པོ	lhasa	phonetic-respelling	white	AMBIGUOUS: ཀར is also a word ending in ཀ (ལམ་ཀ, ལས་ཀ, ཨ་མེ་རི་ཀ) + locative ར, and པོ begins པོ་ལགས 'grandfather' and པོ་ཏ་ལ (e.g. ལམ་ཀར་པོ་ལགས་དང་ཐུག་སོང 'met grandfather on the road' must not become ལམ་དཀར་པོ་ལགས); prefix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0191	ཇ་ངར་མོ	ཇ་མངར་མོ	lhasa	phonetic-respelling	sweet (milk) tea	prefix མ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0192	ཞོག་ཇ	ཞོགས་ཇ	lhasa	phonetic-respelling	breakfast	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0193	རོ་ནང	རོགས་གནང	lhasa	phonetic-respelling	please (do)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0193	རོ་ནང	རོགས་གནང	lhasa	phonetic-respelling	please (do)	AMBIGUOUS: also matches the end of the address ཨ་རོ 'hey, friend' (or རོ 'taste; corpse') followed by ནང 'inside' (e.g. ཨ་རོ་ནང་ལ་ཤོག 'hey, come in' must not become ཨ་རོགས་གནང་ལ་ཤོག); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0194	གྱོག་པོ	མགྱོགས་པོ	lhasa	phonetic-respelling	fast; quick	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0195	མགྱོག་པོ	མགྱོགས་པོ	lhasa	phonetic-respelling	fast; quick	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0196	ལས་ལ་པོ	ལས་སླ་པོ	lhasa	phonetic-respelling	easy	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0196	ལས་ལ་པོ	ལས་སླ་པོ	lhasa	phonetic-respelling	easy	AMBIGUOUS: also matches ལས 'work' + dative ལ followed by པོ་ཏ་ལ or པོ་ལགས 'grandfather' (e.g. ཁོང་ལས་ལ་པོ་ཏ་ལར་ཕེབས་སོང 'he went to the Potala for work' must not become ལས་སླ་པོ་ཏ་ལར); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0197	ཏྲང་མོ	གྲང་མོ	lhasa	phonetic-respelling	cold	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0198	ཙང་མ	གཙང་མ	lhasa	phonetic-respelling	clean	AMBIGUOUS: also matches ཡིན་ཙང 'because' + negation མ (e.g. ཡིན་ཙང་མ་འགྲོ); prefix ག dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0199	ཙོག་པ	བཙོག་པ	lhasa	phonetic-respelling	dirty	prefix བ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0200	ཡང་ཀྱར	ཡང་བསྐྱར	lhasa	phonetic-respelling	again	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0201	ཡང་སྐྱར	ཡང་བསྐྱར	lhasa	phonetic-respelling	again	prefix བ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0202	ཉིང་པ	རྙིང་པ	lhasa	phonetic-respelling	old (of things)	superscript ར dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0203	སར་པ	གསར་པ	lhasa	phonetic-respelling	new	prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0204	ཆུ་ཚོ	ཆུ་ཚོད	lhasa	phonetic-respelling	hour; clock	suffix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0205	ཕྱེ་ཀ	ཕྱེད་ཀ	lhasa	phonetic-respelling	half	suffix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0203	སར་པ	གསར་པ	lhasa	phonetic-respelling	new	AMBIGUOUS: also matches ས 'place' + locative ར (ལྷ་སར 'to Lhasa') followed by a word starting with པ, such as the name པ་སངས or པ་ལགས 'father' (e.g. ང་ལྷ་སར་པ་སངས་དང་མཉམ་དུ་ཕྱིན་པ་ཡིན must not become ལྷ་གསར་པ་སངས); prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0204	ཆུ་ཚོ	ཆུ་ཚོད	lhasa	phonetic-respelling	hour; clock	AMBIGUOUS: ཆུ་ཚོ can be ཆུ "water" + plural ཚོ; would wrongly become ཆུ་ཚོད "hour". Suffix ད dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0205	ཕྱེ་ཀ	ཕྱེད་ཀ	lhasa	phonetic-respelling	half	AMBIGUOUS: ཕྱེ 'flour' (བག་ཕྱེ) can be followed by ཀ་ལེ 'slowly' (see v0332) or ཀ་བ 'pillar' (e.g. བག་ཕྱེ་ཀ་ལེ་ཀ་ལེ་བླུགས 'pour the flour in slowly' must not become བག་ཕྱེད་ཀ་ལེ); suffix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0206	རོག་གནང	རོགས་གནང	lhasa	honorific	please (do)	suffix ས of རོགས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0207	རོགས་ནང	རོགས་གནང	lhasa	honorific	please (do)	prefix ག of གནང dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0208	རོག་ནང	རོགས་གནང	lhasa	honorific	please (do)	suffix and prefix dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -222,7 +222,7 @@ v0221	བཞུགས་རོ་ནང	བཞུགས་རོགས་གན�
 v0222	ཨིན་ཇི	དབྱིན་ཇི	lhasa	loanword	English (language)	DISPUTED: ཨིན་ཇི is widespread in exile writing, དབྱིན་ཇི in Tibet	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0223	ཡིན་ཇི	དབྱིན་ཇི	lhasa	loanword	English (language)	prefix ད and subscript dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0224	མོ་ཏ	མོ་ཊ	lhasa	loanword	car (from 'motor')	DISPUTED: ཊ reflects the retroflex of the source, but མོ་ཏ is also written; the row also matches across word boundaries (མོ ends words such as ཉིན་མོ)	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0225	མོ་ཊར	མོ་ཊ	lhasa	loanword	car (from 'motor')	spelling closer to English 'motor'	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0225	མོ་ཊར	མོ་ཊ	lhasa	loanword	car (from 'motor')	AMBIGUOUS: མོ་ཊར is also the standard མོ་ཊ with the locative ར, which attaches directly to an open syllable (e.g. ང་མོ་ཊར་བསྡད་ནས་ཕྱིན་པ་ཡིན 'I went by car' must not become མོ་ཊ་བསྡད); the row would delete a case marker; spelling closer to English 'motor'	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0227	ཨེམ་ཅི	ཨེམ་ཆི	lhasa	loanword	doctor (traditional)	unaspirated spelling of ཆི	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0228	ཨམ་ཆི	ཨེམ་ཆི	lhasa	loanword	doctor (traditional)	DISPUTED: ཨམ་ཆི is itself a widespread spelling (especially in Himalayan usage); standard choice open	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0229	པེ་ཚལ	པད་ཚལ	lhasa	loanword	Chinese cabbage (from Chinese báicài)	DISPUTED: པེ་ཚལ is also common	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -271,19 +271,19 @@ v0271	བཅུ་ཅིག	བཅུ་གཅིག	lhasa	number	eleven	AMBIGUO
 v0272	བཅུ་གུ	བཅུ་དགུ	lhasa	number	nineteen	AMBIGUOUS: also matches བཅུ followed by a word starting with གུ (e.g. ཚེས་བཅུ་གུ་རུའི་དུས་ཆེན 'the Tenth-Day festival of Guru Rinpoche' must not become ཚེས་བཅུ་དགུ་རུའི…); prefix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0273	གཉིས་བརྒྱ	ཉིས་བརྒྱ	lhasa	number	two hundred	AMBIGUOUS: also matches a word ending in གཉིས 'two; both' (ཁོང་གཉིས, བཅུ་གཉིས) followed by བརྒྱ 'hundred'; two hundred is written ཉིས་བརྒྱ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0274	གསུམ་བརྒྱ	སུམ་བརྒྱ	lhasa	number	three hundred	AMBIGUOUS: also matches a word ending in གསུམ 'three' (ཁོང་ཚོ་གསུམ, བཅུ་གསུམ) followed by བརྒྱ 'hundred'; three hundred is written སུམ་བརྒྱ	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0275	ཕྱེད་ཁ	ཕྱེད་ཀ	lhasa	number	half	aspirated ཁ for ཀ	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0275	ཕྱེད་ཁ	ཕྱེད་ཀ	lhasa	number	half	AMBIGUOUS: ཕྱེད 'half' can be followed by a word starting with ཁ, such as ཁ་པར 'phone' or ཁ་ལག 'food' (e.g. ང་ཆུ་ཚོད་ཕྱེད་ཁ་པར་བཏང་བ་ཡིན 'I phoned for half an hour' must not become ཕྱེད་ཀ་པར); aspirated ཁ for ཀ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0276	ཀོར་མོ	སྒོར་མོ	lhasa	number	yuan; dollar (unit of money)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0277	རྒོར་མོ	སྒོར་མོ	lhasa	number	yuan; dollar (unit of money)	superscript ར for ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0278	ཐེང་གཅིག	ཐེངས་གཅིག	lhasa	number	once; one time	suffix ས of ཐེངས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0279	ཐེང་དང་པོ	ཐེངས་དང་པོ	lhasa	number	the first time	suffix ས of ཐེངས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0280	ཟ་ཉི་མ	གཟའ་ཉི་མ	lhasa	time-expression	Sunday	AMBIGUOUS: also matches ཟ 'eat' followed by ཉི་མ 'day; sun' (e.g. ཁ་ལག་ཟ་ཉི་མ་རེ་རེ); prefix ག and suffix འ of གཟའ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0281	ཟ་ཟླ་བ	གཟའ་ཟླ་བ	lhasa	time-expression	Monday	prefix ག and suffix འ of གཟའ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0281	ཟ་ཟླ་བ	གཟའ་ཟླ་བ	lhasa	time-expression	Monday	AMBIGUOUS: ཟ "eat" + ཟླ་བ collides the same way as v0280. Prefix ག and suffix འ of གཟའ dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0282	གཟའ་མིག་མར	གཟའ་མིག་དམར	lhasa	time-expression	Tuesday	prefix ད of དམར dropped	ct-draft	CC-BY-SA-4.0	auto
 v0283	ཟ་མིག་མར	གཟའ་མིག་དམར	lhasa	time-expression	Tuesday	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0284	གཟའ་ལྷག་བ	གཟའ་ལྷག་པ	lhasa	time-expression	Wednesday	པ after suffix ག	ct-draft	CC-BY-SA-4.0	auto
-v0285	ཟ་ལྷག་པ	གཟའ་ལྷག་པ	lhasa	time-expression	Wednesday	prefix ག and suffix འ of གཟའ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0285	ཟ་ལྷག་པ	གཟའ་ལྷག་པ	lhasa	time-expression	Wednesday	AMBIGUOUS: also matches ཟ 'eat' followed by ལྷག་པ, which is also a common personal name and means 'extra' (e.g. ཁ་ལག་ཟ་ལྷག་པ་ལགས), the same collision as v0280 and v0281; prefix ག and suffix འ of གཟའ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0286	གཟའ་ཕུར་པུ	གཟའ་ཕུར་བུ	lhasa	time-expression	Thursday	པུ for བུ	ct-draft	CC-BY-SA-4.0	auto
-v0287	ཟ་ཕུར་བུ	གཟའ་ཕུར་བུ	lhasa	time-expression	Thursday	prefix ག and suffix འ of གཟའ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0287	ཟ་ཕུར་བུ	གཟའ་ཕུར་བུ	lhasa	time-expression	Thursday	AMBIGUOUS: also matches ཟ 'eat' followed by the common personal name ཕུར་བུ (e.g. ཁ་ལག་ཟ་ཕུར་བུ་ལགས), the same collision as v0280 and v0281; prefix ག and suffix འ of གཟའ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0288	གཟའ་པ་སང	གཟའ་པ་སངས	lhasa	time-expression	Friday	suffix ས dropped	ct-draft	CC-BY-SA-4.0	auto
 v0289	ཟ་པ་སང	གཟའ་པ་སངས	lhasa	time-expression	Friday	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0290	གཟའ་སྤེན་བ	གཟའ་སྤེན་པ	lhasa	time-expression	Saturday	པ after suffix ན	ct-draft	CC-BY-SA-4.0	auto
@@ -296,7 +296,7 @@ v0296	སངས་ཉིན	སང་ཉིན	lhasa	time-expression	tomorrow	AM
 v0297	ཁ་སངས	ཁ་སང	lhasa	time-expression	yesterday	AMBIGUOUS: also matches ཁ 'mouth' followed by སངས་རྒྱས 'Buddha' (ཁ་སངས་རྒྱས must not become ཁ་སང་རྒྱས); extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0298	ནངས་ཉིན	གནངས་ཉིན	lhasa	time-expression	the day after tomorrow	prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0299	གནང་ཉིན	གནངས་ཉིན	lhasa	time-expression	the day after tomorrow	AMBIGUOUS: གནང is also 'give/do (hon.)'; suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0300	ད་ཏ	ད་ལྟ	lhasa	time-expression	now	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0300	ད་ཏ	ད་ལྟ	lhasa	time-expression	now	AMBIGUOUS: ད "well, now" + a word starting with ཏ (ད་ ཏ་ཤི་དེ་ལེ, ད་ ཏ་ལའི་བླ་མ) would become ད་ལྟ. Spelled as pronounced.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0301	ད་ལྟའ	ད་ལྟ	lhasa	time-expression	now	extra suffix འ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0302	ང་དྲོ	སྔ་དྲོ	lhasa	time-expression	morning	AMBIGUOUS: also reads as ང 'I' + དྲོ 'warm' (e.g. ང་དྲོ་པོ་འདུག); superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0303	ང་ཏྲོ	སྔ་དྲོ	lhasa	time-expression	morning	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -304,9 +304,9 @@ v0304	རྔ་དྲོ	སྔ་དྲོ	lhasa	time-expression	morning	supers
 v0305	ཕྱི་ཏྲོ	ཕྱི་དྲོ	lhasa	time-expression	afternoon	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0306	ཆི་ཏྲོ	ཕྱི་དྲོ	lhasa	time-expression	afternoon	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0307	ཉི་གུང	ཉིན་གུང	lhasa	time-expression	noon	suffix ན dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0308	ཞོག་པ	ཞོགས་པ	lhasa	time-expression	morning	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0308	ཞོག་པ	ཞོགས་པ	lhasa	time-expression	morning	AMBIGUOUS: also matches the imperative ཞོག 'put!' followed by a word starting with པ, such as པ་ལགས 'father' or the name པ་སངས (e.g. ཕ་གིར་ཞོག་པ་ལགས 'put it over there, father' must not become ཞོགས་པ་ལགས); suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0309	ཞོགས་བ	ཞོགས་པ	lhasa	time-expression	morning	པ after suffix ས	ct-draft	CC-BY-SA-4.0	auto
-v0310	ན་ཉིང	ན་ནིང	lhasa	time-expression	last year	standard choice: ན་ནིང; ན་ཉིང is a frequent misspelling	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0310	ན་ཉིང	ན་ནིང	lhasa	time-expression	last year	AMBIGUOUS: also matches the conditional ན followed by ཉིང་ཁྲི 'Nyingchi' or ཉིང་མ (e.g. ཕེབས་ཀྱི་ཡིན་ན་ཉིང་ཁྲི་ལ་ཕེབས་རོགས་གནང must not become ཡིན་ན་ནིང་ཁྲི); standard choice: ན་ནིང; ན་ཉིང is a frequent misspelling	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0311	ན་ནིངས	ན་ནིང	lhasa	time-expression	last year	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0312	ཇེ་མ	རྗེས་མ	lhasa	time-expression	later; afterwards	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0313	རྗེ་མ	རྗེས་མ	lhasa	time-expression	later; afterwards	AMBIGUOUS: also matches a word ending in རྗེ (སྙིང་རྗེ 'compassion', ཐུགས་རྗེ) followed by the negation མ (e.g. སྙིང་རྗེ་མ་རེད must not become སྙིང་རྗེས་མ་རེད); suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -318,7 +318,7 @@ v0318	ཟླ་ཝ	ཟླ་བ	lhasa	time-expression	month; moon	ཝ written fo
 v0319	ཁ་ལགས	ཁ་ལག	lhasa	common-word	food; meal	suffix ས added under the influence of ལགས	ct-draft	CC-BY-SA-4.0	auto
 v0320	ཧ་ཀོ	ཧ་གོ	lhasa	common-word	understand	voiceless spelling of the low-tone syllable	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0321	ཧ་ཅན	ཧ་ཅང	lhasa	common-word	very	final ང written as ན	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0322	ཧ་ཆང	ཧ་ཅང	lhasa	common-word	very	aspirated ཆ for ཅ	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0322	ཧ་ཆང	ཧ་ཅང	lhasa	common-word	very	AMBIGUOUS: also matches the end of ཧ་ཧ 'haha', common in chat, followed by ཆང 'beer' (e.g. ཧ་ཧ་ཆང་མང་པོ་བཏུང་སོང must not become ཧ་ཧ་ཅང་མང་པོ); aspirated ཆ for ཅ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0323	སྐད་ཅ	སྐད་ཆ	lhasa	common-word	speech; talk	unaspirated ཅ for ཆ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0324	ལས་ག	ལས་ཀ	lhasa	common-word	work; job	AMBIGUOUS: also matches ablative ལས + ག (e.g. ལས་ག་རེ); voiced ག for ཀ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0325	ལས་ཁ	ལས་ཀ	lhasa	common-word	work; job	AMBIGUOUS: also matches ablative ལས + ཁ 'mouth'; aspirated ཁ for ཀ	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -331,8 +331,8 @@ v0331	ལྗང་གུ	ལྗང་ཁུ	lhasa	common-word	green	DISPUTED: �
 v0332	ཀ་ལེ	ག་ལེ	lhasa	common-word	slowly; gently (as in ག་ལེ་ཕེབས)	DISPUTED: ཀ་ལེ and ག་ལེ are both widespread	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0333	ག་ལེ་ཕེབ	ག་ལེ་ཕེབས	lhasa	common-word	goodbye (to one leaving)	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0334	ག་ལེ་ཕེ	ག་ལེ་ཕེབས	lhasa	common-word	goodbye (to one leaving)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0335	ག་ལེ་ཞུགས	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	prefix བ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0336	ག་ལེ་བཞུ	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0335	ག་ལེ་ཞུགས	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	AMBIGUOUS: ཞུགས is also "enter" (ཆུ་ནང་ལ་ག་ལེ་ཞུགས "go into the water slowly"). Prefix བ dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0336	ག་ལེ་བཞུ	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	AMBIGUOUS: ག་ལེ་བཞུ is also ག་ལེ 'slowly' + བཞུ 'melt' (e.g. མར་ག་ལེ་བཞུ་དགོས 'the butter must be melted slowly' must not become ག་ལེ་བཞུགས་དགོས), like v0335; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0337	མོ་མོ	མོག་མོག	lhasa	common-word	momo (dumpling)	AMBIGUOUS: མོ་མོ is also a kinship term in some areas	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0338	མོག་མོ	མོག་མོག	lhasa	common-word	momo (dumpling)	AMBIGUOUS: also matches the end of a correct མོག་མོག followed by a word starting with མོ, e.g. the pronoun མོ 'she' (མོག་མོག་མོ་ལ་སྤྲད 'gave the momos to her' must not become མོག་མོག་མོག་ལ…); suffix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0339	ཐུག་བ	ཐུག་པ	lhasa	common-word	thukpa (noodle soup)	པ after suffix ག	ct-draft	CC-BY-SA-4.0	auto
@@ -369,11 +369,11 @@ v0372	ཡིག་གེ	ཡི་གེ	lhasa	common-word	letter; writing	AMBIG
 v0373	སློབ་སྦྱོངས	སློབ་སྦྱོང	lhasa	common-word	study	AMBIGUOUS: སྦྱོངས is the imperative of སྦྱོང, so སློབ་སྦྱོངས 'study!' is a valid form; otherwise an extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0374	སློབ་སྦྱང	སློབ་སྦྱོང	lhasa	common-word	study	AMBIGUOUS: སྦྱང is the past/future stem; may be intentional	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0375	སློབ་ཕྲུགས	སློབ་ཕྲུག	lhasa	common-word	student	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0376	བརྙན་ཕྲིན	བརྙན་འཕྲིན	lhasa	common-word	television	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0376	བརྙན་ཕྲིན	བརྙན་འཕྲིན	lhasa	common-word	television	AMBIGUOUS: also matches the end of གློག་བརྙན 'film' (or སྐུ་བརྙན, པར་བརྙན) followed by ཕྲིན་ལས (a common name) or ཕྲིན་ཡིག 'letter' (e.g. ཁོས་གློག་བརྙན་ཕྲིན་ལས་ལ་སྤྲད་སོང 'he gave the film to Trinley' must not become གློག་བརྙན་འཕྲིན་ལས); prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0377	ཟ་ཁངས	ཟ་ཁང	lhasa	common-word	restaurant	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0378	ཚོང་ཁངས	ཚོང་ཁང	lhasa	common-word	shop	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0379	ཇ་ཁངས	ཇ་ཁང	lhasa	common-word	teahouse	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0380	ན་གཞོན་བ	ན་གཞོན་པ	lhasa	common-word	young person	པ after suffix ན	ct-draft	CC-BY-SA-4.0	auto
+v0380	ན་གཞོན་བ	ན་གཞོན་པ	lhasa	common-word	young person	AMBIGUOUS: also matches the noun ན་གཞོན 'youth' followed by a word starting with བ (e.g. ན་གཞོན་བ་ལང་འཚོ་གི་འདུག 'the young man is herding cows' must not become ན་གཞོན་པ་ལང); པ after suffix ན	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0381	ཐུག་རྗེ་ཆེ	ཐུགས་རྗེ་ཆེ	lhasa	typo	thank you	suffix ས of ཐུགས dropped	ct-draft	CC-BY-SA-4.0	auto
 v0382	ཐུགས་རྗེ་ཆེས	ཐུགས་རྗེ་ཆེ	lhasa	typo	thank you	AMBIGUOUS: ཆེས 'very' makes this a possible superlative; extra ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0383	བཀའ་དྲིན་ཆེས	བཀའ་དྲིན་ཆེ	lhasa	typo	thank you	AMBIGUOUS: ཆེས 'very' makes this a possible superlative; extra ས	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -385,8 +385,8 @@ v0388	དཀྲ་ཤིས	བཀྲ་ཤིས	lhasa	typo	good fortune	prefix
 v0389	སྐུ་ཟུགས	སྐུ་གཟུགས	lhasa	typo	body (hon.)	prefix ག of གཟུགས dropped	ct-draft	CC-BY-SA-4.0	auto
 v0390	སྐུ་གཟུག	སྐུ་གཟུགས	lhasa	typo	body (hon.)	suffix ས of གཟུགས dropped	ct-draft	CC-BY-SA-4.0	auto
 v0392	དགོངས་དགས	དགོངས་དག	lhasa	typo	sorry; excuse me	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0393	དགོང་དགས	དགོང་དག	lhasa	typo	evening	extra suffix ས; do not confuse with དགོངས་དག 'sorry'	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0394	དགོང་ཏག	དགོང་དག	lhasa	typo	evening	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0393	དགོང་དགས	དགོང་དག	lhasa	typo	evening	AMBIGUOUS: the writer may mean དགོངས་དག "sorry" rather than དགོང་དག "evening". Extra suffix ས.	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0394	དགོང་ཏག	དགོང་དག	lhasa	typo	evening	AMBIGUOUS: may be a phonetic spelling of དགོངས་དག "sorry" as well as དགོང་དག "evening". Attestation not yet checked.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0395	སློབ་གྲ	སློབ་གྲྭ	lhasa	typo	school	subscript ྭ (wazur) dropped; very common	ct-draft	CC-BY-SA-4.0	auto
 v0396	བཟོ་གྲ	བཟོ་གྲྭ	lhasa	typo	factory	subscript ྭ (wazur) dropped	ct-draft	CC-BY-SA-4.0	auto
 v0397	རྐད་ཆ	སྐད་ཆ	lhasa	typo	speech; talk	superscript ར for ས	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -395,4 +395,4 @@ v0399	ཞབ་བྲོ	ཞབས་བྲོ	lhasa	typo	dance	suffix ས dropp
 v0400	ཕྱག་ཚལ	ཕྱག་འཚལ	lhasa	typo	homage; prostration	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0401	སྨན་ཁངས	སྨན་ཁང	lhasa	typo	hospital; clinic	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0402	ཨོན་ཀྱང	འོན་ཀྱང	lhasa	typo	however	ཨ written for འ; འོན་ཀྱང is the established spelling and is not contested (contrast v0078)	ct-draft	CC-BY-SA-4.0	auto
-v0403	དང་བོ	དང་པོ	lhasa	typo	first	established spelling is དང་པོ	ct-draft	CC-BY-SA-4.0	auto
+v0403	དང་བོ	དང་པོ	lhasa	typo	first	AMBIGUOUS: དང "and" + a word starting with བོ (རྒྱ་ཀད་དང་བོ་ཀད) would become དང་པོ. Spelled as pronounced.	ct-draft	CC-BY-SA-4.0	needs-native-review
