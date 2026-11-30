@@ -102,10 +102,10 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "is (factual)",
-  "note": "suffix ད of རེད dropped as in speech",
+  "note": "AMBIGUOUS: also matches ཡིན་པ + རེ 'each; hope' (e.g. ཡིན་པ་རེ་བ, ཡིན་པ་རེ་རེ), the same collision as v0013; suffix ད of རེད dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0010",
@@ -174,10 +174,10 @@
   "dialect": "lhasa",
   "kind": "auxiliary",
   "gloss_en": "will come",
-  "note": "suffix ད dropped as in speech",
+  "note": "AMBIGUOUS: also matches ཡོང་གི + རེ 'hope' (e.g. ཁོ་ཡོང་གི་རེ་བ་ཡོད), the same collision as v0013; suffix ད dropped as in speech",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0016",
@@ -498,10 +498,10 @@
   "dialect": "lhasa",
   "kind": "negation",
   "gloss_en": "there is not (factual)",
-  "note": "suffix ད dropped",
+  "note": "AMBIGUOUS: also matches མེད་པ + རེ 'each; hope' (e.g. མེད་པ་རེ་བ, མེད་པ་རེ་རེ), the same collision as v0013; suffix ད dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0043",
@@ -702,7 +702,7 @@
   "dialect": "lhasa",
   "kind": "particle",
   "gloss_en": "yes (polite)",
-  "note": "suffix ས of ལགས dropped",
+  "note": "AMBIGUOUS: also matches the end of ཁ་ལག or ཞལ་ལག 'food' followed by སོ (e.g. ཁ་ལག་སོ་སོར 'food, separately' must not become ཁ་ལགས་སོ་སོར); together with v0211/v0319 it also made ཁ་ལགས་སོ flip back and forth; suffix ས of ལགས dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -1218,10 +1218,10 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "how much is it?",
-  "note": "suffix ད dropped",
+  "note": "AMBIGUOUS: also matches ག་ཚོད + distributive རེ 'each' (e.g. ག་ཚོད་རེ་རེད 'how much is it each?' must not become ག་ཚོད་རེད་རེད); suffix ད dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0103",
@@ -2106,7 +2106,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "weather",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: also matches ནམ 'when' + ཤི 'die' (e.g. ཁོ་ནམ་ཤི་པ་རེད 'when did he die?' must not become ཁོ་གནམ་གཤིས་པ་རེད); spelled as pronounced; attestation not yet checked",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2166,7 +2166,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "family; household",
-  "note": "prefix བ and suffix འ dropped",
+  "note": "AMBIGUOUS: also matches ཟ 'eat' directly followed by ཚང 'household; place' (e.g. ཁ་ལག་ཟ་ཚང…); prefix བ and suffix འ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2886,7 +2886,7 @@
   "dialect": "lhasa",
   "kind": "loanword",
   "gloss_en": "noodle soup (Chinese style)",
-  "note": "extra suffix ས",
+  "note": "AMBIGUOUS: also matches a word ending in རྒྱ (e.g. ཕྱག་རྒྱ 'seal') followed by ཐུགས་རྗེ་ཆེ 'thank you', which must not become …རྒྱ་ཐུག་རྗེ་ཆེ (and then flipped back by v0381); extra suffix ས",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3078,10 +3078,10 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "thirty",
-  "note": "prefix བ of བཅུ is not written after སུམ",
+  "note": "AMBIGUOUS: like v0260–v0262, also matches a number ending in སུམ (e.g. བཅུ་སུམ '13' written without its prefix) followed by a number starting with བཅུ, as in an approximate range of adjacent numerals; prefix བ of བཅུ is not written after སུམ",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0260",
@@ -3090,10 +3090,10 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "sixty",
-  "note": "prefix བ of བཅུ is not written after དྲུག",
+  "note": "AMBIGUOUS: also matches a number ending in དྲུག followed by a number starting with བཅུ, as in an approximate range of adjacent numerals: ལོ་བཅུ་དྲུག་བཅུ་བདུན '16–17 years' must not become ལོ་བཅུ་དྲུག་ཅུ་བདུན; prefix བ of བཅུ is not written after དྲུག",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0261",
@@ -3102,10 +3102,10 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "seventy",
-  "note": "prefix བ of བཅུ is not written after བདུན",
+  "note": "AMBIGUOUS: also matches a number ending in བདུན followed by a number starting with བཅུ, as in an approximate range of adjacent numerals: བཅུ་བདུན་བཅུ་བརྒྱད '17–18' (eighteen written as in v0270) must not become བཅུ་བདུན་ཅུ་བརྒྱད; prefix བ of བཅུ is not written after བདུན",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0262",
@@ -3114,10 +3114,10 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "eighty",
-  "note": "prefix བ of བཅུ is not written after བརྒྱད",
+  "note": "AMBIGUOUS: also matches a number ending in བརྒྱད followed by a number starting with བཅུ, as in an approximate range of adjacent numerals: བཅོ་བརྒྱད་བཅུ་དགུ '18–19' must not become བཅོ་བརྒྱད་ཅུ་དགུ; prefix བ of བཅུ is not written after བརྒྱད",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0263",
@@ -3234,10 +3234,10 @@
   "dialect": "lhasa",
   "kind": "number",
   "gloss_en": "nineteen",
-  "note": "prefix ད dropped",
+  "note": "AMBIGUOUS: also matches བཅུ followed by a word starting with གུ (e.g. ཚེས་བཅུ་གུ་རུའི་དུས་ཆེན 'the Tenth-Day festival of Guru Rinpoche' must not become ཚེས་བཅུ་དགུ་རུའི…); prefix ད dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0273",
@@ -3330,7 +3330,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "Sunday",
-  "note": "prefix ག and suffix འ of གཟའ dropped",
+  "note": "AMBIGUOUS: also matches ཟ 'eat' followed by ཉི་མ 'day; sun' (e.g. ཁ་ལག་ཟ་ཉི་མ་རེ་རེ); prefix ག and suffix འ of གཟའ dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3534,7 +3534,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "yesterday",
-  "note": "extra suffix ས",
+  "note": "AMBIGUOUS: also matches ཁ 'mouth' followed by སངས་རྒྱས 'Buddha' (ཁ་སངས་རྒྱས must not become ཁ་སང་རྒྱས); extra suffix ས",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3726,7 +3726,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "later; afterwards",
-  "note": "suffix ས dropped",
+  "note": "AMBIGUOUS: also matches a word ending in རྗེ (སྙིང་རྗེ 'compassion', ཐུགས་རྗེ) followed by the negation མ (e.g. སྙིང་རྗེ་མ་རེད must not become སྙིང་རྗེས་མ་རེད); suffix ས dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4026,7 +4026,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "momo (dumpling)",
-  "note": "suffix ག dropped",
+  "note": "AMBIGUOUS: also matches the end of a correct མོག་མོག followed by a word starting with མོ, e.g. the pronoun མོ 'she' (མོག་མོག་མོ་ལ་སྤྲད 'gave the momos to her' must not become མོག་མོག་མོག་ལ…); suffix ག dropped",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4098,10 +4098,10 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "milk",
-  "note": "ཨ written for འ; འོ་མ is the established spelling in both literary and colloquial writing and is not contested (contrast v0078)",
+  "note": "AMBIGUOUS: also matches the interjection ཨོ 'oh' followed by the negation མ (e.g. ཨོ་མ་རེད 'oh, it isn't' must not become འོ་མ་རེད 'it is milk'); ཨ written for འ; the spelling འོ་མ itself is established and not contested (contrast v0078)",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  },
  {
   "id": "v0345",
@@ -4398,7 +4398,7 @@
   "dialect": "lhasa",
   "kind": "common-word",
   "gloss_en": "letter; writing",
-  "note": "extra suffix ག",
+  "note": "AMBIGUOUS: also matches a word ending in ཡིག 'script; writing' (བོད་ཡིག, དབྱིན་ཡིག) followed by a word starting with གེ, e.g. བོད་ཡིག་གེ་གན 'Tibetan teacher' with the spelling of v0166, which must not become བོད་ཡི་དགེ་རྒན; extra suffix ག",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"

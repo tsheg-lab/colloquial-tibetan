@@ -32,4 +32,11 @@ describe("default normalizer (bundled data)", () => {
     expect(r.warnings).toEqual([]);
     expect(r.changes.every((c) => c.pass >= 1 && c.pass <= r.passes)).toBe(true);
   });
+
+  it("leaves approximate number ranges and fixed expressions alone", () => {
+    for (const x of ["ལོ་བཅུ་དྲུག་བཅུ་བདུན", "བཅོ་བརྒྱད་བཅུ་དགུ", "ཚེས་བཅུ་གུ་རུ"]) {
+      expect(normalize(x), x).toBe(x);
+      expect(normalizeWithReport(x).changes, x).toEqual([]);
+    }
+  });
 });

@@ -156,7 +156,7 @@ these rows `DISPUTED:`, so `normalize()` does not apply them by default.
 | ------- | -------- | ------------------------------------------------------ |
 | ཡིན་པེ  | ཡིན་པས   | Question ending written as it sounds. Ambiguous.       |
 | ཡོ་པས   | ཡོད་པས   | Suffix ད dropped.                                      |
-| ལག་སོ   | ལགས་སོ   | Suffix ས of ལགས dropped.                               |
+| ལག་སོ   | ལགས་སོ   | Suffix ས of ལགས dropped. Ambiguous: ཁ་ལག་སོ་སོར.       |
 | ཨོ་ན    | འོ་ན     | ཨ written for འ. The standard choice here is disputed. |
 
 Question endings written as they sound, such as ཡིན་པེ, ཡོད་པེ and རེད་པེ, are marked `AMBIGUOUS:`.
@@ -166,7 +166,9 @@ question ending.
 
 The spelling ཨ for འ is treated as a plain typo in འོ་མ "milk" and འོན་ཀྱང "however", whose
 spelling nobody disputes. ཨོ་ན "well then" is different: it is so common in colloquial writing
-that it may be the preferred colloquial form, so that row is marked `DISPUTED:`.
+that it may be the preferred colloquial form, so that row is marked `DISPUTED:`. The ཨོ་མ row is
+still marked `AMBIGUOUS:`, for a different reason: the interjection ཨོ "oh" followed by the
+negation མ is real text (ཨོ་མ་རེད "oh, it isn't"), and must not become འོ་མ་རེད "it is milk".
 
 ### `interrogative` — question words
 
@@ -191,12 +193,12 @@ that it may be the preferred colloquial form, so that row is marked `DISPUTED:`.
 These are words that writers spell by ear, often in chat messages. Prefixes, superscripts and
 suffixes that are silent in Lhasa speech are left out.
 
-| Variant  | Standard    | Note         |
-| -------- | ----------- | ------------ |
-| ཐུ་ཇེ་ཆེ | ཐུགས་རྗེ་ཆེ | "Thank you". |
-| ལོབ་ཏྲ   | སློབ་གྲྭ    | "School".    |
-| ཙི་ཁོར   | རྩིས་འཁོར   | "Computer".  |
-| ནམ་ཤི    | གནམ་གཤིས    | "Weather".   |
+| Variant  | Standard    | Note                                        |
+| -------- | ----------- | ------------------------------------------- |
+| ཐུ་ཇེ་ཆེ | ཐུགས་རྗེ་ཆེ | "Thank you".                                |
+| ལོབ་ཏྲ   | སློབ་གྲྭ    | "School".                                   |
+| ཙི་ཁོར   | རྩིས་འཁོར   | "Computer".                                 |
+| ནམ་ཤི    | གནམ་གཤིས    | "Weather". Ambiguous: ནམ "when" + ཤི "die". |
 
 ### `honorific` — honorific words and polite requests
 
@@ -235,33 +237,38 @@ Tens follow a fixed pattern: བཅུ loses its prefix after སུམ, དྲ�
 but keeps it after བཞི, ལྔ and དགུ (བཞི་བཅུ, ལྔ་བཅུ). Fifteen and eighteen are written བཅོ་ལྔ and
 བཅོ་བརྒྱད.
 
-| Variant | Standard | Note      |
-| ------- | -------- | --------- |
-| སུམ་བཅུ | སུམ་ཅུ   | "Thirty". |
-| ལྔ་ཅུ   | ལྔ་བཅུ   | "Fifty".  |
-| བཅུ་ཉིས | བཅུ་གཉིས | "Twelve". |
+| Variant | Standard | Note                            |
+| ------- | -------- | ------------------------------- |
+| སུམ་བཅུ | སུམ་ཅུ   | "Thirty". Ambiguous, see below. |
+| ལྔ་ཅུ   | ལྔ་བཅུ   | "Fifty".                        |
+| བཅུ་ཉིས | བཅུ་གཉིས | "Twelve".                       |
 
 The rows བཅུ་ལྔ → བཅོ་ལྔ and བཅུ་བརྒྱད → བཅོ་བརྒྱད are marked `AMBIGUOUS:`. A compound number
 written without its connective, such as བཞི་བཅུ་ལྔ "forty-five", contains the same syllables and
 must not become བཞི་བཅོ་ལྔ.
 
+For the same reason, the rows སུམ་བཅུ, དྲུག་བཅུ, བདུན་བཅུ and བརྒྱད་བཅུ → …ཅུ are also marked
+`AMBIGUOUS:`. Tibetan gives an approximate number by writing two numerals side by side, so
+ལོ་བཅུ་དྲུག་བཅུ་བདུན "16–17 years" contains དྲུག་བཅུ and must not become ལོ་བཅུ་དྲུག་ཅུ་བདུན. Likewise
+བཅུ་གུ → བཅུ་དགུ is marked, because ཚེས་བཅུ "the tenth day" can be followed by གུ་རུ "Guru" (the Guru Rinpoche festival).
+
 ### `time-expression` — days, times of day and other time words
 
-| Variant  | Standard  | Note        |
-| -------- | --------- | ----------- |
-| ཟ་ཉི་མ   | གཟའ་ཉི་མ  | "Sunday".   |
-| གཟའ་པ་སང | གཟའ་པ་སངས | "Friday".   |
-| སང་ཉི    | སང་ཉིན    | "Tomorrow". |
-| ཞོག་པ    | ཞོགས་པ    | "Morning".  |
+| Variant  | Standard  | Note                                       |
+| -------- | --------- | ------------------------------------------ |
+| ཟ་ཉི་མ   | གཟའ་ཉི་མ  | "Sunday". Ambiguous: ཟ "eat" + ཉི་མ "day". |
+| གཟའ་པ་སང | གཟའ་པ་སངས | "Friday".                                  |
+| སང་ཉི    | སང་ཉིན    | "Tomorrow".                                |
+| ཞོག་པ    | ཞོགས་པ    | "Morning".                                 |
 
 ### `common-word` — other everyday vocabulary with competing spellings
 
-| Variant | Standard | Note                                        |
-| ------- | -------- | ------------------------------------------- |
-| ཁ་ལགས   | ཁ་ལག     | "Food". ས added under the influence of ལགས. |
-| ཕྲུག་གུ | ཕྲུ་གུ   | "Child". Both are common; disputed.         |
-| ཡག་བོ   | ཡག་པོ    | "Good". པོ after the suffix ག.              |
-| ཨོ་མ    | འོ་མ     | "Milk". ཨ written for འ.                    |
+| Variant | Standard | Note                                          |
+| ------- | -------- | --------------------------------------------- |
+| ཁ་ལགས   | ཁ་ལག     | "Food". ས added under the influence of ལགས.   |
+| ཕྲུག་གུ | ཕྲུ་གུ   | "Child". Both are common; disputed.           |
+| ཡག་བོ   | ཡག་པོ    | "Good". པོ after the suffix ག.                |
+| ཨོ་མ    | འོ་མ     | "Milk". ཨ written for འ. Ambiguous: ཨོ་མ་རེད. |
 
 ### `typo` — very common misspellings
 
@@ -284,7 +291,9 @@ Every row has a `status`, a `source` and a `license` (see
   about it. The variant is a well-known kind of variation, and the standard spelling is not
   controversial. It is still not native-verified.
 - `needs-native-review` means we are not sure. The `note` column says why, for example
-  "standard choice disputed" or "attestation not yet checked".
+  "attestation not yet checked". A row whose standard spelling is contested has a note that
+  starts with `DISPUTED:`, and a row whose variant can also be correct text has a note that starts
+  with `AMBIGUOUS:` (see below).
 - `native-verified` can only be set through the review workflow by a native speaker. Rows written
   by maintainers or AI agents never carry it.
 
@@ -312,6 +321,11 @@ therefore repeats the replacement pass until the text no longer changes, at most
 `pnpm data:check` joins every pair of strings in the table with a tsheg and fails if a pair does
 not settle within four passes. It warns about pairs that need more than one pass, because they
 often point to a match across a word boundary.
+
+Two rows can also undo each other when their variants overlap by one syllable. For example,
+ཁ་ལགས → ཁ་ལག and ལག་སོ → ལགས་སོ would turn ཁ་ལགས་སོ into ཁ་ལག་སོ and back again. Rows like
+ལག་སོ, which also match across a word boundary (ཁ་ལག་སོ་སོར "food, separately"), are therefore
+marked `AMBIGUOUS:`, so that the default table has no such cycles.
 
 ## 7. How to propose a change
 
