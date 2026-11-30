@@ -9,11 +9,11 @@
  * The normalizer is built lazily on first use.
  */
 import { variants } from "./data.js";
-import { createNormalizer, type Change, type Normalizer } from "./normalize.js";
+import { createNormalizer, type NormalizeReport, type Normalizer } from "./normalize.js";
 
 let cached: Normalizer | undefined;
 
-/** The normalizer for the bundled table (Lhasa, ambiguous rows skipped). */
+/** The normalizer for the bundled table (Lhasa; AMBIGUOUS: and DISPUTED: rows skipped). */
 export function defaultNormalizer(): Normalizer {
   cached ??= createNormalizer(variants);
   return cached;
@@ -25,6 +25,6 @@ export function normalize(text: string): string {
 }
 
 /** Like `normalize`, also returning the replacements made. */
-export function normalizeWithReport(text: string): { text: string; changes: Change[] } {
+export function normalizeWithReport(text: string): NormalizeReport {
   return defaultNormalizer().normalizeWithReport(text);
 }

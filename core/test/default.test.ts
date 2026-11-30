@@ -20,7 +20,16 @@ describe("default normalizer (bundled data)", () => {
   });
 
   it("is idempotent", () => {
-    const once = normalize("ཁོ་ཡོ་རེ། ང།");
-    expect(normalize(once)).toBe(once);
+    for (const x of ["ཁོ་ཡོ་རེ། ང།", "ཡིན་བ་མ་རེ", "ཡོ་རེ་པེ་ཅིན", "ཁོ་ཡིན་བ་མ་རེ། ང།"]) {
+      const once = normalize(x);
+      expect(normalize(once), x).toBe(once);
+    }
+  });
+
+  it("reports the number of passes and warnings", () => {
+    const r = normalizeWithReport("ཁོ་ཡོ་རེ");
+    expect(r.passes).toBeGreaterThanOrEqual(1);
+    expect(r.warnings).toEqual([]);
+    expect(r.changes.every((c) => c.pass >= 1 && c.pass <= r.passes)).toBe(true);
   });
 });

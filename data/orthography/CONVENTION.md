@@ -69,31 +69,52 @@ lower number wins.
 Classical spelling usually writes the ending པ (or པོ) after the suffixes ག ད ན བ མ ས, and བ
 (or བོ) after ང འ ར ལ and after an open syllable. The table uses this rule for typos such as
 ཡག་བོ → ཡག་པོ and ཡིན་བ → ཡིན་པ. However, many common words follow their own established
-spelling rather than the rule, for example མང་པོ, དམར་པོ, ཁང་པ, ཆར་པ and སྙིང་རྗེ་པོ. In these
-cases principle 1 applies and the established spelling is the standard.
+spelling rather than the rule, for example མང་པོ, དམར་པོ and སྙིང་རྗེ་པོ. In these cases principle 1
+applies and the established spelling is the standard.
+
+Some words have both a colloquial spelling and a valid classical spelling, for example ཁང་པ and
+ཁང་བ "house", ཆར་པ and ཆར་བ "rain", or ང་ཚོའི and the metrical ང་ཚོ་ཡི. The table does not map
+the classical spelling to the colloquial one, because that would rewrite literary text (see
+section 2). Where a row like this exists, it is marked `DISPUTED:` (see section 6).
 
 ## 4. Text-level conventions
 
-These rules apply to all Tibetan text, not only to words in the table. `normalize()` enforces them
-automatically.
+These rules apply to Tibetan text, not only to words in the table. `normalize()` enforces them
+automatically, but only next to Tibetan characters (U+0F00–U+0FFF). Text in other scripts, such as
+English, Chinese or Thai, keeps its spaces, indentation and zero-width characters.
 
-| Rule                                 | Do this                                                        | Not this                       |
-| ------------------------------------ | -------------------------------------------------------------- | ------------------------------ |
-| Unicode form                         | Use **NFC**.                                                   | Decomposed or mixed forms.     |
-| Syllable separator                   | Use the tsheg **U+0F0B** `་`.                                  | The non-breaking tsheg U+0F0C. |
-| Inside a word                        | Join syllables with a single tsheg and no space: བཀྲ་ཤིས.      | བཀྲ་ ཤིས, བཀྲ་་ཤིས.            |
-| Doubled tsheg                        | Write one tsheg.                                               | `་་`                           |
-| Before a shad                        | No tsheg before the shad: ཡོད་རེད།                             | ཡོད་རེད་།                      |
-| Shad after ང                         | Keep the tsheg after ང before a shad: ཡོང་།                    | ཡོང།                           |
-| Spaces                               | Put a space only after a shad or between sentences.            | Spaces between syllables.      |
-| Invisible characters                 | Remove zero-width spaces (U+200B) and similar invisible marks. | Hidden U+200B, U+FEFF, U+2060. |
-| Words in data files (`variants.tsv`) | No trailing tsheg and no shad: ཡོད་རེད.                        | ཡོད་རེད་, ཡོད་རེད།             |
+| Rule                                 | Do this                                                       | Not this                       |
+| ------------------------------------ | ------------------------------------------------------------- | ------------------------------ |
+| Unicode form                         | Use **NFC**.                                                  | Decomposed or mixed forms.     |
+| Syllable separator                   | Use the tsheg **U+0F0B** `་`.                                 | The non-breaking tsheg U+0F0C. |
+| Inside a word                        | Join syllables with a single tsheg and no space: བཀྲ་ཤིས.     | བཀྲ་ ཤིས, བཀྲ་་ཤིས.            |
+| Doubled tsheg                        | Write one tsheg.                                              | `་་`                           |
+| Before a shad                        | No tsheg and no space before the shad: ཡོད་རེད།               | ཡོད་རེད་།, ཡོད་རེད །           |
+| Shad after ང                         | Keep the tsheg after ང before a shad: ཡོང་།                   | ཡོང།                           |
+| Spaces                               | One space at most between Tibetan words or sentences.         | Runs of spaces or tabs.        |
+| Invisible characters                 | No zero-width space (U+200B) or similar mark in Tibetan text. | Hidden U+200B, U+FEFF, U+2060. |
+| Words in data files (`variants.tsv`) | No trailing tsheg and no shad: ཡོད་རེད.                       | ཡོད་རེད་, ཡོད་རེད།             |
+
+In detail, `normalize()` does the following to the text around Tibetan characters:
+
+- **Shad.** The shad rules apply to the shad ། (U+0F0D), the double shad ༎ (U+0F0E) and the
+  tsheg-like shad ༑ (U+0F11).
+- **Whitespace before tsheg or shad.** Spaces, tabs and no-break spaces (U+00A0) directly before a
+  tsheg or a shad are removed: ཀ ་ཁ becomes ཀ་ཁ, and ཡོད་རེད ། becomes ཡོད་རེད།.
+- **Whitespace inside a phrase.** A space after a tsheg and before the next syllable is removed:
+  བཀྲ་ ཤིས becomes བཀྲ་ཤིས. A space between two syllables without a tsheg (ཀ ཁ) is kept, because
+  the normalizer cannot tell whether a tsheg or a word break was meant.
+- **Runs of whitespace.** A run of spaces or tabs next to Tibetan text is collapsed to one space.
+  Line breaks are kept. Whitespace that is not next to Tibetan text is left alone.
+- **Zero-width space.** A zero-width space (U+200B) between two Tibetan syllables becomes a tsheg,
+  since some software uses it as an invisible word break: ཀ​ཁ becomes ཀ་ཁ. Any other zero-width
+  space, word joiner or similar mark next to Tibetan text is removed.
 
 Two technical details are worth knowing:
 
 - Unicode NFC splits a few precomposed Tibetan letters into two code points. For example, གྷ
   (U+0F43) becomes ག followed by subjoined ྷ. This is expected. The text looks the same, and
-  `normalize()` always produces the same form, so matching still works.
+  `normalize()` always produces the NFC form, so matching still works.
 - A shad ends a phrase. The normalizer never matches a variant across a shad, a space or any
   other punctuation.
 
@@ -104,8 +125,8 @@ and they let tools explain why a word was changed. The examples below come from 
 
 ### `auxiliary` — existential and linking verbs, evidential endings
 
-Auxiliaries such as ཡོད་རེད, འདུག, ཡིན་པ་རེད, གི་ཡོད་རེད, གི་འདུག, གི་རེད, བྱུང, སོང and ཡོང
-end almost every spoken sentence. Speakers drop their final letters, so writers often drop them
+Auxiliaries such as ཡོད་རེད, འདུག, ཡིན་པ་རེད, གི་འདུག, གི་རེད, ཡོང་གི་རེད and ཡོད་སྲིད end
+almost every spoken sentence. Speakers drop their final letters, so writers often drop them
 too. We keep the full spelling.
 
 | Variant  | Standard  | Note                                 |
@@ -117,8 +138,8 @@ too. We keep the full spelling.
 
 The imperfective connective after a verb (བྱེད་ཀྱི, ཟེར་གྱི, ཡོང་གི) is a disputed case. Classical
 agreement rules give ཀྱི after ད བ ས, གྱི after ན མ ར ལ, and གི after ང ག and open syllables.
-Many writers simply use གི after every verb. The table proposes the agreement form and marks
-these rows for review.
+Many writers simply use གི after every verb. The table proposes the agreement form, but marks
+these rows `DISPUTED:`, so `normalize()` does not apply them by default.
 
 ### `negation` — negative auxiliaries
 
@@ -133,19 +154,28 @@ these rows for review.
 
 | Variant | Standard | Note                                                   |
 | ------- | -------- | ------------------------------------------------------ |
-| ཡིན་པེ  | ཡིན་པས   | Question ending written as it sounds.                  |
+| ཡིན་པེ  | ཡིན་པས   | Question ending written as it sounds. Ambiguous.       |
 | ཡོ་པས   | ཡོད་པས   | Suffix ད dropped.                                      |
 | ལག་སོ   | ལགས་སོ   | Suffix ས of ལགས dropped.                               |
 | ཨོ་ན    | འོ་ན     | ཨ written for འ. The standard choice here is disputed. |
 
+Question endings written as they sound, such as ཡིན་པེ, ཡོད་པེ and རེད་པེ, are marked `AMBIGUOUS:`.
+They are only safe at the end of a sentence. In the middle of a sentence the second syllable can
+be the start of the next word: in ཡོད་རེད་པེ་ཅིང "… is Beijing", the syllables རེད་པེ are not a
+question ending.
+
+The spelling ཨ for འ is treated as a plain typo in འོ་མ "milk" and འོན་ཀྱང "however", whose
+spelling nobody disputes. ཨོ་ན "well then" is different: it is so common in colloquial writing
+that it may be the preferred colloquial form, so that row is marked `DISPUTED:`.
+
 ### `interrogative` — question words
 
-| Variant | Standard | Note                                              |
-| ------- | -------- | ------------------------------------------------- |
-| ཀ་རེ    | ག་རེ     | "What". Voiceless spelling of the first syllable. |
-| ག་བར    | ག་པར     | "Where". Both spellings are common.               |
-| ག་ཚོ    | ག་ཚོད    | "How much". Suffix ད dropped.                     |
-| ག་དྲ    | ག་འདྲ    | "How". Prefix འ dropped.                          |
+| Variant | Standard | Note                                          |
+| ------- | -------- | --------------------------------------------- |
+| ཀ་རེ    | ག་རེ     | "What". Ambiguous: ཀ ends many words (ལས་ཀ).  |
+| ག་བར    | ག་པར     | "Where". Both spellings are common; disputed. |
+| ག་ཚོ    | ག་ཚོད    | "How much". Suffix ད dropped.                 |
+| ག་དྲ    | ག་འདྲ    | "How". Prefix འ dropped.                      |
 
 ### `pronoun` — personal and demonstrative pronouns
 
@@ -184,9 +214,9 @@ This kind is used only where the spelling of an honorific form varies.
 | Variant | Standard | Note                                                  |
 | ------- | -------- | ----------------------------------------------------- |
 | ཨིན་ཇི  | དབྱིན་ཇི | "English". Exile writing often uses ཨིན་ཇི; disputed. |
-| མོ་ཏ    | མོ་ཊ     | "Car", from English "motor".                          |
-| པེ་ཚལ   | པད་ཚལ    | "Chinese cabbage", from Chinese báicài.               |
-| ཞོག་ཁོག | ཞོག་ཀོག  | "Potato". Both spellings are common.                  |
+| མོ་ཏ    | མོ་ཊ     | "Car", from English "motor"; disputed.                |
+| པེ་ཚལ   | པད་ཚལ    | "Chinese cabbage", from Chinese báicài; disputed.     |
+| ཞོག་ཁོག | ཞོག་ཀོག  | "Potato". Both spellings are common; disputed.        |
 
 ### `place-name` — names of places
 
@@ -205,12 +235,15 @@ Tens follow a fixed pattern: བཅུ loses its prefix after སུམ, དྲ�
 but keeps it after བཞི, ལྔ and དགུ (བཞི་བཅུ, ལྔ་བཅུ). Fifteen and eighteen are written བཅོ་ལྔ and
 བཅོ་བརྒྱད.
 
-| Variant | Standard | Note       |
-| ------- | -------- | ---------- |
-| སུམ་བཅུ | སུམ་ཅུ   | "Thirty".  |
-| ལྔ་ཅུ   | ལྔ་བཅུ   | "Fifty".   |
-| བཅུ་ལྔ  | བཅོ་ལྔ   | "Fifteen". |
-| བཅུ་ཉིས | བཅུ་གཉིས | "Twelve".  |
+| Variant | Standard | Note      |
+| ------- | -------- | --------- |
+| སུམ་བཅུ | སུམ་ཅུ   | "Thirty". |
+| ལྔ་ཅུ   | ལྔ་བཅུ   | "Fifty".  |
+| བཅུ་ཉིས | བཅུ་གཉིས | "Twelve". |
+
+The rows བཅུ་ལྔ → བཅོ་ལྔ and བཅུ་བརྒྱད → བཅོ་བརྒྱད are marked `AMBIGUOUS:`. A compound number
+written without its connective, such as བཞི་བཅུ་ལྔ "forty-five", contains the same syllables and
+must not become བཞི་བཅོ་ལྔ.
 
 ### `time-expression` — days, times of day and other time words
 
@@ -226,7 +259,7 @@ but keeps it after བཞི, ལྔ and དགུ (བཞི་བཅུ, ལ�
 | Variant | Standard | Note                                        |
 | ------- | -------- | ------------------------------------------- |
 | ཁ་ལགས   | ཁ་ལག     | "Food". ས added under the influence of ལགས. |
-| ཕྲུག་གུ | ཕྲུ་གུ   | "Child". Both spellings are common.         |
+| ཕྲུག་གུ | ཕྲུ་གུ   | "Child". Both are common; disputed.         |
 | ཡག་བོ   | ཡག་པོ    | "Good". པོ after the suffix ག.              |
 | ཨོ་མ    | འོ་མ     | "Milk". ཨ written for འ.                    |
 
@@ -242,7 +275,7 @@ confused prefix (ག ད བ མ འ), a wrong superscript, a missing subscript,
 | དཀྲ་ཤིས    | བཀྲ་ཤིས     | Prefix ད written for བ.      |
 | སྐང་འཁོར   | རྐང་འཁོར    | Superscript ས written for ར. |
 
-## 6. Review status and ambiguous rows
+## 6. Review status, and how the table is applied
 
 Every row has a `status`, a `source` and a `license` (see
 [`docs/DATA-FORMAT.md`](../../docs/DATA-FORMAT.md)).
@@ -255,13 +288,30 @@ Every row has a `status`, a `source` and a `license` (see
 - `native-verified` can only be set through the review workflow by a native speaker. Rows written
   by maintainers or AI agents never carry it.
 
-Some variants are also real words with a different meaning. For example, དུག can be a careless
-spelling of འདུག, but it is also the word "poison". Replacing every དུག would corrupt text. Such
-rows have a `note` that **starts with `AMBIGUOUS:`**. By default `normalize()` skips them. A tool
-can opt in to them, for example to show a suggestion instead of making a silent change.
+Two prefixes in the `note` column stop `normalize()` from applying a row by default:
+
+- **`AMBIGUOUS:`** means the variant is also a real word or phrase, or it can match across a word
+  boundary. For example, དུག can be a careless spelling of འདུག, but it is also the word
+  "poison", so replacing every དུག would corrupt text. Likewise, ཀ་རེ can be a voiceless spelling
+  of ག་རེ "what", but the same two syllables occur in ལས་ཀ་རེ་རེ "each job".
+- **`DISPUTED:`** means the standard spelling itself is contested, or the row would rewrite a
+  spelling that is valid in its own right (for example a classical or Sanskritized spelling).
+  For example, the imperfective connective after a verb (བྱེད་གི or བྱེད་ཀྱི) is an open question.
+
+A row with either prefix always has the status `needs-native-review`. A tool can opt in to these
+rows, for example to show a suggestion instead of making a silent change. The rest of the note
+explains the problem, so that a reviewer can decide whether to keep the row, change it or delete
+it.
 
 The normalizer matches whole syllables only, and it prefers the longest match. A longer, safer
-entry such as གི་དུག → གི་འདུག is therefore used even though the single syllable དུག is skipped.
+entry such as མི་དུག → མི་འདུག is therefore used even though the single syllable དུག is skipped.
+
+A replacement can create a new match with the syllables next to it. For example, ཡིན་བ་མ་རེ first
+becomes ཡིན་པ་མ་རེ (ཡིན་བ → ཡིན་པ), which then matches ཡིན་པ་མ་རེ → ཡིན་པ་མ་རེད. `normalize()`
+therefore repeats the replacement pass until the text no longer changes, at most four times.
+`pnpm data:check` joins every pair of strings in the table with a tsheg and fails if a pair does
+not settle within four passes. It warns about pairs that need more than one pass, because they
+often point to a match across a word boundary.
 
 ## 7. How to propose a change
 
@@ -277,7 +327,7 @@ Native speakers, teachers and careful learners are very welcome to improve the t
 4. Cite a source that is registered in [`data/sources.tsv`](../sources.tsv). Only openly licensed
    sources are allowed. Do not copy entries from copyrighted dictionaries, textbooks or
    social-media content.
-5. Run `pnpm data:build` to check the file, then open a pull request.
+5. Run `pnpm data:check` to check the file, then open a pull request.
 
 See [`docs/CONTRIBUTING.md`](../../docs/CONTRIBUTING.md) for the full workflow.
 
@@ -305,5 +355,6 @@ We would especially value answers to these questions.
    are plausible but unchecked. Which of them do people really write, and which should be
    removed?
 9. **Ambiguity.** Are there other rows that should be marked `AMBIGUOUS:` because the variant is
-   also a real word or phrase?
+   also a real word or phrase? Which `AMBIGUOUS:` and `DISPUTED:` rows are safe to apply after
+   all, and which should be deleted?
 10. **Missing variants.** Which common colloquial spellings are missing from the table?
