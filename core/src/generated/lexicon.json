@@ -61,7 +61,7 @@
    "thl": "pema",
    "tones": [
     "H",
-    "H"
+    "L"
    ],
    "ipa": ""
   },
@@ -69,7 +69,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give no reading (cannot analyse the syllable); Sanskrit padma written as one syllable with a stack, read as two spoken syllables; the rules cannot parse it; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give no reading (cannot analyse the syllable); Sanskrit padma written as one syllable with a stack, read as two spoken syllables; the rules cannot parse it; tones: register by root letter; Sanskrit syllables follow the same rule (unprefixed མ is low); AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000005",
@@ -190,7 +190,7 @@
     "L",
     "L",
     "H",
-    "H",
+    "L",
     "H"
    ],
    "ipa": ""
@@ -199,7 +199,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give ommanihum; mantra: 5 written syllables, 6 spoken; recited tones are approximate; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give ommanihum; mantra: 5 written syllables, 6 spoken; recited tones are approximate; tones: register by root letter; Sanskrit syllables follow the same rule (unprefixed མ is low); AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000012",
@@ -208,8 +208,8 @@
   "pronunciation": {
    "thl": "benza",
    "tones": [
-    "H",
-    "H"
+    "L",
+    "L"
    ],
    "ipa": ""
   },
@@ -217,7 +217,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give dza; Sanskrit vajra as read in mantras (benza guru ...); tones approximate; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give dza; Sanskrit vajra as read in mantras (benza guru ...); tones approximate; tones: register by root letter; Sanskrit syllables follow the same rule (unprefixed མ is low); AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000013",
@@ -276,26 +276,6 @@
   "note": "irregular: rules give yinji; དབྱ is read as a vowel (no y) in this word; UNSURE about the nasal; tones: register by spelling; AI-drafted, not checked by a native speaker"
  },
  {
-  "id": "lhasa-000016",
-  "word": "ནོར་བུ་གླིང་ཁ",
-  "dialect": "lhasa",
-  "pronunciation": {
-   "thl": "norbulingka",
-   "tones": [
-    "L",
-    "L",
-    "H",
-    "H"
-   ],
-   "ipa": ""
-  },
-  "gloss_en": "Norbulingka (summer palace, Lhasa)",
-  "source": "ct-draft",
-  "license": "CC-BY-SA-4.0",
-  "status": "needs-native-review",
-  "note": "irregular: rules give norbulingkha; conventional romanization writes ka for ཁ; tones: register by spelling; AI-drafted, not checked by a native speaker"
- },
- {
   "id": "lhasa-000017",
   "word": "ལྔ་བཅུ",
   "dialect": "lhasa",
@@ -311,7 +291,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give ngachu; a stop is inserted before the བཅུ prefix after an open syllable; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give ngachu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by spelling; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000018",
@@ -329,7 +309,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give zhichu; a stop is inserted before the བཅུ prefix after an open syllable; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give zhichu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000019",
@@ -347,7 +327,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give guchu; a stop is inserted before the བཅུ prefix after an open syllable; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give guchu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000020",
@@ -365,7 +345,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chusum; a stop is inserted between the tens and the unit; UNSURE about the exact consonant, check with a speaker; tones: register by spelling; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chusum; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by spelling; AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000021",
@@ -383,7 +363,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chuzhi; a stop is inserted between the tens and the unit; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chuzhi; the written prefix of the next syllable is heard as the final of the open syllable before it; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000022",
@@ -401,7 +381,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chudün; a stop is inserted between the tens and the unit; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chudün; the written prefix of the next syllable is heard as the final of the open syllable before it; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
  },
  {
   "id": "lhasa-000023",

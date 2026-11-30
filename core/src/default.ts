@@ -12,6 +12,7 @@ import { lexicon, variants } from "./data.js";
 import {
   createNormalizer,
   normalizeUnicode,
+  rowFlags,
   type NormalizeReport,
   type Normalizer,
 } from "./normalize.js";
@@ -67,7 +68,10 @@ export function defaultDictionary(): ReadonlySet<string> {
     for (const e of lexicon) add(e.word);
     for (const r of variants) {
       add(r.standard);
-      add(r.variant);
+      // Variants of flagged rows are often real words or cross word boundaries (that is why they
+      // are flagged), so they would mislead segmentation. Only default-applied variants are added.
+      const f = rowFlags(r);
+      if (!f.ambiguous && !f.disputed) add(r.variant);
     }
     cachedDictionary = words;
   }

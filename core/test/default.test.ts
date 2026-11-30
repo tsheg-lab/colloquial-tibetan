@@ -56,14 +56,25 @@ describe("default normalizer (bundled data)", () => {
 describe("default dictionary and pronouncer (bundled data)", () => {
   const key = (w: string): string => joinSyllables(splitSyllables(normalizeUnicode(w)));
 
-  it("holds lexicon words, every standard and every variant of the table", () => {
+  it("holds lexicon words, every standard and every default-applied variant of the table", () => {
     const dict = defaultDictionary();
     expect(lexicon.length).toBeGreaterThan(0);
     for (const e of lexicon) expect(dict.has(key(e.word)), e.word).toBe(true);
     for (const r of variants) {
       expect(dict.has(key(r.standard)), r.standard).toBe(true);
-      expect(dict.has(key(r.variant)), r.variant).toBe(true);
+      if (!/^(AMBIGUOUS|DISPUTED):/.test(r.note)) {
+        expect(dict.has(key(r.variant)), r.variant).toBe(true);
+      }
     }
+  });
+
+  it("leaves out variants of flagged rows (they mislead segmentation)", () => {
+    // v0003-style collision: ཡོད་རེ is a flagged variant, so ཡོད་རེ་རེ must not segment as ཡོད་རེ + རེ.
+    const dict = defaultDictionary();
+    const flagged = variants.filter(
+      (r) => /^(AMBIGUOUS|DISPUTED):/.test(r.note) && !dict.has(key(r.variant)),
+    );
+    expect(flagged.length).toBeGreaterThan(0);
   });
 
   it("includes standards of flagged (AMBIGUOUS:/DISPUTED:) rows too", () => {

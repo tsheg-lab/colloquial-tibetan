@@ -21,10 +21,12 @@ describe("bundled seed lexicon", () => {
     }
   });
 
-  it("has sequential ids and no duplicate words", () => {
-    lexicon.forEach((e, i) => {
-      expect(e.id).toBe(`lhasa-${String(i + 1).padStart(6, "0")}`);
+  it("has well-formed, strictly increasing ids (gaps allowed) and no duplicate words", () => {
+    const nums = lexicon.map((e) => {
+      expect(e.id).toMatch(/^lhasa-\d{6}$/);
+      return Number(e.id.slice(6));
     });
+    nums.forEach((n, i) => i > 0 && expect(n).toBeGreaterThan(nums[i - 1]!));
     const keys = lexicon.map((e) => joinSyllables(splitSyllables(normalizeUnicode(e.word))));
     expect(new Set(keys).size).toBe(keys.length);
     expect(indexLexicon(lexicon).size).toBe(lexicon.length);

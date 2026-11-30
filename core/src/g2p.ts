@@ -571,8 +571,8 @@ const CONFIDENCE_ORDER: readonly G2PResult["confidence"][] = ["low", "medium", "
  * 3. Otherwise each syllable is analysed and pronounced by rule, then compound rules run:
  *    - nasalization: a syllable with prefix འ or མ after an open syllable adds a nasal to the end
  *      of that syllable (m before b/p or for prefix མ, otherwise n): བཀའ་འགྱུར kangyur;
- *    - a non-initial unprefixed བ is read w after an open syllable and after the finals ང ར ལ:
- *      ཆུ་བོ chuwo, གསང་བ sangwa.
+ *    - a non-initial unprefixed བ is read w after an open syllable, and after the finals ང ར ལ
+ *      only before the vowels a and o: ཆུ་བོ chuwo, གསང་བ sangwa, but ནོར་བུ norbu.
  *
  * Rule confidence: "low" if a syllable is Sanskrit, nonstandard or unparsable, otherwise "medium";
  * never "high" (that is for native-verified lexicon entries). Syllables that cannot be analysed
