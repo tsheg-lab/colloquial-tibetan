@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_PASSES,
+  appliedRows,
   createNormalizer,
   findChains,
   normalizeUnicode as nu,
+  rowFlags,
   type VariantRow,
 } from "../src/index.js";
 
@@ -10,6 +13,19 @@ describe("normalizeUnicode: NFC and deprecated characters", () => {
   it("reorders decomposed vowel signs into canonical order", () => {
     // U+0F74 (ccc 132) before U+0F7A (ccc 130) is reordered by NFC.
     expect(nu("ཀ\u0F74\u0F7A")).toBe("ཀ\u0F7A\u0F74");
+  });
+
+  it("lists exactly the Tibetan characters that NFC decomposes", () => {
+    const changed: string[] = [];
+    for (let c = 0x0f00; c <= 0x0fff; c++) {
+      const ch = String.fromCodePoint(c);
+      if (ch.normalize("NFC") !== ch) changed.push(c.toString(16).toUpperCase().padStart(4, "0"));
+    }
+    expect(changed).toEqual(
+      "0F43 0F4D 0F52 0F57 0F5C 0F69 0F73 0F75 0F76 0F78 0F81 0F93 0F9D 0FA2 0FA7 0FAC 0FB9".split(
+        " ",
+      ),
+    );
   });
 
   it("decomposes composition exclusions (U+0F43, U+0F73, U+0F75, U+0F81)", () => {
@@ -30,18 +46,48 @@ describe("normalizeUnicode: NFC and deprecated characters", () => {
 });
 
 describe("normalizeUnicode: zero-width characters", () => {
-  it("removes ZWSP, BOM and word joiner everywhere", () => {
+  it("removes ZWSP, BOM and word joiner next to Tibetan", () => {
     expect(nu("\uFEFFཀ\u200B་ཁ\u2060")).toBe("ཀ་ཁ");
-    expect(nu("a\u200Bb\u2060c")).toBe("abc");
+    expect(nu("ཀ་\u200Bཁ")).toBe("ཀ་ཁ");
+    expect(nu("ཀ\u2060ཁ")).toBe("ཀཁ");
+    expect(nu("abc\u200Bཀ")).toBe("abcཀ");
+    expect(nu("ཀ\u200Babc")).toBe("ཀabc");
+  });
+
+  it("turns a ZWSP between two syllables without tsheg into a tsheg", () => {
+    expect(nu("ཀ\u200Bཁ")).toBe("ཀ་ཁ");
+    expect(nu("ཁོང\u200Bཡོད\u200Bརེད")).toBe("ཁོང་ཡོད་རེད");
+    expect(nu("ཀ\u200B\u200Dཁ")).toBe("ཀ་ཁ");
+    expect(nu("ཀ\u200Bཁ།")).toBe("ཀ་ཁ།");
+  });
+
+  it("does not turn a ZWSP into a tsheg inside a syllable or next to punctuation", () => {
+    expect(nu("ཀ\u200B\u0F72")).toBe("ཀ\u0F72");
+    expect(nu("ཀ\u200B།")).toBe("ཀ།");
+    expect(nu("ཀ\u200B ཁ")).toBe("ཀ ཁ");
+  });
+
+  it("leaves ZWSP and BOM alone when no Tibetan is adjacent (Thai, Khmer, Latin)", () => {
+    const thai = "สวัสดี\u200Bครับ";
+    expect(nu(thai)).toBe(thai);
+    const khmer = "សួស្តី\u200Bអ្នក";
+    expect(nu(khmer)).toBe(khmer);
+    expect(nu("a\u200Bb\u2060c")).toBe("a\u200Bb\u2060c");
+    expect(nu("\uFEFFabc")).toBe("\uFEFFabc");
+    expect(nu("ཀ་ཁ། สวัสดี\u200Bครับ")).toBe("ཀ་ཁ། สวัสดี\u200Bครับ");
   });
 
   it("removes ZWJ/ZWNJ next to Tibetan but keeps them elsewhere", () => {
     expect(nu("ཀ\u200Dཁ\u200C")).toBe("ཀཁ");
     expect(nu("\u200D\u200Cཀ")).toBe("ཀ");
-    expect(nu("ཀ\u200B\u200Dཁ")).toBe("ཀཁ");
     const emoji = "👨\u200D👩";
     expect(nu(emoji)).toBe(emoji);
     expect(nu("a\u200Cb")).toBe("a\u200Cb");
+  });
+
+  it("keeps a ZWJ between Tibetan and an emoji", () => {
+    expect(nu("ཀ\u200D👩")).toBe("ཀ\u200D👩");
+    expect(nu("👩\u200Dཀ")).toBe("👩\u200Dཀ");
   });
 });
 
@@ -96,6 +142,16 @@ describe("normalizeUnicode: shad", () => {
     expect(nu("ཀ་ །  ཁ")).toBe("ཀ། ཁ");
   });
 
+  it("applies the shad rules to U+0F0E (༎) and U+0F11 (༑) too", () => {
+    expect(nu("ཀ་༎")).toBe("ཀ༎");
+    expect(nu("ཀ ༎ ཁ")).toBe("ཀ༎ ཁ");
+    expect(nu("ང༎")).toBe("ང་༎");
+    expect(nu("ང་༎")).toBe("ང་༎");
+    expect(nu("ཀ་༑")).toBe("ཀ༑");
+    expect(nu("ཁོང༑")).toBe("ཁོང་༑");
+    expect(nu("ཀ\u00A0༎")).toBe("ཀ༎");
+  });
+
   it("leaves double shad and ornaments alone", () => {
     expect(nu("༄༅། །ཀ་ཁ།།")).toBe("༄༅། །ཀ་ཁ།།");
     expect(nu("ཀ་།།")).toBe("ཀ།།");
@@ -104,11 +160,27 @@ describe("normalizeUnicode: shad", () => {
 });
 
 describe("normalizeUnicode: whitespace", () => {
-  it("collapses runs of blanks and trims line edges but keeps newlines", () => {
-    expect(nu("  ཀ ཁ   ག \t ")).toBe("ཀ ཁ ག");
-    expect(nu("a  b \nc\t\td  \n\n  e")).toBe("a b\nc d\n\ne");
-    expect(nu("a \r\nb")).toBe("a\r\nb");
-    expect(nu("a\n")).toBe("a\n");
+  it("collapses runs of blanks next to Tibetan to one space, without trimming", () => {
+    expect(nu("  ཀ ཁ   ག \t ")).toBe(" ཀ ཁ ག ");
+    expect(nu("ཀ\t\tཁ")).toBe("ཀ ཁ");
+    expect(nu("ཀ\n  ཁ")).toBe("ཀ\n ཁ");
+  });
+
+  it("keeps newlines and line endings", () => {
+    expect(nu("ཀ ཁ \r\nག")).toBe("ཀ ཁ \r\nག");
+    expect(nu("ཀ\n")).toBe("ཀ\n");
+  });
+
+  it("removes a non-breaking space before a tsheg or a shad", () => {
+    expect(nu("ཀ\u00A0་ཁ")).toBe("ཀ་ཁ");
+    expect(nu("ཀ་\u00A0\u00A0་ཁ")).toBe("ཀ་ཁ");
+    expect(nu("ཀ་\u00A0ཁ")).toBe("ཀ་ཁ");
+    expect(nu("ཁོང\u00A0།")).toBe("ཁོང་།");
+    expect(nu("ཀ\u00A0 ། ཁ")).toBe("ཀ། ཁ");
+  });
+
+  it("keeps a blank between two shads", () => {
+    expect(nu("༄༅། །ཀ")).toBe("༄༅། །ཀ");
   });
 });
 
@@ -123,8 +195,21 @@ describe("normalizeUnicode: non-Tibetan passthrough", () => {
     expect(nu(s)).toBe(s);
   });
 
-  it("only collapses whitespace in foreign text", () => {
-    expect(nu("Hello   world ，  你好")).toBe("Hello world ， 你好");
+  it("keeps indentation and blank runs in lines without Tibetan", () => {
+    const text = "    indented code\n\t\ttabs  and   spaces  \nHello   world ，  你好  \n";
+    expect(nu(text)).toBe(text);
+  });
+
+  it("keeps indentation of a non-Tibetan line next to a Tibetan line", () => {
+    expect(nu("ཀ་ཁ།\n    if (x) {\n    }  \n")).toBe("ཀ་ཁ།\n    if (x) {\n    }  \n");
+  });
+
+  it("only collapses blanks that touch Tibetan", () => {
+    expect(nu("a   ཀ   b    c")).toBe("a ཀ b    c");
+  });
+
+  it("does not trim the whole string", () => {
+    expect(nu("  abc  ")).toBe("  abc  ");
   });
 });
 
@@ -148,6 +233,11 @@ describe("normalizeUnicode: idempotency", () => {
     "ཀ\u0F74\u0F7A་ ང\u0F72\u0F71།",
     "\t\n ་\n ། \n",
     "ཀ་\n་ཁ",
+    "ཀ\u200Bཁ\u200B།",
+    "ཀ\u200B\u200B་ཁ",
+    "ང༎ ཀ་༑ \u00A0 ། ཁ",
+    "สวัสดี\u200Bครับ ཀ\u200Bཁ",
+    "ཀ\u200D👩 ཀ \t\t a",
   ];
 
   it.each(samples.map((s) => [JSON.stringify(s), s] as const))("is idempotent on %s", (_n, s) => {
@@ -169,6 +259,9 @@ describe("normalizeUnicode: idempotency", () => {
       "\n",
       "\u200D",
       "\u200B",
+      "\u00A0",
+      "༎",
+      "༑",
       "a",
       "\u0F73",
       "\u0F77",
@@ -222,7 +315,7 @@ describe("createNormalizer", () => {
   });
 
   it("also runs the unicode clean-up first", () => {
-    expect(n.normalize(" ཁོ་ ཡོ་རེ་། ")).toBe("ཁོ་ཡོད་རེད།");
+    expect(n.normalize(" ཁོ་ ཡོ་རེ་། ")).toBe(" ཁོ་ཡོད་རེད། ");
     expect(n.normalize("ཁོ་ཡོ\u200B་རེ")).toBe("ཁོ་ཡོད་རེད");
   });
 
@@ -255,9 +348,13 @@ describe("createNormalizer", () => {
     expect(n.normalize(once)).toBe(once);
   });
 
-  it("does not rescan replaced output", () => {
+  it("does not rescan replaced output within one pass", () => {
     const chain = createNormalizer([row("a", "ཀ", "ཁ"), row("b", "ཁ", "ག")]);
-    expect(chain.normalize("ཀ་ཁ")).toBe("ཁ་ག");
+    const r = chain.normalizeWithReport("ཀ");
+    expect(r.changes.map((c) => [c.pass, c.rowId])).toEqual([
+      [1, "a"],
+      [2, "b"],
+    ]);
   });
 
   it("skips AMBIGUOUS rows unless includeAmbiguous", () => {
@@ -294,6 +391,140 @@ describe("createNormalizer", () => {
   });
 });
 
+describe("createNormalizer: fixpoint", () => {
+  // Mimics a real table: "ཡིན་བ" matches first (longest-left-first), which hides "བ་མ"; the
+  // replacement then creates a new match "པ་མ་རེ" across the row boundary.
+  const chainRows = [
+    row("r1", "ཡིན་བ", "ཡིན་པ"),
+    row("r2", "བ་མ", "པ་མ"),
+    row("r3", "པ་མ་རེ", "པ་མ་རེད"),
+  ];
+  const n = createNormalizer(chainRows);
+
+  it("repeats the variant pass until nothing changes", () => {
+    const r = n.normalizeWithReport("ཡིན་བ་མ་རེ");
+    expect(r.text).toBe("ཡིན་པ་མ་རེད");
+    expect(r.passes).toBe(2);
+    expect(r.warnings).toEqual([]);
+    expect(r.changes.map((c) => [c.pass, c.rowId, c.from, c.to])).toEqual([
+      [1, "r1", "ཡིན་བ", "ཡིན་པ"],
+      [2, "r3", "པ་མ་རེ", "པ་མ་རེད"],
+    ]);
+  });
+
+  it("offsets of a change refer to the text its pass scanned", () => {
+    const r = n.normalizeWithReport("ཁོ་ཡིན་བ་མ་རེ");
+    const pass1 = "ཁོ་ཡིན་བ་མ་རེ";
+    const pass2 = "ཁོ་ཡིན་པ་མ་རེ";
+    const [c1, c2] = r.changes;
+    expect(pass1.slice(c1!.start, c1!.end)).toBe(c1!.from);
+    expect(pass2.slice(c2!.start, c2!.end)).toBe(c2!.from);
+  });
+
+  it("is idempotent: normalize(normalize(x)) === normalize(x)", () => {
+    for (const x of ["ཡིན་བ་མ་རེ", "ཡིན་བ", "བ་མ་རེ", "ཁོ་ཡིན་བ་མ་རེ། ཡིན་བ་མ་རེ་ཡིན་བ་མ་རེ"]) {
+      const once = n.normalize(x);
+      expect(n.normalize(once), x).toBe(once);
+    }
+  });
+
+  it("is idempotent on every pair of table strings joined by a tsheg", () => {
+    const strings = chainRows.flatMap((r) => [r.variant, r.standard]);
+    for (const a of strings) {
+      for (const b of strings) {
+        const once = n.normalize(`${a}་${b}`);
+        expect(n.normalize(once), `${a}་${b}`).toBe(once);
+      }
+    }
+  });
+
+  it("applies up to MAX_PASSES passes without a warning", () => {
+    expect(MAX_PASSES).toBe(4);
+    const steps = ["ཀ", "ཁ", "ག", "ང", "ཅ"];
+    const rows4 = steps.slice(0, -1).map((v, i) => row(`s${i}`, v, steps[i + 1]!));
+    const r = createNormalizer(rows4).normalizeWithReport("ཀ");
+    expect(r.text).toBe("ཅ");
+    expect(r.passes).toBe(4);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("stops after MAX_PASSES and warns if the text is still changing", () => {
+    const steps = ["ཀ", "ཁ", "ག", "ང", "ཅ", "ཆ"];
+    const rows5 = steps.slice(0, -1).map((v, i) => row(`s${i}`, v, steps[i + 1]!));
+    const r = createNormalizer(rows5).normalizeWithReport("ཀ");
+    expect(r.text).toBe("ཅ");
+    expect(r.passes).toBe(MAX_PASSES);
+    expect(r.warnings).toHaveLength(1);
+    expect(r.warnings[0]).toContain("s4");
+  });
+
+  it("warns on a cycle instead of looping forever", () => {
+    const cyc = createNormalizer([row("a", "ཀ", "ཁ"), row("b", "ཁ", "ཀ")]);
+    const r = cyc.normalizeWithReport("ཀ");
+    expect(r.passes).toBe(MAX_PASSES);
+    expect(r.warnings).toHaveLength(1);
+    expect(r.changes).toHaveLength(MAX_PASSES);
+  });
+
+  it("re-applies the unicode clean-up between passes", () => {
+    // The standard ends in ང and is followed by a shad: the tsheg is inserted at the end.
+    const m = createNormalizer([row("a", "ཀ", "ཁང")]);
+    expect(m.normalize("ཀ།")).toBe("ཁང་།");
+  });
+});
+
+describe("rowFlags and flagged rows", () => {
+  it("reads the AMBIGUOUS: and DISPUTED: prefixes of the note", () => {
+    expect(rowFlags(row("a", "ཀ", "ཁ", { note: "AMBIGUOUS: x" }))).toEqual({
+      ambiguous: true,
+      disputed: false,
+    });
+    expect(rowFlags(row("a", "ཀ", "ཁ", { note: "DISPUTED: x" }))).toEqual({
+      ambiguous: false,
+      disputed: true,
+    });
+    expect(rowFlags(row("a", "ཀ", "ཁ", { note: "plain" }))).toEqual({
+      ambiguous: false,
+      disputed: false,
+    });
+    expect(rowFlags(row("a", "ཀ", "ཁ", { note: "see AMBIGUOUS: later" }))).toEqual({
+      ambiguous: false,
+      disputed: false,
+    });
+  });
+
+  it("skips DISPUTED: rows unless includeDisputed", () => {
+    const rows = [
+      row("a", "ཀ", "ཁ", { note: "DISPUTED: choice open" }),
+      row("b", "ག", "ང", { note: "AMBIGUOUS: also a word" }),
+      row("c", "ཅ", "ཆ"),
+    ];
+    const text = "ཀ་ག་ཅ";
+    expect(createNormalizer(rows).normalize(text)).toBe("ཀ་ག་ཆ");
+    expect(createNormalizer(rows, { includeDisputed: true }).normalize(text)).toBe("ཁ་ག་ཆ");
+    expect(createNormalizer(rows, { includeAmbiguous: true }).normalize(text)).toBe("ཀ་ང་ཆ");
+    expect(
+      createNormalizer(rows, { includeAmbiguous: true, includeDisputed: true }).normalize(text),
+    ).toBe("ཁ་ང་ཆ");
+  });
+
+  it("appliedRows lists what a normalizer would use", () => {
+    const rows = [
+      row("a", "ཀ", "ཁ", { note: "DISPUTED: x" }),
+      row("b", "ག", "ང", { note: "AMBIGUOUS: x" }),
+      row("c", "ཅ", "ཆ"),
+      row("d", "ཅ", "ཇ"),
+      row("e", "ཏ", "ཏ"),
+      row("f", "ཐ", "ད", { dialect: "amdo" }),
+    ];
+    expect(appliedRows(rows).map((r) => r.id)).toEqual(["c"]);
+    expect(
+      appliedRows(rows, { includeAmbiguous: true, includeDisputed: true }).map((r) => r.id),
+    ).toEqual(["a", "b", "c"]);
+    expect(appliedRows(rows, { dialect: "amdo" }).map((r) => r.id)).toEqual(["f"]);
+  });
+});
+
 describe("normalizeWithReport", () => {
   const n = createNormalizer([
     row("v1", "ཡོ་རེ", "ཡོད་རེད", { status: "needs-native-review" }),
@@ -310,10 +541,11 @@ describe("normalizeWithReport", () => {
         to: "ཡོད་རེད",
         rowId: "v1",
         status: "needs-native-review",
+        pass: 1,
         start: 3,
         end: 8,
       },
-      { from: "ཡོ", to: "ཡོད", rowId: "v2", status: "seed", start: 10, end: 12 },
+      { from: "ཡོ", to: "ཡོད", rowId: "v2", status: "seed", pass: 1, start: 10, end: 12 },
     ]);
     for (const c of changes) expect(input.slice(c.start, c.end)).toBe(c.from);
   });
@@ -327,7 +559,12 @@ describe("normalizeWithReport", () => {
   });
 
   it("returns no changes when nothing matches", () => {
-    expect(n.normalizeWithReport("ཁོ་ཡོག")).toEqual({ text: "ཁོ་ཡོག", changes: [] });
+    expect(n.normalizeWithReport("ཁོ་ཡོག")).toEqual({
+      text: "ཁོ་ཡོག",
+      changes: [],
+      passes: 0,
+      warnings: [],
+    });
   });
 });
 
