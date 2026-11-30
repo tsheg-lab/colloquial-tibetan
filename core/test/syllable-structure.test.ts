@@ -50,9 +50,20 @@ describe("analyzeSyllable: vowelless ambiguities", () => {
   });
 
   it("three letters ending in ས: prefix reading when the prefix is valid (དགས, བགས, གནས)", () => {
-    expect(parts("དགས")).toEqual({ prefix: "ད", root: "ག", suffix: "ས", sanskrit: false });
-    expect(parts("བགས")).toEqual({ prefix: "བ", root: "ག", suffix: "ས", sanskrit: false });
+    expect(parts("དགས")).toMatchObject({ prefix: "ད", root: "ག", suffix: "ས" });
+    expect(parts("བགས")).toMatchObject({ prefix: "བ", root: "ག", suffix: "ས" });
     expect(parts("གནས")).toEqual({ prefix: "ག", root: "ན", suffix: "ས", sanskrit: false });
+  });
+
+  it("flags three-letter syllables that read both ways (དངས, མངས, དགས) as ambiguous", () => {
+    for (const s of ["དངས", "མངས", "དགས", "བགས"]) {
+      expect(parts(s), s).toMatchObject({ prefix: s[0], suffix: "ས", ambiguous: true });
+    }
+    // only one valid reading: not ambiguous
+    expect(parts("གནས")?.ambiguous).toBeUndefined();
+    expect(parts("མདའ")?.ambiguous).toBeUndefined();
+    expect(parts("ལགས")?.ambiguous).toBeUndefined();
+    expect(parts("དམར")?.ambiguous).toBeUndefined();
   });
 
   it("three letters ending in ས: root + suffix + second suffix otherwise", () => {
@@ -105,7 +116,7 @@ describe("analyzeSyllable: stacks", () => {
     });
     expect(parts("ཟླ")).toEqual({ root: "ཟ", subscript: "ལ", sanskrit: false });
     expect(parts("བླ")).toEqual({ root: "བ", subscript: "ལ", sanskrit: false });
-    expect(parts("ཀྭ")).toEqual({ root: "ཀ", subscript: "ཝ", sanskrit: false });
+    expect(parts("ཀྭ")).toEqual({ root: "ཀ", wazur: true, sanskrit: false });
     expect(parts("སྲ")).toEqual({ root: "ས", subscript: "ར", sanskrit: false });
   });
 
@@ -174,7 +185,7 @@ describe("analyzeSyllable: prefixes", () => {
       ག: "ཅཉཏདནཙཞཟཡཤས",
       ད: "ཀགངཔབམ",
       བ: "ཀགཅཏདཙཞཟཤས",
-      མ: "ཁགངཆཇཉཏདནཙཚཛ",
+      མ: "ཁགངཆཇཉཐདནཚཛ",
       འ: "ཁགཆཇཐདཕབཚཛ",
     };
     for (const [prefix, roots] of Object.entries(valid)) {
@@ -188,9 +199,17 @@ describe("analyzeSyllable: prefixes", () => {
   it("rejects invalid prefix + root pairs in strict mode", () => {
     expect(analyzeSyllable("གཀོ")).toBeNull();
     expect(analyzeSyllable("འཀོ")).toBeNull();
-    expect(analyzeSyllable("མཐོ")).toBeNull();
+    expect(analyzeSyllable("མཏོ")).toBeNull();
+    expect(analyzeSyllable("མཙོ")).toBeNull();
     expect(analyzeSyllable("དརྒོ")).toBeNull(); // only བ takes superscripted roots
     expect(analyzeSyllable("བཔོ")).toBeNull();
+  });
+
+  it("accepts མ before ཐ (མཐོ མཐའ མཐུན མཐོང are standard spellings)", () => {
+    for (const s of ["མཐོ", "མཐའ", "མཐུན", "མཐོང"]) {
+      expect(parts(s), s).toMatchObject({ prefix: "མ", root: "ཐ" });
+      expect(parts(s)?.nonstandard).toBeUndefined();
+    }
   });
 
   it("lenient mode accepts them and marks the parse nonstandard", () => {
@@ -208,6 +227,32 @@ describe("analyzeSyllable: prefixes", () => {
   it("rejects an invalid second suffix in strict mode only", () => {
     expect(analyzeSyllable("ཀགད")).toBeNull();
     expect(parts("ཀགད", true)).toMatchObject({ root: "ཀ", suffix: "ག", suffix2: "ད" });
+  });
+});
+
+describe("analyzeSyllable: wa-zur", () => {
+  it("is accepted on a bare root, root + ya/ra and superscript + root, and is not the subscript", () => {
+    expect(parts("གྲྭ")).toEqual({ root: "ག", subscript: "ར", wazur: true, sanskrit: false });
+    expect(parts("དྲྭ")).toEqual({ root: "ད", subscript: "ར", wazur: true, sanskrit: false });
+    expect(parts("ཕྱྭ")).toEqual({ root: "ཕ", subscript: "ཡ", wazur: true, sanskrit: false });
+    expect(parts("རྩྭ")).toEqual({ superscript: "ར", root: "ཙ", wazur: true, sanskrit: false });
+    expect(parts("ཞྭ")).toEqual({ root: "ཞ", wazur: true, sanskrit: false });
+    expect(parts("སྒྲྭ")).toEqual({
+      superscript: "ས",
+      root: "ག",
+      subscript: "ར",
+      wazur: true,
+      sanskrit: false,
+    });
+  });
+
+  it("combines with vowels, prefixes and suffixes", () => {
+    expect(parts("སློབ")).toMatchObject({ root: "ས", subscript: "ལ", suffix: "བ" });
+    expect(parts("བཀྭན")).toMatchObject({ prefix: "བ", root: "ཀ", wazur: true, suffix: "ན" });
+  });
+
+  it("a ཝ on a root that does not take it is Sanskrit", () => {
+    expect(analyzeSyllable("བྭ")).toMatchObject({ root: "བ", wazur: true, sanskrit: true });
   });
 });
 
@@ -232,6 +277,47 @@ describe("analyzeSyllable: affixed particles", () => {
     expect(parts("ཀའུ")).toEqual({ root: "ཀ", particle: "འུ", sanskrit: false });
     expect(parts("ཀའམ")).toEqual({ root: "ཀ", particle: "འམ", sanskrit: false });
     expect(parts("ཀའང")).toEqual({ root: "ཀ", particle: "འང", sanskrit: false });
+  });
+
+  it("a particle shares the suffix འ of a prefix + root syllable", () => {
+    expect(parts("མདའི")).toEqual({
+      prefix: "མ",
+      root: "ད",
+      suffix: "འ",
+      particle: "འི",
+      sanskrit: false,
+    });
+    expect(parts("དགའི")).toEqual({
+      prefix: "ད",
+      root: "ག",
+      suffix: "འ",
+      particle: "འི",
+      sanskrit: false,
+    });
+    expect(parts("བཀའི")).toMatchObject({ prefix: "བ", root: "ཀ", suffix: "འ", particle: "འི" });
+    expect(parts("དགའམ")).toMatchObject({ prefix: "ད", root: "ག", suffix: "འ", particle: "འམ" });
+    expect(parts("དགའང")).toMatchObject({ prefix: "ད", root: "ག", suffix: "འ", particle: "འང" });
+    expect(parts("བརྒྱའི")).toMatchObject({ prefix: "བ", superscript: "ར", root: "ག" });
+  });
+
+  it("flags the shared-འ reading as ambiguous when the second letter could be a suffix", () => {
+    expect(parts("དགའོ")).toMatchObject({
+      prefix: "ད",
+      root: "ག",
+      particle: "འོ",
+      ambiguous: true,
+    });
+    expect(parts("མདའི")?.ambiguous).toBeUndefined(); // གི/ཀྱི, not འི, follows ད
+    expect(parts("དགའི")?.ambiguous).toBeUndefined();
+  });
+
+  it("keeps root + suffix + particle when the prefix reading is impossible", () => {
+    expect(parts("ཁམའི")).toEqual({
+      root: "ཁ",
+      suffix: "མ",
+      particle: "འི",
+      sanskrit: false,
+    });
   });
 
   it("a lone འི is a syllable with root འ, not a particle", () => {

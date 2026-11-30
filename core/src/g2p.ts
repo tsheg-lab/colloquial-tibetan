@@ -6,19 +6,51 @@
  * correspondences, register tone, umlaut, compound nasalization); no code or data tables were
  * copied from other projects (see core/NOTICE.md). The output is a proposal, not an authority:
  * every word it produces should be reviewed by a native speaker (status "auto" at best).
+ * Irregular words (རྡོ་རྗེ dorje, ལྔ་བཅུ ngapchu ...) are deliberately not special-cased here; they
+ * belong in the pronunciation lexicon, which overrides the rules for whole words.
  *
- * v1 output is ASCII plus ö and ü; the acute accent of THL is not used.
+ * THL Simplified conventions that we follow
+ * - One Latin string per word; syllables are joined without hyphens or spaces (kangyur).
+ * - Vowels a e i o u, plus the umlauts ö and ü (written as NFC letters).
+ * - Aspiration of ཁ is kh, of ཆ ch and of ཚ ts; ཐ and ཕ are written t and p (THL writes Tupten,
+ *   Püntsok, not Thupten, Phüntsok). Hence ཁྲ ཐྲ ཕྲ and ཀྲ ཏྲ པྲ are all tr, and གྲ དྲ བྲ are dr.
+ * - ཕྱ and པྱ are ch, བྱ is j, ཀྱ ky, གྱ gy, ཁྱ khy.
+ * - ང ng, ཉ ny, ཞ zh, ཟ z, ཛ dz, ཤ sh, ལྷ lh, ཟླ d, དབ + vowel w or silent (དབུས ü).
+ * - Finals ག k, ང ng, བ p, ན n, མ m, ར r, ལ l; ད ས འ are silent and ད ས ན ལ front the vowel
+ *   (a→e, o→ö, u→ü).
+ * - The affixed particle འི fronts the vowel (མདའི de); འོ འུ add o u after the vowel; འམ འང add
+ *   m ng.
+ * - Compounds: after an open syllable a prefix འ or མ nasalizes it (བཀའ་འགྱུར kangyur), and a
+ *   non-initial unprefixed, unsuperscripted བ is read w after an open syllable or after the finals
+ *   ང ར ལ (ཆུ་བོ chuwo, གསང་བ sangwa, སེར་བ serwa). After other finals (ག བ ད ན མ ས) it stays b.
+ * - Wa-zur (a subjoined ཝ after any stack) is silent: གྲྭ dra, རྩྭ tsa.
+ *
+ * Where we deviate from THL Simplified (on purpose, for v1)
+ * - No acute accent: THL's é (the open-syllable e) is written plain e.
+ * - No tone marks and no word-internal capital letters; tone is a separate H/L list.
+ * - ཅ and ཆ are both ch, ཙ and ཚ are both ts (the contrast is not made in Lhasa).
+ * - Output is lower case; proper-name capitalization and syllable-internal hyphens are not added.
+ * - Sanskrit letters and signs are approximated by the nearest Tibetan sound, with a warning and
+ *   low confidence; syllables that cannot be analysed get an empty thl, never a placeholder.
+ *
+ * Input is one word. Spaces, shad, other punctuation and non-Tibetan text split the input into
+ * separate words, which are pronounced independently (no compound rules across the gap) and
+ * joined with a single space in the result, with a warning.
  */
+
 import { analyzeSyllable, vowelQuality, type SyllableParts } from "./syllable-structure.js";
-import { joinSyllables, splitSyllables } from "./syllables.js";
+import { joinSyllables, splitSyllables, tokenize } from "./syllables.js";
 import { normalizeUnicode } from "./normalize.js";
-import type { LexiconEntry, Tone } from "./types.js";
+import type { LexiconEntry, Status, Tone } from "./types.js";
 
 // ---------------------------------------------------------------------------------------------
 // Tables
 // ---------------------------------------------------------------------------------------------
 
-/** Initial consonant of each root letter (before subscripts are applied). */
+/**
+ * Initial consonant of each root letter (before subscripts are applied). THL Simplified does not
+ * write aspiration on ཐ and ཕ: t and p.
+ */
 const ROOT_THL: Readonly<Record<string, string>> = {
   ཀ: "k",
   ཁ: "kh",
@@ -29,11 +61,11 @@ const ROOT_THL: Readonly<Record<string, string>> = {
   ཇ: "j",
   ཉ: "ny",
   ཏ: "t",
-  ཐ: "th",
+  ཐ: "t",
   ད: "d",
   ན: "n",
   པ: "p",
-  ཕ: "ph",
+  ཕ: "p",
   བ: "b",
   མ: "m",
   ཙ: "ts",
@@ -52,7 +84,7 @@ const ROOT_THL: Readonly<Record<string, string>> = {
   ཨ: "",
   // Sanskrit letters, approximated by their nearest Tibetan sound
   ཊ: "t",
-  ཋ: "th",
+  ཋ: "t",
   ཌ: "d",
   ཎ: "n",
   ཥ: "sh",
@@ -75,9 +107,9 @@ const RA_SUB_THL: Readonly<Record<string, string>> = {
   ཀ: "tr",
   ཏ: "tr",
   པ: "tr",
-  ཁ: "thr",
-  ཐ: "thr",
-  ཕ: "thr",
+  ཁ: "tr",
+  ཐ: "tr",
+  ཕ: "tr",
   ག: "dr",
   ད: "dr",
   བ: "dr",
@@ -123,6 +155,14 @@ const SONORANT_ROOTS = "ངཉནམཡརལཝ";
 
 const NASAL_PREFIXES = "འམ";
 
+/** Aspirated roots: nasalization before them is uncertain (ཆུ་འཁོར, ཡ་མཚན). */
+const ASPIRATED_ROOTS = "ཁཆཐཕཚ";
+
+/** Syllables that are not Tibetan spelling but are common enough to be built in. */
+const BUILT_IN_SYLLABLES: Readonly<Record<string, { thl: string; tone: Tone }>> = {
+  ༀ: { thl: "om", tone: "H" },
+};
+
 // ---------------------------------------------------------------------------------------------
 // Syllable level
 // ---------------------------------------------------------------------------------------------
@@ -132,6 +172,8 @@ export interface SyllableContext {
   index?: number;
   /** True if the previous syllable of the word is open (no suffix, or suffix འ). */
   prevOpen?: boolean;
+  /** The sounded coda of the previous syllable (e.g. "ng", "r", ""). */
+  prevCoda?: string;
 }
 
 export interface SyllableG2P {
@@ -143,7 +185,7 @@ export interface SyllableG2P {
   tone: Tone;
   /** No suffix or suffix འ (and no particle ending in a consonant). */
   open: boolean;
-  /** A context rule (here: བ → w after an open syllable) changed this syllable. */
+  /** A context rule (here: བ → w) changed this syllable. */
   compoundRule: boolean;
   warnings: string[];
 }
@@ -160,6 +202,12 @@ export function toneOf(parts: SyllableParts): Tone {
   return "L";
 }
 
+/** Does the previous syllable leave the following བ in the position where it is read w? */
+function lenitesBa(ctx: SyllableContext): boolean {
+  if (!ctx.index) return false;
+  return ctx.prevOpen === true || /(?:ng|r|l)$/.test(ctx.prevCoda ?? "");
+}
+
 /** The onset consonant(s) of a parsed syllable. */
 function onsetOf(parts: SyllableParts, ctx: SyllableContext, warnings: string[]): string {
   const { prefix, superscript, root, subscript } = parts;
@@ -169,7 +217,7 @@ function onsetOf(parts: SyllableParts, ctx: SyllableContext, warnings: string[])
     if (subscript === "ཡ") return "y";
     return vowelQuality(parts) === "a" ? "w" : "";
   }
-  if (!subscript && root === "བ" && !prefix && !superscript && ctx.index && ctx.prevOpen) {
+  if (!subscript && root === "བ" && !prefix && !superscript && lenitesBa(ctx)) {
     return "w";
   }
   if (subscript === "ཡ" && YA_SUB_THL[root] !== undefined) return YA_SUB_THL[root] as string;
@@ -199,6 +247,7 @@ export function g2pSyllable(parts: SyllableParts, ctx: SyllableContext = {}): Sy
   if (parts.vowel && /[ཾྂྃ]/.test(parts.vowel) && coda === "") coda = "m";
   if (parts.sanskrit) warnings.push("Sanskrit letters or signs: pronunciation approximated");
   if (parts.nonstandard) warnings.push("nonstandard spelling: analysed leniently");
+  if (parts.ambiguous) warnings.push("ambiguous parse: another valid reading exists");
 
   let open = parts.suffix === undefined || parts.suffix === "འ";
   switch (parts.particle) {
@@ -208,9 +257,13 @@ export function g2pSyllable(parts: SyllableParts, ctx: SyllableContext = {}): Sy
       break;
     case "འོ":
     case "འུ": {
+      // the particle vowel is added to the syllable's vowel: ལེའུ leu, ཀའོ kao (not doubled)
       const added = parts.particle === "འོ" ? "o" : "u";
-      if (coda === "") v = added;
-      else coda += added;
+      if (coda === "") {
+        if (!v.endsWith(added) && !v.endsWith(UMLAUT[added] ?? added)) v += added;
+      } else {
+        coda += added;
+      }
       warnings.push(`affixed particle ${parts.particle} approximated`);
       break;
     }
@@ -244,8 +297,11 @@ export function g2pSyllable(parts: SyllableParts, ctx: SyllableContext = {}): Sy
 
 export interface G2PSyllable {
   tibetan: string;
+  /** THL for this syllable; empty if the syllable could not be analysed (`unparsed`). */
   thl: string;
   tone: Tone;
+  /** True if the syllable could not be analysed; its `thl` is empty and the word has a warning. */
+  unparsed?: true;
 }
 
 export interface G2PResult {
@@ -256,31 +312,61 @@ export interface G2PResult {
   tones: Tone[];
   syllables: G2PSyllable[];
   method: "lexicon" | "rules";
+  /** For method "lexicon": the status of the entry. */
+  status?: Status;
+  /**
+   * Lexicon: native-verified → high, seed → medium, auto and needs-native-review → low.
+   * Rules: see `g2pWord`.
+   */
   confidence: "high" | "medium" | "low";
+  /** Compound rules that fired, e.g. "b-to-w:1" (syllable 1 read w), "nasalization:0". */
+  rules: string[];
   warnings: string[];
 }
 
+/** Lexicon entries by normalized word (syllables joined by tsheg, no trailing tsheg). */
+export type LexiconIndex = ReadonlyMap<string, LexiconEntry>;
+
 export interface G2POptions {
-  /** Entries that override the rules for whole words. A Map is keyed by normalized word. */
-  lexicon?: ReadonlyMap<string, LexiconEntry> | readonly LexiconEntry[];
+  /**
+   * Entries that override the rules for whole words. A `Map` is taken as an already built index
+   * (keys are normalized words, as made by `indexLexicon`) and is used as is, so lookups are O(1).
+   * An array is indexed on every call (O(lexicon)): build the index once with `indexLexicon` or
+   * use `createPronouncer`.
+   */
+  lexicon?: LexiconIndex | readonly LexiconEntry[];
   /** Only lexicon entries of this dialect are used. Default "lhasa". */
   dialect?: string;
 }
 
-/** Build the word → entry map used for lexicon lookups (first entry per word wins). */
+function isIndex(lex: LexiconIndex | readonly LexiconEntry[]): lex is LexiconIndex {
+  return !Array.isArray(lex);
+}
+
+/**
+ * Build the word → entry map used for lexicon lookups: keys are normalized words, the first entry
+ * per word wins, entries of other dialects are dropped. A `Map` is returned unchanged (it is taken
+ * to be an index already; its keys are used as they are).
+ */
 export function indexLexicon(
-  lexicon: ReadonlyMap<string, LexiconEntry> | readonly LexiconEntry[],
+  lexicon: LexiconIndex | readonly LexiconEntry[],
   dialect = "lhasa",
-): Map<string, LexiconEntry> {
+): LexiconIndex {
+  if (isIndex(lexicon)) return lexicon;
   const out = new Map<string, LexiconEntry>();
-  const entries: Iterable<LexiconEntry> =
-    lexicon instanceof Map ? lexicon.values() : (lexicon as readonly LexiconEntry[]);
-  for (const e of entries) {
+  for (const e of lexicon) {
     if (e.dialect !== dialect) continue;
     const key = joinSyllables(splitSyllables(normalizeUnicode(e.word)));
     if (key !== "" && !out.has(key)) out.set(key, e);
   }
   return out;
+}
+
+function lookupEntry(opts: G2POptions, key: string): LexiconEntry | undefined {
+  if (!opts.lexicon) return undefined;
+  const dialect = opts.dialect ?? "lhasa";
+  const entry = indexLexicon(opts.lexicon, dialect).get(key);
+  return entry && entry.dialect === dialect ? entry : undefined;
 }
 
 /** Nasalization at a compound boundary: which nasal to add after the previous syllable. */
@@ -289,65 +375,68 @@ function nasalFor(next: SyllableG2P, prefix: string): string {
   return /^[bp]/.test(next.onset) ? "m" : "n";
 }
 
-function lexiconConfidence(entry: LexiconEntry): G2PResult["confidence"] {
-  return entry.status === "needs-native-review" ? "low" : "high";
+const LEXICON_CONFIDENCE: Readonly<Record<Status, G2PResult["confidence"]>> = {
+  "native-verified": "high",
+  seed: "medium",
+  auto: "low",
+  "needs-native-review": "low",
+};
+
+interface RuleRun {
+  syllables: G2PSyllable[];
+  rules: string[];
+  warnings: string[];
+  confidence: G2PResult["confidence"];
 }
 
-/**
- * Pronounce a word.
- *
- * 1. The input is normalized (`normalizeUnicode`) and split into syllables.
- * 2. If the whole word is in the lexicon, its entry is returned (method "lexicon").
- * 3. Otherwise each syllable is analysed and pronounced by rule, then compound rules run:
- *    - nasalization: a syllable with prefix འ or མ after an open syllable adds a nasal to the end
- *      of that syllable (m before b/p/ph or for prefix མ, otherwise n): བཀའ་འགྱུར kangyur;
- *    - a non-initial unprefixed བ after an open syllable is read w: ཆུ་བོ chuwo.
- *
- * Confidence: "low" if a syllable is Sanskrit, nonstandard or unparsable; "medium" if a compound
- * rule fired, a particle was approximated or the word has several syllables; "high" for a single
- * regular syllable.
- */
-export function g2pWord(word: string, opts: G2POptions = {}): G2PResult {
-  const normalized = normalizeUnicode(word);
-  const sylls = splitSyllables(normalized);
-  const key = joinSyllables(sylls);
+/** Run the syllable and compound rules over the syllables of one word. */
+function runRules(sylls: readonly string[]): RuleRun {
   const warnings: string[] = [];
-
-  if (sylls.length === 0) {
-    return {
-      word: key,
-      thl: "",
-      tones: [],
-      syllables: [],
-      method: "rules",
-      confidence: "low",
-      warnings: ["no Tibetan syllables in input"],
-    };
-  }
-
-  const parsed = sylls.map((s) => {
-    const strict = analyzeSyllable(s);
-    return strict ?? analyzeSyllable(s, { lenient: true });
-  });
-
-  // --- rules ---
+  const rules: string[] = [];
+  const parsed: (SyllableParts | null)[] = [];
   const results: (SyllableG2P | null)[] = [];
   let compound = false;
   let low = false;
-  parsed.forEach((parts, i) => {
-    const syl = sylls[i] as string;
+  let ambiguous = false;
+
+  sylls.forEach((syl, i) => {
+    const builtIn = BUILT_IN_SYLLABLES[syl];
+    if (builtIn) {
+      parsed.push(null);
+      results.push({
+        thl: builtIn.thl,
+        onset: "",
+        nucleus: builtIn.thl.slice(0, 1),
+        coda: builtIn.thl.slice(1),
+        tone: builtIn.tone,
+        open: false,
+        compoundRule: false,
+        warnings: [],
+      });
+      low = true;
+      warnings.push(`${syl}: Sanskrit syllable: pronunciation approximated`);
+      return;
+    }
+    const parts = analyzeSyllable(syl) ?? analyzeSyllable(syl, { lenient: true });
+    parsed.push(parts);
     if (!parts) {
       results.push(null);
       low = true;
       warnings.push(`cannot analyse syllable ${syl}`);
       return;
     }
-    const prevParts = i > 0 ? parsed[i - 1] : null;
-    const prevOpen = prevParts ? prevParts.suffix === undefined || prevParts.suffix === "འ" : false;
-    const prevClosedByParticle = prevParts?.particle === "འམ" || prevParts?.particle === "འང";
-    const r = g2pSyllable(parts, { index: i, prevOpen: prevOpen && !prevClosedByParticle });
-    if (r.compoundRule) compound = true;
+    const prev = i > 0 ? results[i - 1] : null;
+    const r = g2pSyllable(parts, {
+      index: i,
+      prevOpen: prev?.open ?? false,
+      prevCoda: prev?.coda ?? "",
+    });
+    if (r.compoundRule) {
+      compound = true;
+      rules.push(`b-to-w:${i}`);
+    }
     if (parts.sanskrit || parts.nonstandard) low = true;
+    if (parts.ambiguous) ambiguous = true;
     for (const w of r.warnings) warnings.push(`${syl}: ${w}`);
     results.push(r);
   });
@@ -363,51 +452,149 @@ export function g2pWord(word: string, opts: G2POptions = {}): G2PResult {
     prev.thl = prev.onset + prev.nucleus + prev.coda;
     prev.open = false;
     compound = true;
+    rules.push(`nasalization:${i - 1}`);
+    if (ASPIRATED_ROOTS.includes(curParts.root)) {
+      warnings.push(`${sylls[i]}: nasalization before an aspirated initial is uncertain`);
+    }
   }
 
   const syllables: G2PSyllable[] = sylls.map((tibetan, i) => {
     const r = results[i];
-    return { tibetan, thl: r ? r.thl : "?", tone: r ? r.tone : "L" };
+    return r
+      ? { tibetan, thl: r.thl, tone: r.tone }
+      : { tibetan, thl: "", tone: "L" as Tone, unparsed: true as const };
   });
-
-  // --- lexicon override ---
-  if (opts.lexicon) {
-    const index = indexLexicon(opts.lexicon, opts.dialect);
-    const entry = index.get(key);
-    if (entry) {
-      const rulesThl = syllables.map((s) => s.thl).join("");
-      const tones = entry.pronunciation.tones;
-      const sameCount = tones.length === sylls.length;
-      const useRuleBreakdown = rulesThl === entry.pronunciation.thl && !low;
-      return {
-        word: key,
-        thl: entry.pronunciation.thl,
-        tones: [...tones],
-        syllables: sylls.map((tibetan, i) => ({
-          tibetan,
-          thl: useRuleBreakdown ? (syllables[i] as G2PSyllable).thl : "",
-          tone: sameCount ? (tones[i] as Tone) : (syllables[i] as G2PSyllable).tone,
-        })),
-        method: "lexicon",
-        confidence: lexiconConfidence(entry),
-        warnings: sameCount ? [] : ["lexicon tones do not match the syllable count"],
-      };
-    }
-  }
 
   const approximated = warnings.some((w) => w.includes("approximated") && !w.includes("Sanskrit"));
   const confidence: G2PResult["confidence"] = low
     ? "low"
-    : compound || approximated || sylls.length > 1
+    : compound || approximated || ambiguous || sylls.length > 1
       ? "medium"
       : "high";
+  return { syllables, rules, warnings, confidence };
+}
+
+function emptyResult(): G2PResult {
+  return {
+    word: "",
+    thl: "",
+    tones: [],
+    syllables: [],
+    method: "rules",
+    confidence: "low",
+    rules: [],
+    warnings: ["no Tibetan syllables in input"],
+  };
+}
+
+/** Pronounce the syllables of one word (no separators inside). */
+function g2pPiece(sylls: readonly string[], opts: G2POptions): G2PResult {
+  const key = joinSyllables(sylls);
+
+  // The lexicon comes first: an entry wins over the rules. On a hit the rules only supply the
+  // per-syllable split of the transcription; they never change the entry.
+  const entry = lookupEntry(opts, key);
+  const run = runRules(sylls);
+  if (entry) {
+    const rulesThl = run.syllables.map((s) => s.thl).join("");
+    const tones = entry.pronunciation.tones;
+    const sameCount = tones.length === sylls.length;
+    const useRuleBreakdown = rulesThl === entry.pronunciation.thl && run.confidence !== "low";
+    return {
+      word: key,
+      thl: entry.pronunciation.thl,
+      tones: [...tones],
+      syllables: sylls.map((tibetan, i) => ({
+        tibetan,
+        thl: useRuleBreakdown ? (run.syllables[i] as G2PSyllable).thl : "",
+        tone: sameCount ? (tones[i] as Tone) : (run.syllables[i] as G2PSyllable).tone,
+      })),
+      method: "lexicon",
+      status: entry.status,
+      confidence: LEXICON_CONFIDENCE[entry.status],
+      rules: [],
+      warnings: sameCount ? [] : ["lexicon tones do not match the syllable count"],
+    };
+  }
+
   return {
     word: key,
-    thl: syllables.map((s) => s.thl).join(""),
-    tones: syllables.map((s) => s.tone),
-    syllables,
+    thl: run.syllables.map((s) => s.thl).join(""),
+    tones: run.syllables.map((s) => s.tone),
+    syllables: run.syllables,
     method: "rules",
+    confidence: run.confidence,
+    rules: run.rules,
+    warnings: run.warnings,
+  };
+}
+
+/** Syllables of the normalized input, grouped by the words they belong to. */
+function splitWords(normalized: string): string[][] {
+  const words: string[][] = [];
+  let cur: string[] = [];
+  const flush = (): void => {
+    if (cur.length > 0) words.push(cur);
+    cur = [];
+  };
+  for (const tok of tokenize(normalized)) {
+    if (tok.type === "syllable") cur.push(tok.text);
+    else if (tok.type !== "tsheg") flush(); // space, shad and other punctuation, foreign text
+  }
+  flush();
+  return words;
+}
+
+const CONFIDENCE_ORDER: readonly G2PResult["confidence"][] = ["low", "medium", "high"];
+
+/**
+ * Pronounce a word.
+ *
+ * 1. The input is normalized (`normalizeUnicode`) and split into syllables.
+ * 2. If the whole word is in the lexicon, its entry is returned (method "lexicon"); the rules do
+ *    not decide anything then. Confidence follows the entry status: native-verified → high, seed →
+ *    medium, auto and needs-native-review → low.
+ * 3. Otherwise each syllable is analysed and pronounced by rule, then compound rules run:
+ *    - nasalization: a syllable with prefix འ or མ after an open syllable adds a nasal to the end
+ *      of that syllable (m before b/p or for prefix མ, otherwise n): བཀའ་འགྱུར kangyur;
+ *    - a non-initial unprefixed བ is read w after an open syllable and after the finals ང ར ལ:
+ *      ཆུ་བོ chuwo, གསང་བ sangwa.
+ *
+ * Rule confidence: "low" if a syllable is Sanskrit, nonstandard or unparsable; "medium" if a
+ * compound rule fired, a particle was approximated, an ambiguous parse was resolved or the word has
+ * several syllables; "high" for a single regular syllable. Syllables that cannot be analysed have
+ * an empty `thl` and `unparsed: true`.
+ *
+ * `word` is one word. If the input contains spaces, shad, other punctuation or non-Tibetan text
+ * between syllables, each part is pronounced as its own word (compound rules and the lexicon do not
+ * cross the gap), the results are joined with one space, and a warning is added. To pronounce
+ * running text use `pronounceText`.
+ *
+ * The lexicon is looked up before anything else. Pass a prebuilt index (a `Map`, see
+ * `indexLexicon` / `createPronouncer`) when calling often.
+ */
+export function g2pWord(word: string, opts: G2POptions = {}): G2PResult {
+  const words = splitWords(normalizeUnicode(word));
+  if (words.length === 0) return emptyResult();
+  if (words.length === 1) return g2pPiece(words[0] as string[], opts);
+
+  const parts = words.map((w) => g2pPiece(w, opts));
+  const confidence = parts.reduce<G2PResult["confidence"]>(
+    (acc, r) =>
+      CONFIDENCE_ORDER.indexOf(r.confidence) < CONFIDENCE_ORDER.indexOf(acc) ? r.confidence : acc,
+    "high",
+  );
+  return {
+    word: parts.map((r) => r.word).join(" "),
+    thl: parts.map((r) => r.thl).join(" "),
+    tones: parts.flatMap((r) => r.tones),
+    syllables: parts.flatMap((r) => r.syllables),
+    method: parts.every((r) => r.method === "lexicon") ? "lexicon" : "rules",
     confidence,
-    warnings,
+    rules: parts.flatMap((r) => r.rules),
+    warnings: [
+      `input contains ${words.length} words (separated by spaces or punctuation): pronounced separately`,
+      ...parts.flatMap((r) => r.warnings),
+    ],
   };
 }

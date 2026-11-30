@@ -7,7 +7,11 @@
  * one-syllable words with `inDict: false`.
  *
  * The caller normalizes the text first (`normalizeUnicode` / `normalize`); offsets refer to the
- * string that is passed in. The segments cover the input exactly: concatenating `text` of all
+ * string that is passed in, not to any earlier version of it. Normalization can delete or replace
+ * characters (zero-width characters, blanks, repeated tshegs, variant spellings), so a caller that
+ * must point back into the original page text (the browser extension) has to either segment the
+ * text exactly as it is in the page (offsets are then valid in the page, but zero-width characters
+ * and similar noise split words), or keep its own map from normalized to original offsets. The segments cover the input exactly: concatenating `text` of all
  * segments gives the input back. A tsheg that follows a word belongs to that word's `text`
  * (but not to its `syllables`).
  */
@@ -37,11 +41,25 @@ export interface SegmentOptions {
 
 const DEFAULT_MAX_SYLLABLES = 6;
 
-/** A dictionary of normalized words (syllables joined by tsheg), as a Set. */
-export function toWordSet(dict: Iterable<string>): ReadonlySet<string> {
+/** Anything that can say whether a normalized word is in the dictionary (a Set, a Map keyed by word ...). */
+export interface WordLookup {
+  has(word: string): boolean;
+}
+
+/** A segmentation dictionary: a collection of normalized words, or a lookup object. */
+export type WordDict = Iterable<string> | WordLookup;
+
+/**
+ * A lookup for a dictionary of normalized words (syllables joined by tsheg). A `Set`, a `Map`
+ * keyed by word or any object with `has` is used as is and is NOT normalized: its words must
+ * already be normalized (use `joinSyllables(splitSyllables(normalizeUnicode(w)))`). Any other
+ * iterable of words is normalized and copied into a new Set.
+ */
+export function toWordSet(dict: WordDict): WordLookup {
   if (dict instanceof Set) return dict as ReadonlySet<string>;
+  if (typeof (dict as WordLookup).has === "function") return dict as WordLookup;
   const out = new Set<string>();
-  for (const w of dict) {
+  for (const w of dict as Iterable<string>) {
     const key = joinSyllables(splitSyllables(normalizeUnicode(w)));
     if (key !== "") out.add(key);
   }
@@ -56,13 +74,10 @@ interface RunEntry {
 
 /**
  * Cut text into word, punctuation, space and other segments. `dict` entries must be normalized
- * words; a `Set` is used as is (pass a Set when calling often), any other iterable is copied.
+ * words; a `Set` (or any `WordLookup`, e.g. a lexicon index Map) is used as is, so pass one when
+ * calling often; any other iterable is normalized and copied on every call.
  */
-export function segment(
-  text: string,
-  dict: Iterable<string> | Set<string>,
-  opts: SegmentOptions = {},
-): Segment[] {
+export function segment(text: string, dict: WordDict, opts: SegmentOptions = {}): Segment[] {
   const words = toWordSet(dict);
   const maxLen = Math.max(1, opts.maxSyllables ?? DEFAULT_MAX_SYLLABLES);
   const tokens = tokenize(text);
@@ -140,7 +155,7 @@ export function segment(
 }
 
 /** The dictionary form (syllables joined by tsheg) of each word segment of the text. */
-export function segmentWords(text: string, dict: Iterable<string> | Set<string>): string[] {
+export function segmentWords(text: string, dict: WordDict): string[] {
   return segment(text, dict)
     .filter((s) => s.type === "word")
     .map((s) => joinSyllables(s.syllables));

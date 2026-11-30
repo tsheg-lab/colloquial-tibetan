@@ -21,15 +21,27 @@ export interface SyllableParts {
   superscript?: string;
   /** Root letter. Always present. */
   root: string;
-  /** Subscript letter (as a base letter): one of ཡ ར ལ ཝ. */
+  /**
+   * Subscript letter (as a base letter): normally one of ཡ ར ལ. Sanskrit stacks can produce other
+   * letters. A trailing wa-zur ཝ is not reported here, see `wazur`.
+   */
   subscript?: string;
+  /**
+   * True if the stack ends in a subjoined ཝ (wa-zur, e.g. གྲྭ ཀྭ རྩྭ). It is classified without
+   * the ཝ and is silent in Lhasa.
+   */
+  wazur?: boolean;
   /** Vowel sign(s) as written on the root stack, e.g. "ི". Undefined means the inherent vowel a. */
   vowel?: string;
   /** First suffix letter (ག ང ད ན བ མ འ ར ལ ས). */
   suffix?: string;
   /** Second suffix letter (ས or ད). */
   suffix2?: string;
-  /** Affixed particle written into the syllable: "འི" "འོ" "འུ" "འམ" or "འང". */
+  /**
+   * Affixed particle written into the syllable: "འི" "འོ" "འུ" "འམ" or "འང". After a syllable
+   * that ends in the suffix འ the particle shares that འ (མདའི = མདའ + འི, དགའམ = དགའ + འམ);
+   * then `suffix` is "འ" as well.
+   */
   particle?: string;
   /**
    * True if the syllable uses letter stacks, vowel signs or signs that Tibetan orthography does
@@ -38,6 +50,13 @@ export interface SyllableParts {
   sanskrit: boolean;
   /** True if the parse only succeeded in lenient mode (prefix/root or second-suffix rule broken). */
   nonstandard?: boolean;
+  /**
+   * True if a second valid reading of the same letters exists and was not chosen, e.g. དངས
+   * (prefix ད + root ང + suffix ས, chosen; or root ད + suffix ང + second suffix ས) or དགའོ
+   * (prefix ད + root ག + suffix འ + འོ, chosen; or དག + འོ). The caller should lower its
+   * confidence.
+   */
+  ambiguous?: boolean;
 }
 
 export interface AnalyzeOptions {
@@ -58,7 +77,7 @@ const PREFIX_ROOTS: Readonly<Record<string, string>> = {
   ག: "ཅཉཏདནཙཞཟཡཤས",
   ད: "ཀགངཔབམ",
   བ: "ཀགཅཏདཙཞཟཤས",
-  མ: "ཁགངཆཇཉཏདནཙཚཛ",
+  མ: "ཁགངཆཇཉཐདནཚཛ",
   འ: "ཁགཆཇཐདཕབཚཛ",
 };
 
@@ -76,7 +95,7 @@ const SUPERSCRIPT_ROOTS: Readonly<Record<string, string>> = {
   ས: "ཀགངཉཏདནཔབམཙ",
 };
 
-/** Which roots each subscript may sit under. */
+/** Which roots each subscript may sit under (ཝ: wa-zur on a bare root). */
 const SUBSCRIPT_ROOTS: Readonly<Record<string, string>> = {
   ཡ: "ཀཁགཔཕབམ",
   ར: "ཀཁགཏཐདཔཕབམཤསཧ",
@@ -127,6 +146,7 @@ interface StackInfo {
   superscript?: string;
   root: string;
   subscript?: string;
+  wazur: boolean;
   sanskrit: boolean;
 }
 
@@ -174,32 +194,45 @@ function isSimple(s: Stack): boolean {
   return s.subs.length === 0 && s.signs.length === 0;
 }
 
-/** Classify the letters of one stack as (superscript, root, subscript). */
+/**
+ * Classify the letters of one stack as (superscript, root, subscript). A trailing subjoined ཝ
+ * (wa-zur) is removed first and reported as `wazur`, so that it can sit on any valid stack: root
+ * (ཀྭ), root + ya/ra (གྲྭ ཕྱྭ) or superscript + root (རྩྭ).
+ */
 function classifyStack(st: Stack): StackInfo {
   const odd = st.odd || SANSKRIT_LETTERS.includes(st.base);
   const b = st.base;
-  const subs = st.subs;
-  if (subs.length === 0) return { root: b, sanskrit: odd };
+  let subs = st.subs;
+  let wazur = false;
+  if (subs.length > 0 && subs[subs.length - 1] === "ཝ") {
+    wazur = true;
+    subs = subs.slice(0, -1);
+  }
+  if (subs.length === 0) {
+    // a bare root + ཝ is only standard for the roots that take wa-zur
+    const bad = wazur && !(SUBSCRIPT_ROOTS["ཝ"] ?? "").includes(b);
+    return { root: b, wazur, sanskrit: odd || bad };
+  }
   const s0 = subs[0] as string;
   if (subs.length === 1) {
     if ((SUPERSCRIPT_ROOTS[b] ?? "").includes(s0)) {
-      return { superscript: b, root: s0, sanskrit: odd };
+      return { superscript: b, root: s0, wazur, sanskrit: odd };
     }
     if ((SUBSCRIPT_ROOTS[s0] ?? "").includes(b)) {
-      return { root: b, subscript: s0, sanskrit: odd };
+      return { root: b, subscript: s0, wazur, sanskrit: odd };
     }
-    const sub = "ཡརལཝ".includes(s0) ? s0 : undefined;
-    return { root: b, ...(sub ? { subscript: sub } : {}), sanskrit: true };
+    const sub = "ཡརལ".includes(s0) ? s0 : undefined;
+    return { root: b, ...(sub ? { subscript: sub } : {}), wazur, sanskrit: true };
   }
   if (subs.length === 2) {
     const s1 = subs[1] as string;
     if (THREE_STACKS.has(b + s0 + s1)) {
-      return { superscript: b, root: s0, subscript: s1, sanskrit: odd };
+      return { superscript: b, root: s0, subscript: s1, wazur, sanskrit: odd };
     }
   }
   const last = subs[subs.length - 1] as string;
-  const sub = "ཡརལཝ".includes(last) ? last : undefined;
-  return { root: b, ...(sub ? { subscript: sub } : {}), sanskrit: true };
+  const sub = "ཡརལ".includes(last) ? last : undefined;
+  return { root: b, ...(sub ? { subscript: sub } : {}), wazur, sanskrit: true };
 }
 
 /** Does `prefix` standardly occur before this stack? */
@@ -251,8 +284,12 @@ function takeParticle(stacks: Stack[]): string | undefined {
  *   ད, suffix མ), otherwise prefix + root;
  * - three stacks: prefix + root + suffix when the first letter is a valid prefix for the second
  *   (མདའ; བཀའ; དགས: prefix ད, root ག, suffix ས; གནས: prefix ག, root ན), otherwise root +
- *   suffix + second suffix (ལགས, ཐབས, གངས: root ག, suffix ང, second suffix ས);
+ *   suffix + second suffix (ལགས, ཐབས, གངས: root ག, suffix ང, second suffix ས). If both readings
+ *   are valid (དངས, མངས, དགས) the prefix reading is chosen and `ambiguous` is set;
  * - four stacks: prefix + root + suffix + second suffix (བསགས).
+ *
+ * Particles: an affixed particle is removed first. If the rest is two vowelless stacks that read as
+ * prefix + root before a shared suffix འ (མདའི, དགའི, བཀའི, དགའམ), that is used.
  */
 export function analyzeSyllable(syl: string, opts: AnalyzeOptions = {}): SyllableParts | null {
   const lenient = opts.lenient === true;
@@ -262,7 +299,35 @@ export function analyzeSyllable(syl: string, opts: AnalyzeOptions = {}): Syllabl
   const particle = takeParticle(stacks);
   if (stacks.length === 0) return null;
 
+  // A particle after a syllable that ends in the suffix འ shares that འ: མདའི = མདའ + འི, དགའམ =
+  // དགའ + འམ. If the letters left over (two stacks, no vowel) read as prefix + root once the
+  // suffix འ is put back, that is the analysis.
+  if (particle && stacks.length === 2 && stacks.every((st) => st.signs.length === 0)) {
+    const shared = analyzeStacks(syl, [...stacks, SHARED_SUFFIX], particle, false);
+    if (shared?.prefix) {
+      const second = stacks[1] as Stack;
+      // the other reading: root + suffix + particle (དགའི would be དག + འི)
+      const followsSuffix = particle === "འི" ? "ནམརལ".includes(second.base) : true;
+      if (isSimple(second) && SUFFIX_LETTERS.includes(second.base) && followsSuffix) {
+        shared.ambiguous = true;
+      }
+      return shared;
+    }
+  }
+  return analyzeStacks(syl, stacks, particle, lenient);
+}
+
+/** The suffix འ that a particle shares with the syllable before it. */
+const SHARED_SUFFIX: Stack = { base: "འ", subs: [], signs: [], odd: false };
+
+function analyzeStacks(
+  syl: string,
+  stacks: Stack[],
+  particle: string | undefined,
+  lenient: boolean,
+): SyllableParts | null {
   let nonstandard = false;
+  let ambiguous = false;
   const fits = (prefix: string, info: StackInfo): boolean => {
     if (prefixFits(prefix, info)) return true;
     if (lenient) {
@@ -320,6 +385,14 @@ export function analyzeSyllable(syl: string, opts: AnalyzeOptions = {}): Syllabl
       const secondOk = (suffix: string, second: string): boolean =>
         SUFFIX2_AFTER[second] !== undefined && (suffix2Fits(suffix, second) || lenient);
       if (canPrefix(a, b) && isSuffixStack(c)) {
+        // the other reading (root + suffix + second suffix) is valid too: དངས, མངས, དགས
+        if (
+          isSuffixStack(b) &&
+          SUFFIX2_AFTER[c.base] !== undefined &&
+          suffix2Fits(b.base, c.base)
+        ) {
+          ambiguous = true;
+        }
         prefixStack = a;
         rootStack = b;
         suffixStacks = [c];
@@ -378,11 +451,13 @@ export function analyzeSyllable(syl: string, opts: AnalyzeOptions = {}): Syllabl
   if (prefixStack) parts.prefix = prefixStack.base;
   if (info.superscript) parts.superscript = info.superscript;
   if (info.subscript) parts.subscript = info.subscript;
+  if (info.wazur) parts.wazur = true;
   if (signs.length > 0) parts.vowel = signs.join("");
   if (suffix) parts.suffix = suffix.base;
   if (suffix2) parts.suffix2 = suffix2.base;
   if (particle) parts.particle = particle;
   if (nonstandard) parts.nonstandard = true;
+  if (ambiguous) parts.ambiguous = true;
   return parts;
 }
 
