@@ -9,11 +9,17 @@
  * Irregular words (རྡོ་རྗེ dorje, ལྔ་བཅུ ngapchu ...) are deliberately not special-cased here; they
  * belong in the pronunciation lexicon, which overrides the rules for whole words.
  *
+ * Confidence is deliberately modest. Rule output is at most "medium" (the rules found nothing
+ * wrong, nothing more) and "low" for Sanskrit, nonstandard or unparsable syllables; "high" is
+ * reserved for native-verified lexicon entries. A phrase of several words is at most "medium".
+ *
  * THL Simplified conventions that we follow
  * - One Latin string per word; syllables are joined without hyphens or spaces (kangyur).
  * - Vowels a e i o u, plus the umlauts ö and ü (written as NFC letters).
  * - Aspiration of ཁ is kh, of ཆ ch and of ཚ ts; ཐ and ཕ are written t and p (THL writes Tupten,
  *   Püntsok, not Thupten, Phüntsok). Hence ཁྲ ཐྲ ཕྲ and ཀྲ ཏྲ པྲ are all tr, and གྲ དྲ བྲ are dr.
+ * - ཅ and ཆ are both ch, ཙ and ཚ are both ts (Chenrezik, Tsering, Tsongkhapa): the contrast is not
+ *   made in Lhasa, and THL Simplified writes them alike.
  * - ཕྱ and པྱ are ch, བྱ is j, ཀྱ ky, གྱ gy, ཁྱ khy.
  * - ང ng, ཉ ny, ཞ zh, ཟ z, ཛ dz, ཤ sh, ལྷ lh, ཟླ d, དབ + vowel w or silent (དབུས ü).
  * - Finals ག k, ང ng, བ p, ན n, མ m, ར r, ལ l; ད ས འ are silent and ད ས ན ལ front the vowel
@@ -21,14 +27,15 @@
  * - The affixed particle འི fronts the vowel (མདའི de); འོ འུ add o u after the vowel; འམ འང add
  *   m ng.
  * - Compounds: after an open syllable a prefix འ or མ nasalizes it (བཀའ་འགྱུར kangyur), and a
- *   non-initial unprefixed, unsuperscripted བ is read w after an open syllable or after the finals
- *   ང ར ལ (ཆུ་བོ chuwo, གསང་བ sangwa, སེར་བ serwa). After other finals (ག བ ད ན མ ས) it stays b.
+ *   non-initial unprefixed, unsuperscripted བ is read w after an open syllable (ཆུ་བོ chuwo) or,
+ *   for the vowels a and o only, after the finals ང ར ལ (གསང་བ sangwa, རྒྱལ་བ gyelwa, སེར་བོ
+ *   serwo). བུ བི བེ stay b after a consonant (ནོར་བུ norbu, དྲིལ་བུ drilbu), as does every བ
+ *   after the other finals (ག བ ད ན མ ས).
  * - Wa-zur (a subjoined ཝ after any stack) is silent: གྲྭ dra, རྩྭ tsa.
  *
  * Where we deviate from THL Simplified (on purpose, for v1)
  * - No acute accent: THL's é (the open-syllable e) is written plain e.
  * - No tone marks and no word-internal capital letters; tone is a separate H/L list.
- * - ཅ and ཆ are both ch, ཙ and ཚ are both ts (the contrast is not made in Lhasa).
  * - Output is lower case; proper-name capitalization and syllable-internal hyphens are not added.
  * - Sanskrit letters and signs are approximated by the nearest Tibetan sound, with a warning and
  *   low confidence; syllables that cannot be analysed get an empty thl, never a placeholder.
@@ -185,8 +192,8 @@ export interface SyllableG2P {
   tone: Tone;
   /** No suffix or suffix འ (and no particle ending in a consonant). */
   open: boolean;
-  /** A context rule (here: བ → w) changed this syllable. */
-  compoundRule: boolean;
+  /** Names of the context rules that changed this syllable (here only "b-to-w"). */
+  rules: string[];
   warnings: string[];
 }
 
@@ -202,10 +209,15 @@ export function toneOf(parts: SyllableParts): Tone {
   return "L";
 }
 
-/** Does the previous syllable leave the following བ in the position where it is read w? */
-function lenitesBa(ctx: SyllableContext): boolean {
+/**
+ * Is a following བ read w? After an open syllable always (ཆུ་བོ chuwo, ཆུ་བུ chuwu); after the
+ * sounded finals ང ར ལ only before the vowels a and o (གསང་བ sangwa, རྒྱལ་བ gyelwa, but ནོར་བུ
+ * norbu, དྲིལ་བུ drilbu; བི and བེ are kept b there too, since lenition is not attested for them).
+ */
+function lenitesBa(ctx: SyllableContext, vowel: string): boolean {
   if (!ctx.index) return false;
-  return ctx.prevOpen === true || /(?:ng|r|l)$/.test(ctx.prevCoda ?? "");
+  if (ctx.prevOpen === true) return true;
+  return /(?:ng|r|l)$/.test(ctx.prevCoda ?? "") && (vowel === "a" || vowel === "o");
 }
 
 /** The onset consonant(s) of a parsed syllable. */
@@ -217,7 +229,13 @@ function onsetOf(parts: SyllableParts, ctx: SyllableContext, warnings: string[])
     if (subscript === "ཡ") return "y";
     return vowelQuality(parts) === "a" ? "w" : "";
   }
-  if (!subscript && root === "བ" && !prefix && !superscript && lenitesBa(ctx)) {
+  if (
+    !subscript &&
+    root === "བ" &&
+    !prefix &&
+    !superscript &&
+    lenitesBa(ctx, vowelQuality(parts))
+  ) {
     return "w";
   }
   if (subscript === "ཡ" && YA_SUB_THL[root] !== undefined) return YA_SUB_THL[root] as string;
@@ -235,8 +253,10 @@ function onsetOf(parts: SyllableParts, ctx: SyllableContext, warnings: string[])
 export function g2pSyllable(parts: SyllableParts, ctx: SyllableContext = {}): SyllableG2P {
   const warnings: string[] = [];
   const onset = onsetOf(parts, ctx, warnings);
-  const compoundRule =
-    onset === "w" && parts.root === "བ" && !parts.prefix && !parts.superscript && !parts.subscript;
+  const rules =
+    onset === "w" && parts.root === "བ" && !parts.prefix && !parts.superscript && !parts.subscript
+      ? ["b-to-w"]
+      : [];
 
   let v: string = vowelQuality(parts);
   let coda = parts.suffix ? (SUFFIX_THL[parts.suffix] ?? "") : "";
@@ -286,7 +306,7 @@ export function g2pSyllable(parts: SyllableParts, ctx: SyllableContext = {}): Sy
     coda,
     tone: toneOf(parts),
     open,
-    compoundRule,
+    rules,
     warnings,
   };
 }
@@ -316,10 +336,11 @@ export interface G2PResult {
   status?: Status;
   /**
    * Lexicon: native-verified → high, seed → medium, auto and needs-native-review → low.
-   * Rules: see `g2pWord`.
+   * Rules: never above medium (low for Sanskrit, nonstandard or unparsable syllables). A phrase of
+   * several words is never above medium. See `g2pWord`.
    */
   confidence: "high" | "medium" | "low";
-  /** Compound rules that fired, e.g. "b-to-w:1" (syllable 1 read w), "nasalization:0". */
+  /** Context rules that fired, e.g. "b-to-w:1" (syllable 1 read w), "nasalization:0". */
   rules: string[];
   warnings: string[];
 }
@@ -395,9 +416,7 @@ function runRules(sylls: readonly string[]): RuleRun {
   const rules: string[] = [];
   const parsed: (SyllableParts | null)[] = [];
   const results: (SyllableG2P | null)[] = [];
-  let compound = false;
   let low = false;
-  let ambiguous = false;
 
   sylls.forEach((syl, i) => {
     const builtIn = BUILT_IN_SYLLABLES[syl];
@@ -410,7 +429,7 @@ function runRules(sylls: readonly string[]): RuleRun {
         coda: builtIn.thl.slice(1),
         tone: builtIn.tone,
         open: false,
-        compoundRule: false,
+        rules: [],
         warnings: [],
       });
       low = true;
@@ -431,12 +450,8 @@ function runRules(sylls: readonly string[]): RuleRun {
       prevOpen: prev?.open ?? false,
       prevCoda: prev?.coda ?? "",
     });
-    if (r.compoundRule) {
-      compound = true;
-      rules.push(`b-to-w:${i}`);
-    }
+    for (const name of r.rules) rules.push(`${name}:${i}`);
     if (parts.sanskrit || parts.nonstandard) low = true;
-    if (parts.ambiguous) ambiguous = true;
     for (const w of r.warnings) warnings.push(`${syl}: ${w}`);
     results.push(r);
   });
@@ -451,7 +466,6 @@ function runRules(sylls: readonly string[]): RuleRun {
     prev.coda += nasalFor(cur, curParts.prefix);
     prev.thl = prev.onset + prev.nucleus + prev.coda;
     prev.open = false;
-    compound = true;
     rules.push(`nasalization:${i - 1}`);
     if (ASPIRATED_ROOTS.includes(curParts.root)) {
       warnings.push(`${sylls[i]}: nasalization before an aspirated initial is uncertain`);
@@ -465,12 +479,8 @@ function runRules(sylls: readonly string[]): RuleRun {
       : { tibetan, thl: "", tone: "L" as Tone, unparsed: true as const };
   });
 
-  const approximated = warnings.some((w) => w.includes("approximated") && !w.includes("Sanskrit"));
-  const confidence: G2PResult["confidence"] = low
-    ? "low"
-    : compound || approximated || ambiguous || sylls.length > 1
-      ? "medium"
-      : "high";
+  // Rules never earn "high": that level is for native-verified lexicon entries.
+  const confidence: G2PResult["confidence"] = low ? "low" : "medium";
   return { syllables, rules, warnings, confidence };
 }
 
@@ -513,7 +523,11 @@ function g2pPiece(sylls: readonly string[], opts: G2POptions): G2PResult {
       status: entry.status,
       confidence: LEXICON_CONFIDENCE[entry.status],
       rules: [],
-      warnings: sameCount ? [] : ["lexicon tones do not match the syllable count"],
+      warnings: sameCount
+        ? []
+        : [
+            `lexicon has ${tones.length} tone(s) for ${sylls.length} written syllable(s): per-syllable tones are approximate`,
+          ],
     };
   }
 
@@ -560,10 +574,9 @@ const CONFIDENCE_ORDER: readonly G2PResult["confidence"][] = ["low", "medium", "
  *    - a non-initial unprefixed བ is read w after an open syllable and after the finals ང ར ལ:
  *      ཆུ་བོ chuwo, གསང་བ sangwa.
  *
- * Rule confidence: "low" if a syllable is Sanskrit, nonstandard or unparsable; "medium" if a
- * compound rule fired, a particle was approximated, an ambiguous parse was resolved or the word has
- * several syllables; "high" for a single regular syllable. Syllables that cannot be analysed have
- * an empty `thl` and `unparsed: true`.
+ * Rule confidence: "low" if a syllable is Sanskrit, nonstandard or unparsable, otherwise "medium";
+ * never "high" (that is for native-verified lexicon entries). Syllables that cannot be analysed
+ * have an empty `thl` and `unparsed: true`.
  *
  * `word` is one word. If the input contains spaces, shad, other punctuation or non-Tibetan text
  * between syllables, each part is pronounced as its own word (compound rules and the lexicon do not
@@ -579,10 +592,11 @@ export function g2pWord(word: string, opts: G2POptions = {}): G2PResult {
   if (words.length === 1) return g2pPiece(words[0] as string[], opts);
 
   const parts = words.map((w) => g2pPiece(w, opts));
+  // a phrase is never more certain than "medium", even if every part is
   const confidence = parts.reduce<G2PResult["confidence"]>(
     (acc, r) =>
       CONFIDENCE_ORDER.indexOf(r.confidence) < CONFIDENCE_ORDER.indexOf(acc) ? r.confidence : acc,
-    "high",
+    "medium",
   );
   return {
     word: parts.map((r) => r.word).join(" "),

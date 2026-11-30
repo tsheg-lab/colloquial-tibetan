@@ -1,1 +1,424 @@
-[]
+[
+ {
+  "id": "lhasa-000001",
+  "word": "རྡོ་རྗེ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "dorje",
+   "tones": [
+    "L",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "vajra; thunderbolt scepter",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give doje; name element and ritual object; ར is sounded before the stack, which the rules drop; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000002",
+  "word": "དགའ་ལྡན",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "ganden",
+   "tones": [
+    "L",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "joyful; Ganden (monastery, Tushita)",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give gaden; a nasal is heard before the ལྡ stack; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000003",
+  "word": "ད་ལྟ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "danta",
+   "tones": [
+    "L",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "now",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give data; a nasal is heard before the ལྟ stack; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000004",
+  "word": "པདྨ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "pema",
+   "tones": [
+    "H",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "lotus",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give no reading (cannot analyse the syllable); Sanskrit padma written as one syllable with a stack, read as two spoken syllables; the rules cannot parse it; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000005",
+  "word": "པདྨ་འབྱུང་གནས",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "pemajungne",
+   "tones": [
+    "H",
+    "L",
+    "L",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "Padmasambhava",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give jungne; Sanskrit padma; 4 spoken syllables for 3 written, tones approximate; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000006",
+  "word": "རྒྱ་མཚོ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "gyatso",
+   "tones": [
+    "L",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "ocean; Gyatso (name element)",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give gyamtso; the conventional reading has no m; the nasalization rule adds one before the prefix མ; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000007",
+  "word": "སངས་རྒྱས",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "sangye",
+   "tones": [
+    "H",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "buddha",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give sanggye; spoken without the g of the second syllable (conventional THL spelling sangye); tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000008",
+  "word": "ཨོཾ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "om",
+   "tones": [
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "om (mantra syllable)",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "rules agree; kept as a reference entry: Sanskrit syllable; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000009",
+  "word": "ཧཱུྃ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "hung",
+   "tones": [
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "hum (mantra syllable)",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give hum; Sanskrit ཧཱུྃ; read hung (anusvara as ng), the rules give m; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000010",
+  "word": "མ་ཎི",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "mani",
+   "tones": [
+    "L",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "jewel",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "rules agree; kept as a reference entry: Sanskrit ཎ; reference entry for the mantra, rules flag it as Sanskrit; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000011",
+  "word": "ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "ommanipemehung",
+   "tones": [
+    "H",
+    "L",
+    "L",
+    "H",
+    "H",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "om mani padme hum (mantra)",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give ommanihum; mantra: 5 written syllables, 6 spoken; recited tones are approximate; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000012",
+  "word": "བཛྲ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "benza",
+   "tones": [
+    "H",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "vajra (Sanskrit)",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give dza; Sanskrit vajra as read in mantras (benza guru ...); tones approximate; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000013",
+  "word": "ཏཱ་ལའི",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "tale",
+   "tones": [
+    "H",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "dalai (as in Dalai Lama)",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "rules agree; kept as a reference entry: loan word (Mongolian dalai); rules flag the long ཱ as Sanskrit; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000014",
+  "word": "ཏཱ་ལའི་བླ་མ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "talelama",
+   "tones": [
+    "H",
+    "L",
+    "H",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "Dalai Lama",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "rules agree; kept as a reference entry: loan word; rules flag the long ཱ as Sanskrit; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000015",
+  "word": "དབྱིན་ཇི",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "inji",
+   "tones": [
+    "H",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "English; foreigner",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give yinji; དབྱ is read as a vowel (no y) in this word; UNSURE about the nasal; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000016",
+  "word": "ནོར་བུ་གླིང་ཁ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "norbulingka",
+   "tones": [
+    "L",
+    "L",
+    "H",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "Norbulingka (summer palace, Lhasa)",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give norbulingkha; conventional romanization writes ka for ཁ; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000017",
+  "word": "ལྔ་བཅུ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "ngapchu",
+   "tones": [
+    "H",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "fifty",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give ngachu; a stop is inserted before the བཅུ prefix after an open syllable; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000018",
+  "word": "བཞི་བཅུ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "zhipchu",
+   "tones": [
+    "L",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "forty",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give zhichu; a stop is inserted before the བཅུ prefix after an open syllable; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000019",
+  "word": "དགུ་བཅུ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "gupchu",
+   "tones": [
+    "L",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "ninety",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give guchu; a stop is inserted before the བཅུ prefix after an open syllable; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000020",
+  "word": "བཅུ་གསུམ",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "chuksum",
+   "tones": [
+    "H",
+    "H"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "thirteen",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give chusum; a stop is inserted between the tens and the unit; UNSURE about the exact consonant, check with a speaker; tones: register by spelling; AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000021",
+  "word": "བཅུ་བཞི",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "chupzhi",
+   "tones": [
+    "H",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "fourteen",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give chuzhi; a stop is inserted between the tens and the unit; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000022",
+  "word": "བཅུ་བདུན",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "chupdün",
+   "tones": [
+    "H",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "seventeen",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give chudün; a stop is inserted between the tens and the unit; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ },
+ {
+  "id": "lhasa-000023",
+  "word": "བཅོ་བརྒྱད",
+  "dialect": "lhasa",
+  "pronunciation": {
+   "thl": "chopgye",
+   "tones": [
+    "H",
+    "L"
+   ],
+   "ipa": ""
+  },
+  "gloss_en": "eighteen",
+  "source": "ct-draft",
+  "license": "CC-BY-SA-4.0",
+  "status": "needs-native-review",
+  "note": "irregular: rules give chogye; བཅོ with a stop before བརྒྱད; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+ }
+]
