@@ -328,12 +328,19 @@ sweep. For each row, a script listed every way its variant can also occur in cor
 
 The known words for the sweep were the strings in the table plus a list of about 750 common Lhasa
 words, particles and personal names. Each candidate was put into a short sentence and run through
-`normalize()`. Every row that changed a plausible sentence, 34 in all, is now marked `AMBIGUOUS:`,
-and its note gives an example. When in doubt, a row was flagged, because a missed normalization is
-acceptable but a corrupted sentence is not. The remaining 237 default rows are believed to be
+`normalize()`. Every row that changed a plausible sentence is now marked `AMBIGUOUS:`, and its note
+gives an example. Later review rounds placed every default variant after and before about 200
+common words, with and without a space after the tsheg, and flagged the few further rows they
+found. When in doubt, a row was flagged, because a missed normalization is
+acceptable but a corrupted sentence is not. The remaining 232 default rows are believed to be
 safe: their variants occur only as misspellings, or they would collide only where a shad or a
 space is missing. This judgement was made by non-native maintainers, so these rows still need
 native review.
+
+One known weak spot remains. Chat writers often type a space instead of a shad between short
+sentences, for example ཡ་ ཚན་རིག. `normalize()` removes a space after a tsheg, so the two words
+become adjacent and a variant can match across them. Rows known to do this are flagged, but a
+future version should treat "tsheg + space" as a word boundary for variant matching.
 
 The normalizer matches whole syllables only, and it prefers the longest match. A longer, safer
 entry such as ག་འདྲ་དུག → ག་འདྲ་འདུག is therefore used even though the single syllable དུག is

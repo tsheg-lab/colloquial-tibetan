@@ -89,7 +89,7 @@ v0087	ག་ཕར	ག་པར	lhasa	interrogative	where	AMBIGUOUS: ཕར 'ove
 v0088	ག་ཚོ	ག་ཚོད	lhasa	interrogative	how much; how many	AMBIGUOUS: also matches ཁྱོ་ག 'husband' + plural ཚོ (ཁྱོ་ག་ཚོ 'husbands'); suffix ད dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0089	ག་ཚད	ག་ཚོད	lhasa	interrogative	how much; how many	DISPUTED: ག་ཚད also appears in older writing, which this convention does not rewrite	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0090	ཀ་ཚོད	ག་ཚོད	lhasa	interrogative	how much; how many	AMBIGUOUS: ཀ ends many words (ལས་ཀ, ཕྱེད་ཀ, ཨ་མེ་རི་ཀ), so this also matches ཀ + ཚོད 'about; estimate'; voiceless spelling of the first syllable	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0091	ག་དུ	ག་དུས	lhasa	interrogative	when	suffix ས dropped as in speech	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0091	ག་དུ	ག་དུས	lhasa	interrogative	when	AMBIGUOUS: ཕ་ག "over there" + དུ་བ "smoke" (ཕ་ག་དུ་བ) would become ག་དུས. Suffix ས dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0092	ཀ་དུས	ག་དུས	lhasa	interrogative	when	AMBIGUOUS: ཀ ends many words, so this also matches e.g. ལས་ཀ་དུས་ཚོད 'working hours'; voiceless spelling of the first syllable	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0093	ག་ཏུས	ག་དུས	lhasa	interrogative	when	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0094	ག་དྲ	ག་འདྲ	lhasa	interrogative	how; what kind	AMBIGUOUS: also matches ཁྱོ་ག 'husband' followed by དྲ་རྒྱ 'internet' or དྲ་བ (e.g. ང་དང་ཁྱོ་ག་དྲ་རྒྱའི་ཐོག་ནས་ཐུག་པ་ཡིན must not become ཁྱོ་ག་འདྲ་རྒྱའི), the same ཁྱོ་ག collision as v0081 and v0088; prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -170,7 +170,7 @@ v0169	པེ་ཆ	དཔེ་ཆ	lhasa	phonetic-respelling	book	prefix ད dro
 v0170	ཆུར་བ	ཕྱུར་བ	lhasa	phonetic-respelling	dried cheese	AMBIGUOUS: ཆུར "into the water" + a word starting with བ (ཆུར་བ་ལང) would become ཕྱུར་བ.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0171	ཙམ་པ	རྩམ་པ	lhasa	phonetic-respelling	tsampa (roasted barley flour)	AMBIGUOUS: also reads as ཙམ 'about; only' + པ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0172	སོལ་ཇ	གསོལ་ཇ	lhasa	phonetic-respelling	tea (hon.)	prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0173	ཡ་ཚན	ཡ་མཚན	lhasa	phonetic-respelling	strange; surprising	prefix མ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0173	ཡ་ཚན	ཡ་མཚན	lhasa	phonetic-respelling	strange; surprising	AMBIGUOUS: chat ཡ "OK" + a word starting with ཚན (ཡ་ ཚན་རིག "OK, science…") would become ཡ་མཚན. Prefix མ dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0174	སམ་ལོ	བསམ་བློ	lhasa	phonetic-respelling	thought; idea	AMBIGUOUS: also matches the particle སམ 'or' (after ས) followed by ལོ 'year' (e.g. ཟླ་བ་བཅུ་གཉིས་སམ་ལོ་གཅིག 'twelve months or a year' must not become བཅུ་གཉིས་བསམ་བློ་གཅིག); ལོ is also the quotative particle; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0175	བསམ་ལོ	བསམ་བློ	lhasa	phonetic-respelling	thought; idea	prefix and superscript of བློ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0176	ལེ་ཀ	ལས་ཀ	lhasa	phonetic-respelling	work; job	AMBIGUOUS: matches across a word boundary after ཀ་ལེ 'slowly' (see v0332) and the interjection ཨ་ལེ (e.g. ཀ་ལེ་ཀ་ལེ་ཕེབས 'go slowly' must not become ཀ་ལས་ཀ་ལེ་ཕེབས, and ཨ་ལེ་ཀ་རེ་རེད must not become ཨ་ལས་ཀ་རེ་རེད); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review

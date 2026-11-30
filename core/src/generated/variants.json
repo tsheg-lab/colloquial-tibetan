@@ -1086,7 +1086,7 @@
   "dialect": "lhasa",
   "kind": "interrogative",
   "gloss_en": "when",
-  "note": "suffix ས dropped as in speech",
+  "note": "AMBIGUOUS: ཕ་ག \"over there\" + དུ་བ \"smoke\" (ཕ་ག་དུ་བ) would become ག་དུས. Suffix ས dropped.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -2058,7 +2058,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "strange; surprising",
-  "note": "prefix མ dropped",
+  "note": "AMBIGUOUS: chat ཡ \"OK\" + a word starting with ཚན (ཡ་ ཚན་རིག \"OK, science…\") would become ཡ་མཚན. Prefix མ dropped.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
