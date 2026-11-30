@@ -8,16 +8,19 @@ import {
   ANNOTATION_LICENSE,
   ANNOTATION_VERSION,
   CONSENT_LINE,
+  handleProblem,
+  noteProblem,
   pronunciationProblem,
   sanitizeHandle,
   samePronunciation,
+  toneCountWarning,
   type AnnotationFile,
   type AnnotationItem,
   type AnnotationPronunciation,
   type Tone,
   type Verdict,
 } from "@colloquial-tibetan/core";
-import type { WordEntry } from "./words";
+import { standardForm, type WordEntry } from "./words";
 
 export const STORAGE_KEY = "colloquial-tibetan-annotator-session";
 export const SESSION_VERSION = 1;
@@ -72,26 +75,35 @@ function readPron(v: unknown): AnnotationPronunciation | null {
   return { thl: v.thl, tones: [...(v.tones as Tone[])] };
 }
 
-/** Rebuild a session from untrusted JSON (storage can hold anything); null if unusable. */
+/**
+ * Rebuild a session from untrusted JSON (storage can hold anything); null if unusable. Words are
+ * re-keyed to their standard form (an older session may hold a spelling that the importer would
+ * reject); the spelling they had is kept as `input`. Words that cannot be a key are dropped.
+ */
 export function reviveSession(raw: unknown): Session | null {
   if (!isObj(raw) || raw.version !== SESSION_VERSION || !Array.isArray(raw.words)) return null;
   const words: WordEntry[] = [];
+  const keyOf = new Map<string, string>();
   const seen = new Set<string>();
   for (const w of raw.words) {
-    if (!isObj(w) || typeof w.word !== "string" || w.word === "" || seen.has(w.word)) continue;
-    seen.add(w.word);
-    words.push(
-      typeof w.input === "string" && w.input ? { word: w.word, input: w.input } : { word: w.word },
-    );
+    if (!isObj(w) || typeof w.word !== "string" || w.word === "") continue;
+    const key = standardForm(w.word);
+    if (key === "") continue;
+    keyOf.set(w.word, key);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const input = typeof w.input === "string" && w.input ? w.input : key !== w.word ? w.word : "";
+    words.push(input && input !== key ? { word: key, input } : { word: key });
   }
   const reviews: Record<string, Review> = {};
   if (isObj(raw.reviews)) {
     for (const [word, r] of Object.entries(raw.reviews)) {
-      if (!seen.has(word) || !isObj(r)) continue;
+      const key = keyOf.get(word);
+      if (key === undefined || reviews[key] || !isObj(r)) continue;
       const proposed = readPron(r.proposed);
       const verdict = r.verdict;
       if (!proposed || (verdict !== "right" && verdict !== "wrong" && verdict !== "skip")) continue;
-      reviews[word] = {
+      reviews[key] = {
         verdict,
         proposed,
         corrected: verdict === "wrong" ? readPron(r.corrected) : null,
@@ -194,23 +206,50 @@ export interface CorrectionCheck {
   pronunciation: AnnotationPronunciation;
   /** The correction is the same as the proposal, so it is really a "right". */
   sameAsProposal: boolean;
+  /** Tone count differs from the written syllables (not an error), else null. */
+  warning: string | null;
+}
+
+/** Why the reviewer handle cannot be exported as typed (null if it can). */
+export function checkHandle(session: Pick<Session, "reviewer" | "nativeSpeaker">): string | null {
+  return handleProblem(session.reviewer, session.nativeSpeaker);
+}
+
+/** Why the session cannot be exported yet (null if it can): only the handle can be wrong. */
+export function exportProblem(session: Session): string | null {
+  const handle = checkHandle(session);
+  return handle ? `Fix the reviewer handle in Settings: ${handle}.` : null;
+}
+
+/** Notes are published with the lexicon: no email addresses or phone numbers. */
+export function checkNote(note: string): string | null {
+  const problem = noteProblem(note);
+  return problem ? `the note ${problem}` : null;
 }
 
 /** Clean and check what the reviewer typed in the correction form. */
 export function checkCorrection(
   input: CorrectionInput,
   proposed: AnnotationPronunciation,
+  word = "",
 ): CorrectionCheck {
   const pronunciation: AnnotationPronunciation = {
-    thl: input.thl.normalize("NFC").replace(/\s+/g, ""),
+    // Typographic apostrophes are common when typing on phones; THL uses the plain one. THL is
+    // lowercase, spaces are dropped ("kang yur" is saved as "kangyur").
+    thl: input.thl
+      .normalize("NFC")
+      .replace(/\s+/g, "")
+      .replace(/[\u2018\u2019\u02BC]/g, "'")
+      .toLowerCase(),
     tones: [...input.tones],
   };
-  const problem = pronunciationProblem(pronunciation);
+  const problem = pronunciationProblem(pronunciation) ?? checkNote(input.note);
   return {
     ok: problem === null,
     error: problem ?? "",
     pronunciation,
     sameAsProposal: problem === null && samePronunciation(pronunciation, proposed),
+    warning: problem === null && word ? toneCountWarning(word, pronunciation.tones.length) : null,
   };
 }
 
@@ -233,16 +272,6 @@ export function recordReview(
 export function setWords(session: Session, words: WordEntry[]): void {
   session.words = words;
   session.index = Math.max(0, Math.min(session.index, words.length - 1));
-}
-
-/** Index of the next word without a verdict after `from` (wrapping), or -1 if all have one. */
-export function nextUnreviewed(session: Session, from: number): number {
-  const n = session.words.length;
-  for (let k = 1; k <= n; k++) {
-    const i = (from + k) % n;
-    if (!session.reviews[(session.words[i] as WordEntry).word]) return i;
-  }
-  return -1;
 }
 
 // ---------------------------------------------------------------------------------------------

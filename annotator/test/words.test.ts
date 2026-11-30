@@ -6,10 +6,12 @@ import {
   builtinWords,
   dictionary,
   mergeWords,
+  standardForm,
   tableStandards,
   wordsFromFile,
   wordsFromLine,
   wordsFromText,
+  wordsFromTextReport,
 } from "../src/words";
 
 describe("built-in list", () => {
@@ -74,6 +76,51 @@ describe("wordsFromText", () => {
   });
 });
 
+describe("mixed Latin and Tibetan text", () => {
+  it("never turns glued Latin and Tibetan into a different word", () => {
+    expect(wordsFromText("abcཆུ")).toEqual([]);
+    expect(wordsFromText("ཆུabc")).toEqual([]);
+    expect(wordsFromText("ཆུ་བོhello")).toEqual([]);
+    expect(wordsFromText("a1ཆུ་བོ")).toEqual([]);
+  });
+
+  it("keeps the pure Tibetan words around mixed pieces and counts the mixed ones", () => {
+    const r = wordsFromTextReport("ཆོས abcཆུ xyz ཆུ་བོ 123 བཀའ་འགྱུར");
+    expect(r.words.map((w) => w.word)).toEqual(["ཆོས", "ཆུ་བོ", "བཀའ་འགྱུར"]);
+    expect(r.mixed).toBe(1);
+  });
+
+  it("Latin text next to Tibetan, separated by a space or punctuation, is fine", () => {
+    expect(wordsFromText("Tibetan: ཆོས (ཆུ་བོ)").map((w) => w.word)).toEqual(["ཆོས", "ཆུ་བོ"]);
+    expect(wordsFromTextReport("hello ཆོས").mixed).toBe(0);
+  });
+
+  it("a file line with glued Latin is counted as mixed, not as a word", () => {
+    const r = wordsFromFile("w.txt", "ཆོས\nabcཆུ\nhello\n");
+    expect(r.words.map((w) => w.word)).toEqual(["ཆོས"]);
+    expect(r.mixed).toBe(1);
+    expect(r.ignored).toBe(1);
+  });
+});
+
+describe("standardForm", () => {
+  it("returns the canonical, normalized key", () => {
+    expect(standardForm("ཡོ་རེ")).toBe("ཡོད་རེད");
+    expect(standardForm("ཆུ་བོ་།")).toBe("ཆུ་བོ");
+    expect(standardForm(" ཆོས ")).toBe("ཆོས");
+  });
+
+  it("returns nothing for text that cannot be a key", () => {
+    for (const t of ["", "hello", "abcཆུ", "ཆུ་བོ ཆོས".replace(" ", "x")]) {
+      expect(standardForm(t)).toBe("");
+    }
+  });
+
+  it("every word of the built-in list is its own standard form", () => {
+    for (const w of builtinWords()) expect(standardForm(w.word)).toBe(w.word);
+  });
+});
+
 describe("wordsFromLine", () => {
   it("takes a line as one word, cleaning trailing tsheg and shad", () => {
     expect(wordsFromLine("ཆུ་བོ་།")).toEqual([{ word: "ཆུ་བོ" }]);
@@ -119,7 +166,12 @@ describe("wordsFromFile", () => {
   });
 
   it("an empty file gives no words", () => {
-    expect(wordsFromFile("e.txt", "")).toEqual({ words: [], ignored: 0, truncated: false });
+    expect(wordsFromFile("e.txt", "")).toEqual({
+      words: [],
+      ignored: 0,
+      mixed: 0,
+      truncated: false,
+    });
   });
 });
 

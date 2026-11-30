@@ -4,21 +4,26 @@
  */
 import {
   CONSENT_LINE,
+  pronunciationProblem,
   sanitizeHandle,
   toCsv,
+  toneCountWarning,
   toJson,
   type AnnotationPronunciation,
   type Tone,
 } from "@colloquial-tibetan/core";
 import "./style.css";
-import { proposalFor } from "./proposal";
+import { proposalFor, proposalToneWarning } from "./proposal";
 import {
   browserStorage,
   buildExport,
   checkCorrection,
+  checkHandle,
+  checkNote,
   clearSavedSession,
   emptySession,
   exportFileName,
+  exportProblem,
   loadSession,
   progress,
   recordReview,
@@ -32,7 +37,7 @@ import {
   builtinWords,
   mergeWords,
   wordsFromFile,
-  wordsFromText,
+  wordsFromTextReport,
   type WordEntry,
 } from "./words";
 
@@ -165,6 +170,13 @@ function setList(words: WordEntry[], message: string): void {
   announce(message);
 }
 
+/** Words that glue Latin letters or digits to Tibetan are never guessed at, only left out. */
+function mixedNote(mixed: number): string {
+  return mixed > 0
+    ? `${plural(mixed, "piece")} of text mixing Latin letters or digits with Tibetan left out`
+    : "";
+}
+
 function addIncoming(incoming: WordEntry[], what: string, extra = ""): void {
   const merged = mergeWords(session.words, incoming);
   const parts = [
@@ -189,12 +201,13 @@ function bindWords(): void {
   $("add-paste").addEventListener("click", () => {
     const text = ($("paste") as HTMLTextAreaElement).value;
     const includeUnknown = ($("include-unknown") as HTMLInputElement).checked;
-    const found = wordsFromText(text, { includeUnknown });
+    const { words: found, mixed } = wordsFromTextReport(text, { includeUnknown });
+    const skipped = mixedNote(mixed);
     if (found.length === 0) {
-      setList(session.words, "No Tibetan words found in the text.");
+      setList(session.words, `No Tibetan words found in the text.${skipped ? ` ${skipped}.` : ""}`);
       return;
     }
-    addIncoming(found, `Text (${plural(found.length, "distinct word")} found)`);
+    addIncoming(found, `Text (${plural(found.length, "distinct word")} found)`, skipped);
   });
   $("file").addEventListener("change", (e) => {
     const input = e.target as HTMLInputElement;
@@ -206,6 +219,7 @@ function bindWords(): void {
         const r = wordsFromFile(file.name, text);
         const extra = [
           r.ignored > 0 ? `${plural(r.ignored, "line")} without Tibetan ignored` : "",
+          mixedNote(r.mixed),
           r.truncated ? "file was cut at 20000 lines" : "",
         ]
           .filter(Boolean)
@@ -222,6 +236,7 @@ function bindWords(): void {
       });
   });
   $("start-review").addEventListener("click", () => showTab("review", true));
+  $("words-native-link").addEventListener("click", () => showTab("settings", true));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -241,12 +256,18 @@ function toneBadge(t: Tone): HTMLElement {
   return h("span", { class: `tone ${t}`, title: t === "H" ? "High register" : "Low register" }, t);
 }
 
+/** Put focus on the word heading of the review card, so keyboard and screen reader users land there. */
+function focusWord(): void {
+  document.getElementById("word")?.focus({ preventScroll: true });
+}
+
 function go(index: number): void {
   if (session.words.length === 0) return;
   session.index = Math.max(0, Math.min(index, session.words.length - 1));
   correctionOpen = false;
   save();
   renderReview();
+  focusWord();
 }
 
 function afterVerdict(): void {
@@ -256,11 +277,22 @@ function afterVerdict(): void {
   save();
   renderProgress();
   renderReview();
+  focusWord();
+}
+
+/** Why the machine proposal cannot be accepted as it is (null if it can). */
+function proposalProblem(word: string): string | null {
+  const g = proposalFor(word);
+  return pronunciationProblem({ thl: g.thl, tones: g.tones });
 }
 
 function markRight(): void {
   const w = currentWord();
   if (!w) return;
+  if (proposalProblem(w.word)) {
+    announce("This proposal cannot be accepted as it is. Mark it wrong and type a correction.");
+    return;
+  }
   const g = proposalFor(w.word);
   recordReview(session, w.word, {
     verdict: "right",
@@ -310,7 +342,7 @@ function openCorrection(): void {
 function cancelCorrection(): void {
   correctionOpen = false;
   renderReview();
-  $("btn-wrong").focus();
+  focusWord();
 }
 
 function saveCorrection(withoutCorrection = false): void {
@@ -320,18 +352,26 @@ function saveCorrection(withoutCorrection = false): void {
   const proposed = { thl: g.thl, tones: g.tones };
   const note = draft.note;
   if (withoutCorrection) {
+    const noteError = checkNote(note);
+    const error = document.getElementById("c-error");
+    if (noteError) {
+      if (error) error.textContent = `Please fix the note: ${noteError}.`;
+      document.getElementById("c-note")?.focus();
+      return;
+    }
     recordReview(session, w.word, { verdict: "wrong", proposed, corrected: null, note });
     announce(`${w.word} marked wrong without a correction`);
     afterVerdict();
     return;
   }
-  const check = checkCorrection(draft, proposed);
+  const check = checkCorrection(draft, proposed, w.word);
   const error = document.getElementById("c-error");
   if (!check.ok) {
     if (error) error.textContent = `Please fix the correction: ${check.error}.`;
     document.getElementById("c-thl")?.focus();
     return;
   }
+  if (check.warning) announce(`Warning: ${check.warning}`);
   if (check.sameAsProposal) {
     recordReview(session, w.word, { verdict: "right", proposed, corrected: null, note });
     announce(`${w.word}: the correction equals the proposal, so it was recorded as right`);
@@ -369,6 +409,9 @@ function renderToneRow(focusIndex?: number): void {
   if (draft.tones.length === 0) {
     row.append(h("span", { class: "hint" }, "No tones yet. Add one below."));
   }
+  const w = currentWord();
+  const toneWarning = w ? toneCountWarning(w.word, draft.tones.length) : null;
+  $("c-tone-warning").textContent = toneWarning ? `Warning: ${toneWarning}.` : "";
   ($("tone-remove") as HTMLButtonElement).disabled = draft.tones.length <= 1;
   ($("tone-add") as HTMLButtonElement).disabled = draft.tones.length >= 12;
   if (focusIndex !== undefined) (row.children[focusIndex] as HTMLElement | undefined)?.focus();
@@ -378,6 +421,7 @@ function correctionForm(): HTMLElement {
   const thl = h("input", {
     type: "text",
     id: "c-thl",
+    "aria-describedby": "c-thl-hint",
     autocomplete: "off",
     autocapitalize: "off",
     spellcheck: "false",
@@ -391,6 +435,7 @@ function correctionForm(): HTMLElement {
     id: "c-note",
     rows: "2",
     maxlength: "500",
+    "aria-describedby": "c-note-hint",
     oninput: (e) => {
       draft.note = (e.target as HTMLTextAreaElement).value;
     },
@@ -399,6 +444,11 @@ function correctionForm(): HTMLElement {
       if (k.key === "Enter" && (k.ctrlKey || k.metaKey)) {
         k.preventDefault();
         saveCorrection();
+      } else if (k.key === "Escape" && draft.note.trim() !== "") {
+        // Esc closes the whole form; do not throw away a typed note without asking.
+        k.preventDefault();
+        k.stopPropagation();
+        if (window.confirm("Discard the correction and the note you typed?")) cancelCorrection();
       }
     },
   });
@@ -419,10 +469,16 @@ function correctionForm(): HTMLElement {
     h("label", { for: "c-thl" }, "Pronunciation in THL (one word, no spaces)"),
     thl,
     h(
+      "p",
+      { class: "hint", id: "c-thl-hint" },
+      "Lowercase letters a-z, ö and ü. Spaces are removed and capitals lowercased: “Kang yur” is saved as “kangyur”.",
+    ),
+    h(
       "fieldset",
       {},
       h("legend", {}, "Tones, one per spoken syllable (H = high, L = low)"),
       h("div", { class: "tone-row", id: "tone-row" }),
+      h("p", { class: "meta warn", id: "c-tone-warning", role: "status" }),
       h(
         "div",
         { class: "row" },
@@ -456,6 +512,11 @@ function correctionForm(): HTMLElement {
     ),
     h("label", { for: "c-note" }, "Note (optional)"),
     note,
+    h(
+      "p",
+      { class: "hint", id: "c-note-hint" },
+      "Notes are published with the lexicon. Do not include personal information.",
+    ),
     h("p", { class: "error", id: "c-error", role: "alert" }),
     h(
       "div",
@@ -491,6 +552,7 @@ function renderReview(): void {
     return;
   }
   const g = proposalFor(w.word);
+  const problem = proposalProblem(w.word);
   const existing = session.reviews[w.word];
   const p = progress(session);
   const chips = g.syllables.map((s) =>
@@ -498,10 +560,11 @@ function renderReview(): void {
       "li",
       { class: "chip" },
       h("span", { class: "tib", lang: "bo" }, s.tibetan),
-      h("span", { class: "syl" }, s.thl),
+      h("span", { class: "syl" }, s.thl || "?"),
       toneBadge(s.tone),
     ),
   );
+  const toneWarning = proposalToneWarning(w.word);
   const toneLine =
     g.tones.length === g.syllables.length
       ? null
@@ -529,14 +592,14 @@ function renderReview(): void {
   nodes.push(
     h(
       "article",
-      { class: "card" },
+      { class: "card", "aria-labelledby": "word" },
       h(
         "p",
         { class: "count" },
         h("span", {}, `Word ${session.index + 1} of ${session.words.length}`),
         existing ? h("span", { class: `badge ${existing.verdict}` }, verdictLabel(existing)) : null,
       ),
-      h("p", { class: "word", lang: "bo", id: "word" }, w.word),
+      h("h3", { class: "word", lang: "bo", id: "word", tabindex: "-1" }, w.word),
       w.input && w.input !== w.word
         ? h(
             "p",
@@ -552,8 +615,22 @@ function renderReview(): void {
         h("p", { class: "thl" }, g.thl || "?"),
         h("ul", { class: "chips", "aria-label": "Syllables and tones" }, ...chips),
         toneLine,
-        h("p", { class: "meta" }, `Method: ${g.method} · confidence: ${g.confidence}`),
+        toneWarning
+          ? h("p", { class: "meta warn", id: "tone-warning" }, `Warning: ${toneWarning}`)
+          : null,
+        h(
+          "p",
+          { class: "meta" },
+          `Method: ${g.method === "lexicon" && g.status ? `lexicon, ${g.status}` : g.method} · confidence: ${g.confidence}`,
+        ),
         ...g.warnings.map((m) => h("p", { class: "meta warn" }, `Warning: ${m}`)),
+        problem
+          ? h(
+              "p",
+              { class: "meta warn", id: "proposal-problem" },
+              `This proposal cannot be accepted as it is (${problem}). Choose Wrong and type a correction, or skip the word.`,
+            )
+          : null,
       ),
       h(
         "div",
@@ -565,6 +642,7 @@ function renderReview(): void {
             class: "btn right",
             id: "btn-right",
             "aria-keyshortcuts": "1 ArrowRight",
+            disabled: problem !== null,
             onclick: markRight,
           },
           "✓ Right ",
@@ -632,6 +710,16 @@ function existingState(r: Review): HTMLElement {
   return h("p", { class: "review-state" }, "You skipped this word.");
 }
 
+/** True if the key press happens on something that has its own keyboard behaviour. */
+function onControl(t: HTMLElement | null): boolean {
+  if (!t) return false;
+  return (
+    ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A", "SUMMARY"].includes(t.tagName) ||
+    t.isContentEditable ||
+    t.closest("nav, button, a, summary, [role='tab']") !== null
+  );
+}
+
 function bindKeys(): void {
   document.addEventListener("keydown", (e) => {
     if (tab !== "review" || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -648,7 +736,9 @@ function bindKeys(): void {
       }
       return;
     }
-    if (inField || session.words.length === 0) return;
+    // The shortcuts work only when focus is on the page or the review card itself, never on a
+    // tab, a button, a link or a form control (they have their own keys).
+    if (onControl(t) || session.words.length === 0) return;
     switch (e.key) {
       case "1":
       case "ArrowRight":
@@ -729,7 +819,11 @@ function renderList(): void {
 // ---------------------------------------------------------------------------------------------
 
 function exportReady(): boolean {
-  return ($("consent") as HTMLInputElement).checked && buildExport(session, TOOL).items.length > 0;
+  return (
+    ($("consent") as HTMLInputElement).checked &&
+    exportProblem(session) === null &&
+    buildExport(session, TOOL).items.length > 0
+  );
 }
 
 function renderExport(): void {
@@ -740,6 +834,8 @@ function renderExport(): void {
     handle ? `Reviewer handle: ${handle}.` : "No reviewer handle.",
     session.nativeSpeaker ? "Marked as a native speaker." : "Not marked as a native speaker.",
   ];
+  const handleError = exportProblem(session);
+  if (handleError) lines.push(handleError);
   if (session.nativeSpeaker && !handle) {
     lines.push(
       "Without a handle your review cannot be used to verify entries. Add one in Settings.",
@@ -791,8 +887,14 @@ function renderSettings(): void {
 
 function updateHandlePreview(): void {
   const clean = sanitizeHandle(session.reviewer);
-  $("handle-preview").textContent =
-    session.reviewer.trim() === ""
+  const problem = checkHandle(session);
+  const input = $("handle");
+  if (problem) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+  $("handle-error").textContent = problem ? `${problem}.` : "";
+  $("handle-preview").textContent = problem
+    ? ""
+    : session.reviewer.trim() === ""
       ? "No handle: your review will be anonymous."
       : clean === session.reviewer.trim()
         ? ""
@@ -807,6 +909,7 @@ function bindSettings(): void {
   });
   $("native").addEventListener("change", (e) => {
     session.nativeSpeaker = (e.target as HTMLInputElement).checked;
+    updateHandlePreview();
     save();
   });
   $("clear-session").addEventListener("click", () => {

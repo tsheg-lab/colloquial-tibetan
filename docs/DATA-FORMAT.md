@@ -64,7 +64,15 @@ The pronunciation lexicon. One JSON object per line (`LexiconEntry` in `core/src
 
 - `pronunciation.thl` is THL Simplified Phonetic Transcription written as one word.
 - `pronunciation.tones` has one `H` (high register) or `L` (low register) per spoken syllable.
+  This can differ from the number of written syllables (པདྨ is one written syllable, two spoken
+  ones); `g2pWord` then warns that the per-syllable tones are approximate.
 - `gloss_en` may only come from an openly licensed source; otherwise it is `""`.
+- `note` (optional) says why the entry is in the lexicon, e.g. `irregular: rules give doje`.
+- Hand-drafted entries use `source` `ct-draft` and status `needs-native-review`; the validator
+  rejects `seed` and `native-verified` for machine-written sources.
+- When `g2pWord` finds a word in the lexicon it returns the entry as is (`method: "lexicon"`);
+  its `confidence` follows the status: `native-verified` high, `seed` medium, `auto` and
+  `needs-native-review` low. Pronunciations from the rules are at most `medium`.
 - `native-verified` entries also carry `reviewer` (e.g. a GitHub handle) and `reviewed_at` (ISO date).
 
 ## Annotation export files
@@ -100,24 +108,24 @@ both the annotator and the import script `pnpm lexicon:import` use. Contributed 
 }
 ```
 
-| Field            | Meaning                                                                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `format`         | Always `colloquial-tibetan-annotations`.                                                                                      |
-| `version`        | `1`.                                                                                                                          |
-| `license`        | Must be `CC-BY-SA-4.0`.                                                                                                       |
-| `consent`        | Must be exactly `My annotations are released under CC BY-SA 4.0.` Files without it are rejected on import.                    |
-| `dialect`        | `lhasa` in v1. Lowercase tag; decides which `data/lexicon/<dialect>.jsonl` file is merged into.                               |
-| `reviewer`       | Optional handle (for example a GitHub username), `""` if none. No real name or email is needed.                               |
-| `native_speaker` | `true` only if the reviewer ticked "I am a native speaker of Lhasa Tibetan".                                                  |
-| `exported_at`    | ISO 8601 timestamp.                                                                                                           |
-| `tool`           | For example `annotator 0.1.0`.                                                                                                |
-| `items[].word`   | The word in standard spelling (NFC, syllables joined by tsheg, no trailing tsheg or shad).                                    |
-| `items[].input`  | The spelling the word came from, only present if it differs from `word` (for example a variant spelling that was normalized). |
-| `proposed`       | What the G2P proposed: THL as one word and one `H`/`L` tone per spoken syllable.                                              |
-| `verdict`        | `right`, `wrong` or `skip`.                                                                                                   |
-| `corrected`      | The reviewer's pronunciation (same shape as `proposed`), or `null`. Only allowed with `wrong`.                                |
-| `note`           | Free text, may be empty.                                                                                                      |
-| `reviewed_at`    | ISO 8601 timestamp of the verdict.                                                                                            |
+| Field            | Meaning                                                                                                                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`         | Always `colloquial-tibetan-annotations`.                                                                                                                                                        |
+| `version`        | `1`.                                                                                                                                                                                            |
+| `license`        | Must be `CC-BY-SA-4.0`.                                                                                                                                                                         |
+| `consent`        | Must be exactly `My annotations are released under CC BY-SA 4.0.` Files without it are rejected on import.                                                                                      |
+| `dialect`        | `lhasa` in v1. Lowercase tag; decides which `data/lexicon/<dialect>.jsonl` file is merged into.                                                                                                 |
+| `reviewer`       | Optional handle (for example a GitHub username), `""` if none. No real name or email is needed. Printable ASCII only; a native speaker's handle must be a GitHub user name.                     |
+| `native_speaker` | `true` only if the reviewer ticked "I am a native speaker of Lhasa Tibetan".                                                                                                                    |
+| `exported_at`    | ISO 8601 timestamp.                                                                                                                                                                             |
+| `tool`           | For example `annotator 0.1.0`.                                                                                                                                                                  |
+| `items[].word`   | The word in standard spelling: pure Tibetan script, NFC, syllables joined by one tsheg, no trailing tsheg or shad, and equal to what `normalize()` returns for it (see "Validation on import"). |
+| `items[].input`  | The spelling the word came from, only present if it differs from `word` (for example a variant spelling that was normalized).                                                                   |
+| `proposed`       | What the G2P proposed: THL as one word and one `H`/`L` tone per spoken syllable.                                                                                                                |
+| `verdict`        | `right`, `wrong` or `skip`.                                                                                                                                                                     |
+| `corrected`      | The reviewer's pronunciation (same shape as `proposed`), or `null`. Only allowed with `wrong`.                                                                                                  |
+| `note`           | Free text, may be empty.                                                                                                                                                                        |
+| `reviewed_at`    | ISO 8601 timestamp of the verdict.                                                                                                                                                              |
 
 Only words with a verdict are exported; words the reviewer never reached are left out.
 
@@ -136,12 +144,70 @@ Tones are written as a string of `H` and `L`, for example `HL`. Fields containin
 double quote or a line break are quoted as in RFC 4180 (a double quote is written `""`). Open the
 file as UTF-8 text; it has no byte order mark (one is accepted on import).
 
+**Formula guard (OWASP "CSV injection").** On export, any field that begins with `=`, `+`, `-`,
+`@`, a tab or a carriage return gets a leading apostrophe (`'`), so a spreadsheet shows it as
+text instead of running it as a formula. A field that already begins with apostrophes followed by
+such a character gets one more, so the escaping is reversible. On import, a field that begins
+with one of those characters **without** the apostrophe is rejected (the whole file fails). In
+the `note` column the leading apostrophe is removed again; no other column can legitimately
+start with such a character, and an apostrophe-prefixed value there fails validation. The comment
+line may hold each key (`license`, `consent`, `dialect`, `reviewer`, `native_speaker`,
+`exported_at`, `tool`) only once, across all comment lines; a repeated key is rejected, so a second
+`native_speaker:` cannot override the first. Still, do not open contributed CSV files in a
+spreadsheet: read them with `pnpm lexicon:import --dry-run` or as plain text.
+
+### Validation on import
+
+The whole file is rejected, with one error per problem and item (`items[3].corrected.thl: ...`),
+if any of these fails:
+
+- **THL** (`corrected`, and `proposed` of a `right` verdict, because these can enter the lexicon):
+  only lowercase Latin letters `a`-`z` and `ö`, `ü` (NFC), as one word; an apostrophe is allowed
+  between letters. No spaces, digits, hyphens or other scripts (Tibetan, Cyrillic ...). Not empty.
+  The `proposed` THL of a `skip` or `wrong` item may be empty: the G2P cannot analyse every
+  syllable (`པདྨེ` in pasted text), and such a word must still be exportable.
+- **Tones**: an array of `H`/`L`, 1 to 12 entries (for `corrected`, and `proposed` of a `right`
+  verdict).
+- **`word`**: pure Tibetan script (no spaces, Latin letters or digits), already canonical (NFC, one
+  tsheg between syllables, no trailing tsheg or shad), and equal to the default `normalize()` of
+  the word. A word that `normalize()` would change (a variant spelling such as `ཡོ་རེ`, standard
+  `ཡོད་རེད`) is rejected with the normalized form in the message: fix it in the annotator, which
+  reviews words under their normalized form and keeps the original in `input`. Words are never
+  silently cleaned up on import.
+- **`input`**, if present: Tibetan text.
+- **`note`**: at most 2000 characters; no email address (also `jane at example dot com`,
+  `jane[at]example`, `jane@example`) and no phone-number-like number (seven or more digits, also
+  Tibetan or full-width digits), no control characters (notes are copied into the published
+  lexicon). This is a heuristic, not a guarantee. Also, `reviewer` must not be an email address.
+- **`reviewer`**: control characters, bidi controls (U+200E/F, U+202A-U+202E, U+2066-U+2069) and
+  any non-ASCII character are rejected, never silently removed. If `native_speaker` is `true`, it
+  must match `^[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}$` (a GitHub user name: no consecutive hyphens).
+- **JSON keys**: a key that occurs twice in the same object (`"native_speaker"` twice, also
+  written with escapes) is rejected; `JSON.parse` would silently keep the last one.
+- **`reviewed_at`** (and `exported_at`, if not empty): a real ISO 8601 date (`2026-11-30`) or
+  timestamp (`2026-11-30T10:00:00Z`), not in the future. `2026-02-31` is rejected.
+- **`dialect`**: `lhasa` (the only dialect in v1).
+- The file must be at most 20 MB.
+
 ### Import rules (`annotationsToLexicon`)
 
 `pnpm lexicon:import <file...>` parses every file (invalid files, including a missing or changed
 consent line, make the whole import fail with exit code 1 and nothing is written), merges the
 items into `data/lexicon/<dialect>.jsonl` (sorted by `id`), prints a report (added, updated,
-unchanged, conflicts, skipped) and runs `pnpm data:build`.
+unchanged, conflicts, skipped, warnings), runs `pnpm data:build` and `pnpm annotator:release`
+(the annotator bundles the lexicon) and lists the files that changed. New ids are the highest
+existing id plus one: ids have gaps, so they are never counted. Values from the file that appear in
+messages are escaped (`\uXXXX` for control characters) and shortened.
+
+**Tone count warning.** If the pronunciation that is used has another number of tones than the word
+has written syllables, the item is still imported, and the report row carries a `warning` (spoken
+syllables can differ: `པདྨ` is read as two). The annotator shows the same warning.
+
+**Native-speaker claims are only claims.** When `native_speaker` is `true` and a handle is
+given, the import report prints a prominent warning: "This file claims native-speaker review by
+'<handle>'. Before committing, confirm the handle matches the GitHub author of the PR/issue.",
+followed by the number of entries that would become native-verified. The script cannot check
+this itself; the maintainer must.
 
 **Status rule (data honesty).** An item becomes `native-verified` **only if** the file says
 `native_speaker: true`, `reviewer` is not empty, and the verdict is `right` (the proposal is

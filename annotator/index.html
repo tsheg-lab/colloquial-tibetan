@@ -50,6 +50,16 @@
           </button>
         </p>
         <p class="hint" id="words-msg" role="status"></p>
+        <p class="hint">
+          Are you a native speaker of Lhasa Tibetan? Say so in
+          <button type="button" class="linkbtn" id="words-native-link">Settings</button> first, so
+          your review can count as native-verified.
+        </p>
+        <p class="hint">
+          Tibetan text needs a Tibetan font. If you see empty boxes instead of letters, install one
+          (for example Noto Serif Tibetan or Jomolhari). Text that glues Latin letters or digits to
+          Tibetan is left out, because it cannot be told apart from a different word.
+        </p>
 
         <div class="card">
           <h3>Built-in list</h3>
@@ -176,10 +186,14 @@
             placeholder="e.g. a GitHub username"
           />
           <p class="hint">
-            Optional. A nickname or GitHub username is enough. Please do not enter your real name or
-            your email address if you prefer not to; it is not needed. The handle goes into the
-            exported file, and into the lexicon if you are a native speaker.
+            Optional. A nickname or GitHub username is enough; your real name and your email address
+            are not needed, so please leave them out. If you are a native speaker, use the GitHub
+            username you will send the file with (letters, digits and single hyphens): maintainers
+            check that the handle matches the author of your pull request or issue. Handles may use
+            plain ASCII characters only. The handle goes into the exported file, and into the
+            lexicon if you are a native speaker.
           </p>
+          <p class="error" id="handle-error" role="alert"></p>
           <p class="hint" id="handle-preview"></p>
           <label class="check">
             <input type="checkbox" id="native" />

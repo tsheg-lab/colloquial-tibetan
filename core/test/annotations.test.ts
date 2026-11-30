@@ -8,21 +8,34 @@ import {
   CSV_COLUMNS,
   annotationsToLexicon,
   canonicalWord,
+  escapeCsvField,
+  escapeForDisplay,
+  findDuplicateJsonKeys,
   formatCsvRows,
+  handleProblem,
   g2pWord,
+  isoDateProblem,
+  nativeClaimWarning,
+  noteProblem,
   parseAnnotationFile,
   parseCsv,
   parseCsvRows,
   parseTones,
+  pronunciationProblem,
   sanitizeHandle,
+  thlProblem,
   toCsv,
+  toneCountWarning,
   toJson,
+  unescapeCsvField,
+  wordProblem,
   type AnnotationFile,
   type AnnotationItem,
   type LexiconEntry,
   type SourceInfo,
   type Tone,
 } from "../src/index.js";
+import { normalize } from "../src/default.js";
 
 const sources: SourceInfo[] = [
   { id: "ct-draft", name: "draft", license: "CC-BY-SA-4.0", url: "", note: "" },
@@ -213,7 +226,7 @@ describe("toJson / toCsv / parseAnnotationFile", () => {
   });
 
   it("CSV: a reviewer handle with odd characters survives metadata parsing", () => {
-    const g = file([item("ཆོས")], { reviewer: "user_name.1-x" });
+    const g = file([item("ཆོས")], { reviewer: "user_name.1-x", native_speaker: false });
     expect(parseCsv(toCsv(g)).reviewer).toBe("user_name.1-x");
   });
 
@@ -300,11 +313,11 @@ describe("parseAnnotationFile: validation", () => {
     }
   });
 
-  it("canonicalizes words, drops input equal to word, sanitizes reviewer", () => {
+  it("drops input equal to word and sanitizes the reviewer", () => {
     const f = parseAnnotationFile(
       mutate({
-        reviewer: "@some one",
-        items: [{ ...(good.items as object[])[0], word: "ཆོས་།", input: "ཆོས" }],
+        reviewer: "@someone",
+        items: [{ ...(good.items as object[])[0], word: "ཆོས", input: "ཆོས" }],
       }),
     );
     expect(f.items[0]?.word).toBe("ཆོས");
@@ -632,5 +645,609 @@ describe("annotationsToLexicon: end to end with the real G2P", () => {
     const tones: Tone[] = ["H", "L"];
     const f = file([item("ཆུ་བོ", { verdict: "wrong", corrected: { thl: "chuwo", tones } })]);
     expect(merge(f).entries[0]?.pronunciation.tones).toEqual(["H", "L"]);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Review round 1: stricter validation
+// ---------------------------------------------------------------------------------------------
+
+const good = (word = "ཆོས") => file([item(word)]);
+const json = (patch: (o: Record<string, unknown>) => void, f: AnnotationFile = good()): string => {
+  const o = JSON.parse(toJson(f)) as Record<string, unknown>;
+  patch(o);
+  return JSON.stringify(o);
+};
+const firstItem = (o: Record<string, unknown>): Record<string, unknown> =>
+  (o.items as Record<string, unknown>[])[0] as Record<string, unknown>;
+const issuesOf = (text: string, opts = {}): string[] => {
+  try {
+    parseAnnotationFile(text, opts);
+  } catch (e) {
+    return (e as AnnotationError).issues;
+  }
+  return [];
+};
+
+describe("THL validation", () => {
+  it.each(["chö", "kangyur", "gendün", "a", "ma'o", "zhi'u"])("accepts %s", (thl) => {
+    expect(thlProblem(thl)).toBeNull();
+    expect(pronunciationProblem({ thl, tones: ["H"] })).toBeNull();
+  });
+
+  it.each([
+    ["Tibetan script", "ཆུབོ"],
+    ["Cyrillic", "чуво"],
+    ["only punctuation", "-'-"],
+    ["a space", "chu wo"],
+    ["a digit", "chu1"],
+    ["uppercase", "Chö"],
+    ["a hyphen", "chu-wo"],
+    ["a leading apostrophe", "'chu"],
+    ["a trailing apostrophe", "chu'"],
+    ["two apostrophes in a row", "chu''wo"],
+    ["other diacritics", "chéwo"],
+    ["a decomposed ö (not NFC)", "chö"],
+    ["a question mark", "?"],
+    ["empty", ""],
+  ])("rejects %s", (_n, thl) => {
+    expect(thlProblem(thl)).not.toBeNull();
+    expect(pronunciationProblem({ thl, tones: ["H"] })).not.toBeNull();
+  });
+
+  it("tones must be 1 to 12 of H/L", () => {
+    expect(pronunciationProblem({ thl: "chö", tones: [] })).toMatch(/no tones/);
+    expect(pronunciationProblem({ thl: "chö", tones: Array(12).fill("H") as Tone[] })).toBeNull();
+    expect(pronunciationProblem({ thl: "chö", tones: Array(13).fill("H") as Tone[] })).toMatch(
+      /at most 12/,
+    );
+    expect(pronunciationProblem({ thl: "chö", tones: ["H", "M" as Tone] })).toMatch(/H or L/);
+  });
+
+  it("an import rejects a bad correction with a per-item error, the whole file fails", () => {
+    for (const thl of ["ཆུབོ", "чуво", "-'-", "chu wo", "chu1"]) {
+      const text = json((o) => {
+        const it = firstItem(o);
+        it.verdict = "wrong";
+        it.corrected = { thl, tones: ["H"] };
+      });
+      const issues = issuesOf(text);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatch(/^items\[0\]\.corrected\.thl: THL ".*" must use only lowercase/);
+    }
+  });
+
+  it("an import rejects corrections with no tones or more than 12", () => {
+    for (const tones of [[], Array(13).fill("L")]) {
+      const issues = issuesOf(
+        json((o) => {
+          const it = firstItem(o);
+          it.verdict = "wrong";
+          it.corrected = { thl: "chö", tones };
+        }),
+      );
+      expect(issues[0]).toMatch(/^items\[0\]\.corrected\.tones: must be an array of 1 to 12/);
+    }
+  });
+
+  it("a 'right' verdict needs a usable proposal, other verdicts do not", () => {
+    const withProposal = (verdict: string, thl: string, tones: string[]): string =>
+      json((o) => {
+        const it = firstItem(o);
+        it.verdict = verdict;
+        it.proposed = { thl, tones };
+      });
+    expect(issuesOf(withProposal("right", "?", ["H"]))[0]).toMatch(/proposed\.thl/);
+    expect(issuesOf(withProposal("right", "chö", []))[0]).toMatch(/proposed\.tones/);
+    expect(issuesOf(withProposal("skip", "?", []))).toEqual([]);
+    expect(issuesOf(withProposal("wrong", "?", ["H"]))).toEqual([]);
+  });
+
+  it("NFC-normalizes a decomposed ö in a correction before checking", () => {
+    const f = parseAnnotationFile(
+      json((o) => {
+        const it = firstItem(o);
+        it.verdict = "wrong";
+        it.corrected = { thl: "chö", tones: ["H"] };
+      }),
+    );
+    expect(f.items[0]?.corrected?.thl).toBe("chö");
+  });
+});
+
+describe("word validation on import", () => {
+  const standard = normalize;
+
+  it("accepts words that are pure Tibetan, canonical and standard", () => {
+    for (const w of ["ཆོས", "བཀའ་འགྱུར", "དགེ་འདུན", "ཨ་མདོ", "ཆུ་བོ", "སྐད་ཆ"]) {
+      expect(issuesOf(toJson(good(w)), { normalize: standard })).toEqual([]);
+    }
+  });
+
+  it.each([
+    ["Latin mixed in", "abcཆུ"],
+    ["Latin with a space", "abcཆུ xyz"],
+    ["only Latin", "hello"],
+    ["a space between syllables", "ཆུ བོ"],
+    ["a Tibetan digit", "ཆུ༣"],
+    ["a trailing tsheg", "ཆུ་བོ་"],
+    ["a trailing shad", "ཆུ་བོ།"],
+    ["a doubled tsheg", "ཆུ་་བོ"],
+    ["a non-breaking tsheg", "ཆུ༌བོ"],
+    ["a non-NFC vowel sign (U+0F73)", "ཀ\u0F73"],
+  ])("rejects a word with %s", (_n, word) => {
+    const issues = issuesOf(
+      json((o) => {
+        firstItem(o).word = word;
+      }),
+      { normalize: standard },
+    );
+    expect(issues.length).toBeGreaterThan(0);
+    expect(issues[0]).toMatch(/^items\[0\]\.word: /);
+  });
+
+  it("rejects a variant spelling and names the normalized form", () => {
+    expect(normalize("ཡོ་རེ")).toBe("ཡོད་རེད");
+    const issues = issuesOf(
+      json((o) => {
+        firstItem(o).word = "ཡོ་རེ";
+      }),
+      { normalize: standard },
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toContain('the normalized form is "ཡོད་རེད"');
+  });
+
+  it("the standard-spelling check only runs when a normalizer is given", () => {
+    const text = json((o) => {
+      firstItem(o).word = "ཡོ་རེ";
+    });
+    expect(issuesOf(text)).toEqual([]);
+    expect(issuesOf(text, { normalize: standard })).toHaveLength(1);
+  });
+
+  it("wordProblem explains the canonical form", () => {
+    expect(wordProblem("ཆུ་བོ་")).toContain('canonical form is "ཆུ་བོ"');
+    expect(wordProblem("")).toMatch(/Tibetan/);
+    expect(wordProblem("ཆུ་བོ", normalize)).toBeNull();
+  });
+
+  it("input must be Tibetan text too", () => {
+    const issues = issuesOf(
+      json((o) => {
+        firstItem(o).input = "abc";
+      }),
+    );
+    expect(issues[0]).toMatch(/^items\[0\]\.input/);
+  });
+});
+
+describe("native-speaker claim", () => {
+  it("the merge warns, naming the handle, when native_speaker is true", () => {
+    const { report } = merge(file([item("ཆོས")], { reviewer: "some-handle" }));
+    expect(report.warnings).toContain(nativeClaimWarning("some-handle"));
+    expect(nativeClaimWarning("some-handle")).toBe(
+      "This file claims native-speaker review by 'some-handle'. Before committing, confirm the handle matches the GitHub author of the PR/issue.",
+    );
+  });
+
+  it("no claim warning without a native-speaker claim", () => {
+    const { report } = merge(file([item("ཆོས")], { native_speaker: false }));
+    expect(report.warnings).toEqual([]);
+  });
+});
+
+describe("CSV formula guard", () => {
+  it.each(["=1+1", "+1", "-1", "@SUM(A1)", "\tx", "\rx", '=HYPERLINK("http://x")'])(
+    "escapes %j on export and restores it on import",
+    (note) => {
+      const text = toCsv(file([item("ཆོས", { note })]));
+      expect(escapeCsvField(note)).toBe(`'${note}`);
+      // No exported field starts with a trigger character.
+      for (const row of parseCsvRows(text.replace(/^#.*\n/, "")).slice(1)) {
+        for (const field of row) expect(field).not.toMatch(/^[=+\-@\t\r]/);
+      }
+      expect(parseAnnotationFile(text).items[0]?.note).toBe(note);
+    },
+  );
+
+  it("escapes every exported column, not only the note", () => {
+    const text = toCsv(
+      file([item("ཆོས", { verdict: "wrong", corrected: { thl: "-chö", tones: ["H"] } })]),
+    );
+    expect(text).toContain(",'-chö,");
+  });
+
+  it("round-trips notes that already start with apostrophes", () => {
+    for (const note of ["'=x", "''-x", "'tis", "'", "x=y"]) {
+      expect(unescapeCsvField(escapeCsvField(note))).toBe(note);
+      expect(parseAnnotationFile(toCsv(file([item("ཆོས", { note })]))).items[0]?.note).toBe(note);
+    }
+  });
+
+  it("rejects an unescaped note that starts with = + - @ tab or CR", () => {
+    const csv = toCsv(file([item("ཆོས")]));
+    for (const bad of ["=1+1", "+1", "-1", "@x", "\tx", "\rx"]) {
+      const row = csv.replace(
+        /,,\d{4}-\d\d-\d\dT[^\n]*\n$/,
+        `,"${bad}",2026-11-30T10:00:00.000Z\n`,
+      );
+      expect(row).not.toBe(csv);
+      const issues = issuesOf(row);
+      expect(issues.length).toBeGreaterThan(0);
+      expect(issues[0]).toMatch(/column note starts with .*formula/);
+    }
+  });
+
+  it("rejects unescaped formula text in other columns", () => {
+    const csv = toCsv(file([item("ཆོས")])).replace("ཆོས,", "=ཆོས,");
+    expect(issuesOf(csv)[0]).toMatch(/column word starts with "="/);
+  });
+
+  it("a note with = inside is fine", () => {
+    const f = parseAnnotationFile(toCsv(file([item("ཆོས", { note: "a=b, c-d" })])));
+    expect(f.items[0]?.note).toBe("a=b, c-d");
+  });
+
+  it("rejects duplicate metadata keys, also across comment lines", () => {
+    const csv = toCsv(file([item("ཆོས")], { native_speaker: false }));
+    const dup = csv.replace(
+      "native_speaker: false;",
+      "native_speaker: false; native_speaker: true;",
+    );
+    expect(issuesOf(dup)[0]).toMatch(/duplicate metadata key "native_speaker"/);
+    const second = csv.replace(/\n/, "\n# native_speaker: true\n");
+    expect(issuesOf(second)[0]).toMatch(/duplicate metadata key "native_speaker"/);
+    expect(issuesOf(csv)).toEqual([]);
+  });
+});
+
+describe("privacy: notes", () => {
+  it.each([
+    ["an email address", "mail me: jane@example.com"],
+    ["an email in the middle", "x jane.doe+tag@sub.example.org y"],
+    ["a plain phone number", "call 0171234567"],
+    ["a phone number with spaces", "+49 171 234 5678"],
+    ["a phone number with dashes and brackets", "(555) 123-4567"],
+  ])("rejects a note with %s", (_n, note) => {
+    expect(noteProblem(note)).not.toBeNull();
+    const issues = issuesOf(
+      json((o) => {
+        firstItem(o).note = note;
+      }),
+    );
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatch(/^items\[0\]\.note: contains an? /);
+  });
+
+  it.each(["said fast", "second syllable is low", "since 2026-02-03 only", "a 12 1 2", "@name"])(
+    "accepts the note %j",
+    (note) => {
+      expect(noteProblem(note)).toBeNull();
+    },
+  );
+
+  it("rejects a reviewer handle that is an email address", () => {
+    expect(issuesOf(json((o) => (o.reviewer = "jane@example.com")))[0]).toMatch(/reviewer/);
+  });
+});
+
+describe("dates and dialect", () => {
+  const now = new Date("2026-12-01T00:00:00Z");
+
+  it.each([
+    "2026-11-30",
+    "2026-11-30T10:00:00Z",
+    "2026-11-30T10:00:00.123Z",
+    "2026-11-30T10:00:00+02:00",
+    "2026-11-30T10:00",
+  ])("accepts %s", (at) => {
+    expect(isoDateProblem(at, now)).toBeNull();
+  });
+
+  it.each([
+    ["an impossible day", "2026-02-31"],
+    ["month 13", "2026-13-01"],
+    ["an invalid time", "2026-11-30T25:00:00Z"],
+    ["a day-month-year date", "30/11/2026"],
+    ["a loose date", "Nov 30 2026"],
+    ["trailing text", "2026-11-30 and more"],
+    ["the future", "2027-01-01"],
+    ["a far-future timestamp", "2099-01-01T00:00:00Z"],
+  ])("rejects %s", (_n, at) => {
+    expect(isoDateProblem(at, now)).not.toBeNull();
+  });
+
+  it("an import rejects 2026-02-31 and future dates in reviewed_at", () => {
+    for (const at of ["2026-02-31", "2999-01-01"]) {
+      const issues = issuesOf(
+        json((o) => {
+          firstItem(o).reviewed_at = at;
+        }),
+      );
+      expect(issues[0]).toMatch(/^items\[0\]\.reviewed_at/);
+    }
+  });
+
+  it("only lhasa is accepted as dialect", () => {
+    expect(issuesOf(json((o) => (o.dialect = "amdo")))[0]).toMatch(/dialect must be one of: lhasa/);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Review round 2
+// ---------------------------------------------------------------------------------------------
+
+describe("unanalysable proposals (empty THL)", () => {
+  const unparsed = { thl: "", tones: ["L"] as Tone[] };
+  const items = (): AnnotationItem[] => [
+    item("པདྨེ", { proposed: unparsed, verdict: "skip" }),
+    item("ཧཱུྃ", {
+      proposed: unparsed,
+      verdict: "wrong",
+      corrected: { thl: "hung", tones: ["H"] },
+    }),
+    item("ཎི", { proposed: unparsed, verdict: "wrong", corrected: null }),
+  ];
+
+  it.each(["json", "csv"] as const)(
+    "round-trips a skipped, corrected and wrong item in %s",
+    (k) => {
+      const f = file(items(), { native_speaker: false });
+      const back = parseAnnotationFile(k === "json" ? toJson(f) : toCsv(f));
+      expect(back.items.map((i) => i.proposed.thl)).toEqual(["", "", ""]);
+      expect(back.items.map((i) => i.verdict)).toEqual(["skip", "wrong", "wrong"]);
+      const { entries, report } = merge(back);
+      // only the corrected word becomes an entry
+      expect(entries.map((e) => [e.word, e.pronunciation.thl])).toEqual([["ཧཱུྃ", "hung"]]);
+      expect(report.skipped.map((r) => r.word).sort()).toEqual(["པདྨེ", "ཎི"].sort());
+    },
+  );
+
+  it('still rejects an empty proposal for verdict "right"', () => {
+    const f = file([item("པདྨེ", { proposed: unparsed, verdict: "right" })]);
+    expect(() => parseAnnotationFile(toJson(f))).toThrow(/proposed\.thl/);
+  });
+
+  it("still rejects an empty correction", () => {
+    const f = file([item("པདྨེ", { verdict: "wrong", corrected: { thl: "", tones: ["L"] } })]);
+    expect(() => parseAnnotationFile(toJson(f))).toThrow(/corrected\.thl/);
+  });
+});
+
+describe("ids", () => {
+  it("new ids continue after the highest id, never after the entry count (ids have gaps)", () => {
+    const existing = [
+      entry({ id: "lhasa-000001", word: "ཆུ་བོ" }),
+      entry({ id: "lhasa-000020", word: "ཆོས" }),
+    ];
+    const { entries } = merge(file([item("སྐད་ཆ"), item("ཨ་མདོ")]), existing);
+    expect(entries.map((e) => e.id)).toEqual([
+      "lhasa-000001",
+      "lhasa-000020",
+      "lhasa-000021",
+      "lhasa-000022",
+    ]);
+  });
+
+  it("does not reuse a gap in the ids", () => {
+    const existing = [
+      entry({ id: "lhasa-000001", word: "ཆུ་བོ" }),
+      entry({ id: "lhasa-000003", word: "ཆོས" }),
+      entry({ id: "lhasa-000004", word: "ཨ་མདོ" }),
+    ];
+    const { entries } = merge(file([item("སྐད་ཆ")]), existing);
+    expect(entries.map((e) => e.id)).toEqual([
+      "lhasa-000001",
+      "lhasa-000003",
+      "lhasa-000004",
+      "lhasa-000005",
+    ]);
+  });
+});
+
+describe("handles", () => {
+  it.each(["octocat", "a", "Tester-One", "x".repeat(39), "a-b-c", "user123"])(
+    "accepts the GitHub user name %j for a native speaker",
+    (h) => {
+      expect(handleProblem(h, true)).toBeNull();
+      expect(handleProblem(`@${h}`, true)).toBeNull();
+    },
+  );
+
+  it.each([
+    "a--b",
+    "-ab",
+    "ab-",
+    "x".repeat(40),
+    "user_name",
+    "user.name",
+    "some one",
+    "Ｂｏｂ",
+    "bob\u202eevil",
+    "bob\u0098",
+    "bob\u001b[2J",
+  ])("rejects %j for a native speaker", (h) => {
+    expect(handleProblem(h, true)).not.toBeNull();
+  });
+
+  it.each([
+    ["a bidi override", "bob\u202eevil"],
+    ["a bidi isolate", "bob\u2066x"],
+    ["LRM", "bob\u200e"],
+    ["a C1 control", "bob\u009b"],
+    ["an ANSI escape", "bob\u001b[31m"],
+    ["a newline", "bob\nx"],
+    ["full-width letters", "Ｂｏｂ"],
+    ["an accented letter", "bób"],
+    ["a Tibetan letter", "བོ"],
+  ])("rejects %s for everyone", (_n, h) => {
+    expect(handleProblem(h, false)).not.toBeNull();
+    expect(handleProblem(h, true)).not.toBeNull();
+  });
+
+  it("is lenient only about ASCII for a non-native reviewer", () => {
+    expect(handleProblem("user_name.1-x", false)).toBeNull();
+    expect(handleProblem("", true)).toBeNull();
+    expect(handleProblem("  @bob  ", false)).toBeNull();
+    expect(handleProblem("a b", false)).not.toBeNull();
+    expect(handleProblem("a;b", false)).not.toBeNull();
+  });
+
+  it("is checked on import, with the rejected value escaped", () => {
+    const bad = JSON.stringify({
+      ...JSON.parse(toJson(file([item("ཆོས")]))),
+      reviewer: "bob\u202eevil\u001b[2J",
+    });
+    const issues = issuesOf(bad);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatch(
+      /^reviewer: handle contains a character that is not allowed \(\\u202E\)/,
+    );
+    // eslint-disable-next-line no-control-regex
+    expect(issues[0]).not.toMatch(/[\u0000-\u001f\u202e]/);
+    expect(issuesOf(json((o) => (o.reviewer = "some_one")))[0]).toMatch(/GitHub user name/);
+    expect(issuesOf(json((o) => ((o.reviewer = "some_one"), (o.native_speaker = false))))).toEqual(
+      [],
+    );
+  });
+
+  it("sanitizeHandle never returns control, bidi or non-ASCII characters", () => {
+    expect(sanitizeHandle("bob\u202eevil\u001b[2JＢ")).toBe("bobevil[2J");
+  });
+});
+
+describe("terminal safety", () => {
+  it("escapeForDisplay shows control, bidi and invisible characters as \\uXXXX", () => {
+    expect(escapeForDisplay("a\u001b[2Jb")).toBe("a\\u001B[2Jb");
+    expect(escapeForDisplay("x\u202ey\u0085z\u200bw\nq")).toBe("x\\u202Ey\\u0085z\\u200Bw\\u000Aq");
+    expect(escapeForDisplay("plain ཆོས")).toBe("plain ཆོས");
+  });
+
+  it("escapeForDisplay truncates long values", () => {
+    const out = escapeForDisplay("x".repeat(500));
+    expect(out.startsWith("x".repeat(80))).toBe(true);
+    expect(out.length).toBeLessThan(130);
+    expect(out).toContain("420 more characters");
+  });
+
+  it("a rejected word with escape sequences is escaped and cut in the error", () => {
+    const word = "\u001b[2J\u001b[31mPWNED" + "z".repeat(300);
+    const issues = issuesOf(json((o) => (firstItem(o).word = word)));
+    expect(issues.join("\n")).not.toContain("\u001b");
+    expect(issues[0]).toContain("\\u001B[2J");
+    expect(issues[0]?.length).toBeLessThan(300);
+  });
+
+  it("a rejected THL and note are escaped too", () => {
+    const issues = issuesOf(
+      json((o) => {
+        Object.assign(firstItem(o), {
+          verdict: "wrong",
+          corrected: { thl: "a\u001b[2Jb", tones: ["H"] },
+          note: "x\u001b[31my",
+        });
+      }),
+    );
+    expect(issues).toHaveLength(2);
+    expect(issues.join("\n")).not.toContain("\u001b");
+    expect(issues[1]).toMatch(/control characters/);
+  });
+});
+
+describe("JSON duplicate keys", () => {
+  it("finds a repeated key at any level, with its path", () => {
+    expect(findDuplicateJsonKeys('{"a":1,"b":{"c":1,"c":2}}')).toEqual(['duplicate key "c" in b']);
+    expect(findDuplicateJsonKeys('{"a":1,"a":2}')).toEqual(['duplicate key "a" in the top level']);
+    expect(findDuplicateJsonKeys('{"items":[{"x":1},{"y":1,"y":2}]}')).toEqual([
+      'duplicate key "y" in items[1]',
+    ]);
+  });
+
+  it("compares keys after unescaping", () => {
+    expect(findDuplicateJsonKeys('{"native":1,"\\u006eative":2}')).toHaveLength(1);
+  });
+
+  it("does not mix up keys of different objects, string values or braces inside strings", () => {
+    expect(
+      findDuplicateJsonKeys('{"a":{"x":1},"b":{"x":2},"c":["x","x"],"d":"{\\"x\\":1,\\"x\\":2}"}'),
+    ).toEqual([]);
+    expect(findDuplicateJsonKeys('{"a":"a","b":"a"}')).toEqual([]);
+  });
+
+  it("rejects an export with a second native_speaker", () => {
+    const text = toJson(file([item("ཆོས")], { native_speaker: false })).replace(
+      '"native_speaker": false,',
+      '"native_speaker": false,\n  "native_speaker": true,',
+    );
+    expect(() => parseAnnotationFile(text)).toThrow(
+      /duplicate key "native_speaker" in the top level/,
+    );
+  });
+
+  it("accepts the exporter's own output", () => {
+    expect(findDuplicateJsonKeys(toJson(file([item("ཆོས"), item("ཆུ་བོ")])))).toEqual([]);
+  });
+});
+
+describe("privacy: notes, round 2", () => {
+  it.each([
+    ["Tibetan digits", "call ༡༣༩༠༠༡༣༨༠༠༠"],
+    ["full-width digits", "call １３９００１３８０００"],
+    ["Tibetan digits with spaces", "༡༣༩ ༠༠༡ ༣༨༠༠༠"],
+    ["a plus and dashes", "+86-139-0013-8000"],
+    ["an at word and dot word", "jane at example dot com"],
+    ["bracketed at and dot", "jane (at) example (dot) com"],
+    ["[at] without dot", "jane[at]example"],
+    ["{at}", "jane.doe{at}example.org"],
+    ["full-width @", "jane＠example.com"],
+    ["no top-level domain", "jane@example"],
+    ["upper case words", "Jane AT Example DOT Com"],
+  ])("rejects %s", (_n, note) => {
+    expect(noteProblem(note)).not.toBeNull();
+  });
+
+  it.each([
+    "the vowel is long at the end of the word, and a dot is heard",
+    "look at the tone: stop at the dot",
+    "stop at the dot marks",
+    "pronounced at home as chö",
+    "༡ ༢ ༣ the first three syllables",
+    "tones 1 2 3 4 5 6",
+    "said at 5 pm",
+    "ཆོས་ཀྱི་ཚིག is read chö kyi tsik",
+    "12-34",
+  ])("accepts %j", (note) => {
+    expect(noteProblem(note)).toBeNull();
+  });
+
+  it("rejects control and bidi characters", () => {
+    expect(noteProblem("x\u001b[2Jy")).toMatch(/control/);
+    expect(noteProblem("x\u202ey")).toMatch(/control/);
+    expect(noteProblem("two\nlines\tand a tab")).toBeNull();
+  });
+});
+
+describe("tone count warning", () => {
+  it("is null when tones and written syllables agree", () => {
+    expect(toneCountWarning("ཆུ་བོ", 2)).toBeNull();
+    expect(toneCountWarning("ཆོས", 1)).toBeNull();
+  });
+
+  it("describes a difference", () => {
+    expect(toneCountWarning("ཆུ་བོ", 12)).toMatch(/^12 tones for 2 written syllables/);
+    expect(toneCountWarning("པདྨ", 2)).toMatch(/^2 tones for 1 written syllable;/);
+  });
+
+  it("is in the report row, and the item is still accepted", () => {
+    const f = file([
+      item("པདྨ", { verdict: "wrong", corrected: { thl: "pema", tones: ["H", "L"] } }),
+      item("ཆུ་བོ", { verdict: "wrong", corrected: { thl: "chuwo", tones: ["H", "L"] } }),
+    ]);
+    const { entries, report } = merge(f);
+    expect(entries).toHaveLength(2);
+    expect(report.issues).toEqual([]);
+    expect(report.added[0]?.warning).toMatch(/2 tones for 1 written syllable/);
+    expect(report.added[1]?.warning).toBeUndefined();
   });
 });

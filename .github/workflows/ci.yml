@@ -25,6 +25,14 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Committed annotator/annotator.html is up to date
+        run: pnpm annotator:check
+      - name: Upload annotator (single HTML file)
+        uses: actions/upload-artifact@v4
+        with:
+          name: annotator
+          path: annotator/annotator.html
+          if-no-files-found: error
       - name: Upload extension build
         uses: actions/upload-artifact@v4
         with:

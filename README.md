@@ -34,6 +34,9 @@ docs/               decisions, status, contributing, data format (CC BY-SA 4.0)
 
 - **Code** (`core/`, `annotator/`, `extension/`, `scripts/`, root config): [MIT](LICENSE).
 - **Data** (`data/`) and **docs** (`docs/`): [CC BY-SA 4.0](data/LICENSE).
+- **Compiled data inside code folders** (`core/src/generated/*.json`, and the data bundled into
+  the annotator and extension builds) is a copy of `data/` and stays under CC BY-SA 4.0. If you
+  redistribute those builds, keep the attribution and share-alike terms for the data.
 
 Each top-level folder has its own `LICENSE` file. The split lets anyone reuse the code freely,
 while improvements to the shared lexicon and convention stay open (share-alike). Only openly
@@ -62,11 +65,12 @@ pnpm lint
 
 ## Review pronunciations
 
-The annotator is a single HTML file that works offline. Open `annotator/dist/index.html` in a
-browser (build it with `pnpm build`, or see [annotator/README.md](annotator/README.md)), review the
-proposed pronunciations, tick the CC BY-SA 4.0 consent line and export your annotations. Send the
-file via the "Lexicon contribution" issue form or a pull request to `data/contributions/`.
-Maintainers merge it with:
+The annotator is a single HTML file that works offline, with nothing to install. Download
+[`annotator/annotator.html`](annotator/annotator.html) from this repository (on GitHub, open the file
+and use the "Download raw file" button), then double-click it to open it in a browser. Review the
+proposed pronunciations, tick the CC BY-SA 4.0 consent line and export your annotations (see
+[annotator/README.md](annotator/README.md)). Send the file via the "Lexicon contribution" issue form
+or a pull request to `data/contributions/`. Maintainers merge it with:
 
 ```bash
 pnpm lexicon:import data/contributions/<file>.json
@@ -78,6 +82,14 @@ Build it (`pnpm build`), open `chrome://extensions`, switch on Developer mode, c
 unpacked** and pick `extension/dist`. Select Tibetan text on any page, or hold Alt and point at a
 word. It works offline and collects nothing. Details, privacy and Web Store notes (not published):
 [extension/README.md](extension/README.md).
+
+## Using the core library
+
+```ts
+import { normalize } from "@colloquial-tibetan/core/default";
+
+normalize("ཁོ་ཡོ་རེ།"); // → "ཁོ་ཡོད་རེད།" (spelling variant replaced, using data/orthography)
+```
 
 ## Contributing
 
