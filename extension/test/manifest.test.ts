@@ -18,7 +18,7 @@ describe("manifest", () => {
     expect(m.version).toBe(pkg.version);
   });
 
-  it("asks for storage only, and no host permissions", () => {
+  it("asks for the storage permission only; no background, CSP override or host_permissions key", () => {
     expect(m.permissions).toEqual(["storage"]);
     for (const k of [
       "host_permissions",

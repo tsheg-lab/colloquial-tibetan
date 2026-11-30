@@ -3,14 +3,19 @@
  * defaults if storage is unavailable, e.g. after the extension was reloaded under an open page).
  * `sanitize` is pure and unit-tested.
  */
-export type HoverModifier = "alt" | "none";
+export type HoverModifier = "alt" | "shift" | "ctrl" | "none";
+
+export const HOVER_MODIFIERS: readonly HoverModifier[] = ["alt", "shift", "ctrl", "none"];
 
 export interface Settings {
   /** Master switch: the content script does nothing when false. */
   enabled: boolean;
   /** Show the popover when hovering Tibetan text (no selection needed). */
   hover: boolean;
-  /** Key that must be held while hovering. "alt" (Option on macOS) avoids accidental popovers. */
+  /**
+   * Key that must be held while hovering. "alt" (Option on macOS) is the default; "shift" or "ctrl"
+   * are alternatives (Alt can move focus to the menu bar on Windows); "none" needs no key.
+   */
   hoverModifier: HoverModifier;
 }
 
@@ -26,10 +31,9 @@ export function sanitize(raw: unknown): Settings {
   return {
     enabled: typeof r.enabled === "boolean" ? r.enabled : DEFAULT_SETTINGS.enabled,
     hover: typeof r.hover === "boolean" ? r.hover : DEFAULT_SETTINGS.hover,
-    hoverModifier:
-      r.hoverModifier === "alt" || r.hoverModifier === "none"
-        ? r.hoverModifier
-        : DEFAULT_SETTINGS.hoverModifier,
+    hoverModifier: HOVER_MODIFIERS.includes(r.hoverModifier as HoverModifier)
+      ? (r.hoverModifier as HoverModifier)
+      : DEFAULT_SETTINGS.hoverModifier,
   };
 }
 

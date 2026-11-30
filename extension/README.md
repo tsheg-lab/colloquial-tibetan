@@ -1,6 +1,6 @@
 # Colloquial Tibetan: Chrome extension
 
-Select or hover Tibetan text on any web page and see:
+Select or hover Tibetan text on a web page and see:
 
 - the **normalized spelling** (colloquial variants mapped to the standard spelling, with the review
   status of each change),
@@ -11,9 +11,9 @@ Select or hover Tibetan text on any web page and see:
 
 ![The popover on a sample page](../docs/images/extension.png)
 
-_(The screenshot was made in a sandbox without a Tibetan font, so the Tibetan glyphs are a small
-fallback bitmap font. Chrome on your machine uses "Noto Serif Tibetan", "Jomolhari", "Microsoft
-Himalaya" or "Kailasa" if installed.)_
+_(A made-up sample page; the screenshot test injects the open-licensed Noto Serif Tibetan font,
+SIL OFL 1.1, into that page only. The extension itself ships no font: on your machine Chrome uses
+"Noto Serif Tibetan", "Jomolhari", "Microsoft Himalaya" or "Kailasa" if one is installed.)_
 
 > **Status: draft.** The spelling table and the pronunciations are machine-assisted and **not yet
 > verified by native speakers**. Every pronunciation is labelled "machine-generated, not reviewed"
@@ -37,42 +37,113 @@ Then in Chrome (or any Chromium browser):
 3. Click **Load unpacked** and choose the folder `extension/dist`.
 4. Optional: pin the extension in the toolbar for its settings and text box.
 
-A page that was already open before you installed the extension needs a reload.
+A page that was already open before you installed the extension needs a reload. Chrome will list
+the extension as able to "Read and change all your data on all websites"; see
+[Privacy and permissions](#privacy-and-permissions) for what that means here and what the extension
+actually does.
 
 ## Use
 
-- **Select**: select Tibetan text with the mouse, or with Shift+arrows or Ctrl/Cmd+A. A popover
-  appears next to the selection. Up to about 200 syllables are analysed; longer selections say
-  "Showing first N words".
-- **Hover**: hold **Alt** (Option on macOS) and point at a Tibetan word. The popover shows the word
-  under the pointer. In the toolbar popup you can turn hover off, or change it to "no key needed"
-  (this can be annoying on pages with a lot of Tibetan).
-- **Dismiss**: press **Esc**, click elsewhere, scroll, or use the × button.
-- **Toolbar popup**: switch the extension on or off, set the hover behaviour, and paste or type
-  Tibetan text to see the same result without a web page. The About section explains the data.
-- Selections and hover inside text boxes and editable fields are ignored in this version.
+- **Select**: select Tibetan text with the mouse (a drag, a double click, a triple click for a
+  paragraph) or select all with Ctrl/Cmd+A. You can also _extend_ an existing selection with
+  Shift+arrow keys (Chrome does not start a selection from a text cursor on ordinary pages, so
+  Shift+arrows alone does nothing). A popover appears next to the visible part of the selection.
+  Up to about 200 syllables are analysed; longer selections say "Showing first N words". The card
+  is always inside the window; if its content is taller than 70% of the window it scrolls inside.
+- **Hover**: hold the hover key and point at a Tibetan word. The popover shows the word under the
+  pointer. The hover key is **Alt** (Option on macOS) by default and can be changed in the toolbar
+  popup to **Shift**, **Ctrl** or **no key** (the last can be annoying on pages with a lot of
+  Tibetan). Hover can also be turned off there.
+  - _Windows caveat (not tested):_ on Windows a lone press and release of Alt can move focus to the
+    browser's menu or toolbar, and on some Linux desktops Alt+drag moves windows. If Alt gets in the
+    way, choose Shift or Ctrl in the popup. We have not been able to test on Windows or ChromeOS.
+  - A word that is split by inline markup, such as `<b>ཡོ</b>་རེ`, is found as one word: hover
+    joins the text of neighbouring inline elements in the same line of text (up to about 256
+    characters each side). It does not join across a paragraph, table cell, line break, image,
+    ruby annotation or other block, so a word split by those is shown as the two fragments.
+- **Dismiss**: press **Esc**, click elsewhere, or use the × button. Scrolling moves the card with
+  the text and closes it only when the selected text has scrolled out of view. A right-click does
+  not open it.
+- **Keyboard and screen readers**: a popover opened by a keyboard selection (Ctrl/Cmd+A,
+  Shift+arrows) takes focus (the card is a non-modal dialog); Tab reaches the × button (and the
+  scrolling results area when there is one), and Esc or × closes it and returns focus to where it
+  was. While the card has focus the arrow keys go to the card, so press Esc to continue extending
+  the selection. A popover opened with the **mouse** (or by hover) never takes focus, so it cannot
+  interrupt the page's own keyboard handling, text selection or copy shortcut. Either way a short
+  summary ("Colloquial Tibetan: 3 words: khyerang, la, pecha. Machine-generated, not reviewed.") is
+  announced through a polite live region.
+- **Toolbar popup**: switch the extension on or off, set the hover behaviour and key, and paste or
+  type Tibetan text to see the same result without a web page. The About section explains the data.
+- Not supported in this version: selections and hover inside text boxes and editable fields
+  (ignored), and **text inside iframes** (the content script runs in the top frame only,
+  `all_frames: false`; an embedded page needs to be opened on its own).
 - Pages must be `http`/`https`. (To use it on `file://` pages, enable "Allow access to file URLs" for
   the extension on `chrome://extensions`.)
 
 ## Privacy and permissions
 
-See [PRIVACY.md](PRIVACY.md). In short: no data is collected, sent or shared. The extension asks for
-exactly one permission:
+See [PRIVACY.md](PRIVACY.md). Short version: **the extension does not read, store or send page
+content. The only page text it touches is the text you select or hover, and that is analysed on your
+device and thrown away.** It has no network code at all.
 
-| Permission                                       | Why                                                                                                        |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `storage`                                        | Keeps your three settings (enabled, hover on/off, hover key) in `chrome.storage.sync`.                     |
-| content script on `<all_urls>` (not a host perm) | Tibetan can be on any site. The script only reacts to your selection or Alt-hover; it does not read pages. |
+But please do not read "no host permissions" into the manifest. To work on any site, the extension
+injects its content script on `<all_urls>`, and **in Manifest V3 that is host access**: Chrome
+treats it as permission to read and change the pages, and shows this warning when you install it:
 
-There are no host permissions, no background page, no `tabs`, `activeTab`, `scripting` or
-`webRequest`. The popover lives in a closed Shadow DOM so the page cannot read it and its styles
-cannot leak. The extension uses the default Manifest V3 content security policy.
+> Read and change all your data on all websites
+
+The script _can_ therefore see every page you open (it runs inside it); it simply _does not_ look
+at anything except your selection or hover. That is a promise you can check, not only trust: the
+code is open, the bundle is built by `scripts/check-dist.mjs`, which fails if the bundle contains
+`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `eval` or similar, and the e2e test runs the
+extension with the network switched off and checks that no request is made. You can also limit it
+in Chrome: `chrome://extensions` > Details > **Site access** > "On click" or "On specific sites".
+
+| Permission                     | Why                                                                                                                     |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `storage`                      | Keeps your three settings (enabled, hover on/off, hover key) in `chrome.storage.sync`.                                  |
+| content script on `<all_urls>` | **Host access** (Chrome warns about it). Tibetan can be on any site. The script reacts only to your selection or hover. |
+
+There is no background page or service worker, and none of `tabs`, `activeTab`, `scripting`,
+`webRequest`, `cookies` or `history`. The popover lives in a closed Shadow DOM so the page cannot
+read it and its styles cannot leak. (While a popover is open, a page script can see that an element
+called `colloquial-tibetan-popover` exists; it cannot read what is in it.) The extension uses the
+default Manifest V3 content security policy.
+
+## Performance
+
+Measured in headless Chromium in a sandbox with `test/perf.mjs` (page-load) and the unit tests (the
+rest); your machine will differ, and these are medians of several runs, to give an order of magnitude.
+
+| What                                                                                      | Before this change                                                | Now                                                               |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `content.js` on a page without Tibetan, first load (no code cache): compile + run         | 4.5 to 4.8 ms                                                     | **3.7 to 3.9 ms** (2.5 compile + 1.2 run)                         |
+| the same, later loads (cached)                                                            | 0.7 to 0.85 ms                                                    | **0.63 ms**                                                       |
+| for scale: a content script that only registers one listener and reads storage            | -                                                                 | 1.0 ms first load, 0.4 ms later                                   |
+| `content.js` size                                                                         | 126.20 kB                                                         | 105.13 kB as Vite counts it (120.58 kB on disk, 27.74 kB gzipped) |
+| hover on a 158,000-character text node (`wordAt` and segmentation)                        | about 66 ms (measured in the review)                              | **0.2 to 0.6 ms**                                                 |
+| first Tibetan selection or hover on a page: unpack data + build the engine, once per page | about 14 ms (engine only; the data was already evaluated at load) | about 14 ms, once (unpacking the data is about 1 ms of it)        |
+| later lookups: 12 syllables / 200 syllables (the maximum)                                 | -                                                                 | 0.15 to 0.3 ms / 2 to 4 ms                                        |
+
+What changed: the bundled data used to be JavaScript object literals evaluated at every page load.
+It is now a few _strings_ (keys once, rows as value arrays; see `src/data.ts` and
+`vite.plugins.ts`) that are `JSON.parse`d only on the first Tibetan selection or hover, and the
+lookup engine was already built lazily. A content script cannot load a separate chunk on demand, so
+the strings and the code still have to be compiled when the page loads: that is the remaining
+3 ms or so on first load. Nothing runs per page beyond reading the settings and adding a few
+**passive** listeners (`mouseup`, `keydown`, `keyup`, and `mousemove` only while hover is on; the
+popover's own `mousedown`, `scroll` and `resize` listeners only while it is open). With the
+extension switched off no page listener is added at all.
+
+To re-measure: `pnpm --filter @colloquial-tibetan/extension build`, then
+`node extension/test/perf.mjs` (needs Playwright, see below; `--dist <folder>` measures another
+build).
 
 ## Develop
 
 ```bash
 pnpm --filter @colloquial-tibetan/extension typecheck
-pnpm --filter @colloquial-tibetan/extension test      # vitest: lookup, hover, settings, manifest
+pnpm --filter @colloquial-tibetan/extension test      # vitest: lookup, hover, placement, data, settings, manifest
 pnpm --filter @colloquial-tibetan/extension build     # -> extension/dist (checked by scripts/check-dist.mjs)
 pnpm --filter @colloquial-tibetan/extension package   # -> extension/colloquial-tibetan-extension.zip (local file only)
 ```
@@ -82,31 +153,40 @@ Layout:
 ```
 public/manifest.json   Manifest V3 (copied to dist/)
 public/icons/          16/32/48/128 px icons (original art; regenerate with `pnpm --filter ... icons`)
+src/data.ts            the bundled data as packed JSON strings, unpacked on first use
 src/lookup.ts          pure logic: string -> normalized spelling, per-word THL/tones, honest gloss
-src/hover.ts           pure logic: word under a caret offset in a text node
+src/hover.ts           pure logic: word under a caret offset (a window of the node, text across nodes)
+src/textrun.ts         DOM: gathers the neighbouring inline text nodes for hover
+src/anchor.ts          pure logic: which visible rect of a selection to point at
 src/settings.ts        settings in chrome.storage (sync, falling back to local, then defaults)
 src/render.ts          DOM rendering of a result (shared by the popover and the popup)
-src/popover.ts         closed-shadow-root popover
+src/popover.ts         closed-shadow-root popover: placement, focus, live region
 src/content.ts         content script entry (bundled as one classic IIFE: dist/content.js)
 src/popup.ts, popup.html   toolbar popup
+vite.plugins.ts        packs the data JSON into strings (see "Performance")
 scripts/               check-dist, package (zip), make-icons
-test/                  vitest unit tests and the Playwright e2e (test/e2e.mjs)
+test/                  vitest unit tests, the Playwright e2e (e2e.mjs) and the load-cost measurement (perf.mjs)
 ```
 
 Two Vite builds produce `dist/`: the popup (a normal page) and the content script (a single IIFE,
 because content scripts cannot be ES modules). `scripts/check-dist.mjs` runs after the build and
 fails if the manifest asks for more than agreed, a bundle contains `fetch`, `XMLHttpRequest`,
-`WebSocket`, `eval` or similar, or the content script is not a classic script.
+`WebSocket`, `eval` or similar, or the content script is not a classic script. Sizes are printed in
+kB = 1000 bytes with two decimals, as Vite does. Vite counts characters, not bytes, so for
+`content.js` (Tibetan data is 3 bytes per character in UTF-8) the check prints both numbers.
 
 The data comes from `@colloquial-tibetan/core` (generated from `data/`). Rebuild the extension after
 changing the data.
 
 ## End-to-end test
 
-`test/e2e.mjs` loads `dist/` in Chromium with Playwright, serves
-`test/fixtures/sample-page.html` locally, switches the browser **offline**, and checks selection,
-Alt-hover, dismissing, form-field exclusion, the toolbar popup and settings. Because the popover is
-in a closed shadow root, the test reads it through the Chrome DevTools Protocol, so it tests the
+`test/e2e.mjs` loads `dist/` in Chromium with Playwright, serves the pages in `test/fixtures/`
+locally, switches the browser **offline**, and checks selection, hover, dismissing, form-field
+exclusion, popover placement (triple-click on a long paragraph, Ctrl+A at the top, middle and bottom
+of a long page, selections at every edge and corner of the viewport: the card must be completely
+inside the viewport), keyboard focus and announcements, hover over split markup and over a
+158,000-character text node, the toolbar popup and all hover-key settings. Because the popover is in
+a closed shadow root, the test reads it through the Chrome DevTools Protocol, so it tests the
 production build, not a special test build. It also tries a real Tibetan page
 (`https://bo.wikipedia.org/wiki/ལྷ་ས`) and, if it loads, repeats the selection test on it offline;
 if the network blocks it, it says so and skips.
@@ -128,17 +208,29 @@ xvfb-run -a node extension/test/e2e.mjs --headed                 # headed on a s
 node extension/test/e2e.mjs --no-real                            # skip the real-page attempt
 ```
 
-The run saves a retina screenshot to `docs/images/extension.png`. Chromium's new headless mode loads
-extensions, so no display server is needed. In CI the e2e is an optional job (`extension-e2e` in
-`.github/workflows/ci.yml`, allowed to fail) and is not part of the required checks.
+The run takes a retina screenshot (a made-up page, `test/fixtures/screenshot.html`) to a temporary
+folder and prints its path; it does **not** touch the repository. To refresh the README image, give
+it a Tibetan font file (Noto Serif Tibetan, OFL 1.1, for example `noto-serif-tibetan-tibetan-400-normal.woff2`
+from the `@fontsource/noto-serif-tibetan` npm package). The font is injected into the test page only,
+as a page-level `@font-face`; the popover, being in the same document, uses it too:
+
+```bash
+node extension/test/e2e.mjs --no-real --font /path/to/noto-serif-tibetan-tibetan-400-normal.woff2 --update-screenshot
+```
+
+Chromium's new headless mode loads extensions, so no display server is needed. In CI the e2e is an
+optional job (`extension-e2e` in `.github/workflows/ci.yml`, allowed to fail) and is not part of the
+required checks.
 
 ## Chrome Web Store
 
 **Not published.** Publishing is the project owner's decision and needs a developer account. Drafts
-for that day are in [STORE-LISTING.md](STORE-LISTING.md) and [PRIVACY.md](PRIVACY.md). Before
-submitting, the owner should read the "Before publishing" list in STORE-LISTING.md.
+for that day are in [STORE-LISTING.md](STORE-LISTING.md) (including the host-permission
+justification and a possible narrower design) and [PRIVACY.md](PRIVACY.md). Before submitting, the
+owner should read the "Before publishing" list in STORE-LISTING.md.
 
 ## License
 
 Code: MIT ([LICENSE](LICENSE)). The bundled data is CC BY-SA 4.0 (see
-[../data/LICENSE](../data/LICENSE)); the popover footer and the About text say so.
+[../data/LICENSE](../data/LICENSE)); the popover footer and the About text say so. The screenshot
+was rendered with Noto Serif Tibetan (SIL OFL 1.1); the font is not part of the extension.

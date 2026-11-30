@@ -14,7 +14,7 @@ export const THEME_CSS = `
   --ct-border: #cdd4de;
   --ct-accent: #1d4e89;
   --ct-soft: #eef3fa;
-  --ct-ok-bg: #d7f0de; --ct-ok-fg: #14532d;
+  --ct-verified-bg: #0f6b35; --ct-verified-fg: #ffffff;
   --ct-warn-bg: #fff0c2; --ct-warn-fg: #6b4400;
   --ct-review-bg: #ffe1d6; --ct-review-fg: #7a2a0c;
   --ct-auto-bg: #dbe8fb; --ct-auto-fg: #123a6e;
@@ -29,7 +29,7 @@ export const THEME_CSS = `
     --ct-border: #3a4350;
     --ct-accent: #8fb6ec;
     --ct-soft: #242b35;
-    --ct-ok-bg: #1d4a2c; --ct-ok-fg: #c6f0d3;
+    --ct-verified-bg: #2e9d5b; --ct-verified-fg: #04210f;
     --ct-warn-bg: #4d3b0c; --ct-warn-fg: #ffe9a8;
     --ct-review-bg: #5a2a18; --ct-review-fg: #ffd9cb;
     --ct-auto-bg: #1f3a63; --ct-auto-fg: #cfe1fb;
@@ -63,14 +63,12 @@ export const RESULT_CSS = `
 .ct-chip-L { color: var(--ct-low); }
 .ct-meta { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
 .ct-b { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 12px; line-height: 18px; background: var(--ct-neutral-bg); color: var(--ct-neutral-fg); }
-.ct-b-ok { background: var(--ct-ok-bg); color: var(--ct-ok-fg); }
+.ct-b-verified { background: var(--ct-verified-bg); color: var(--ct-verified-fg); font-weight: 700; }
+.ct-b-verified::before { content: "\\2713\\00a0"; }
 .ct-b-warn { background: var(--ct-warn-bg); color: var(--ct-warn-fg); }
 .ct-b-review { background: var(--ct-review-bg); color: var(--ct-review-fg); }
 .ct-b-auto { background: var(--ct-auto-bg); color: var(--ct-auto-fg); }
 .ct-b-neutral { background: var(--ct-neutral-bg); color: var(--ct-neutral-fg); }
-.ct-b-conf-high { background: var(--ct-ok-bg); color: var(--ct-ok-fg); }
-.ct-b-conf-medium { background: var(--ct-auto-bg); color: var(--ct-auto-fg); }
-.ct-b-conf-low { background: var(--ct-review-bg); color: var(--ct-review-fg); }
 .ct-gloss { margin-top: 2px; }
 .ct-gloss-label { color: var(--ct-muted); font-style: italic; }
 .ct-gloss-src { color: var(--ct-muted); font-size: 12px; }
@@ -87,6 +85,9 @@ export const POPOVER_CSS = `
   border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.28);
   text-align: left; letter-spacing: normal; text-transform: none;
 }
+.ct-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ct-root.ct-pop:focus { outline: 2px solid var(--ct-accent); outline-offset: 1px; }
+.ct-body:focus-visible { outline: 2px solid var(--ct-accent); outline-offset: 1px; }
 .ct-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .ct-pop .ct-foot { flex: none; }
 .ct-head { flex: none; display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }

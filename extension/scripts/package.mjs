@@ -81,4 +81,4 @@ end.writeUInt16LE(central.length / 2, 10);
 end.writeUInt32LE(centralSize, 12);
 end.writeUInt32LE(offset, 16);
 writeFileSync(out, Buffer.concat([...chunks, ...central, end]));
-console.log(`wrote ${relative(process.cwd(), out)} (${(statSync(out).size / 1024).toFixed(0)} KB)`);
+console.log(`wrote ${relative(process.cwd(), out)} (${(statSync(out).size / 1000).toFixed(2)} kB)`);

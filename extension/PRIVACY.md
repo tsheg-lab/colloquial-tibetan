@@ -5,16 +5,29 @@ _Draft for the project owner; not yet published anywhere._
 **The extension collects no data.** It does not collect, store, transmit, sell or share personal
 information, browsing history, page content, selected text, or usage statistics.
 
-## What it does with your data
+## What it can access, and what it does
 
-- When you select Tibetan text, or hold Alt and point at it, the text is analysed **on your device**
-  by code and data bundled inside the extension. The result is shown in a popover.
-- The selected text is not saved, logged or sent anywhere. It leaves memory when the popover is
-  closed or the page is closed.
-- The extension makes **no network requests** of any kind. It loads no remote code, no fonts, no
-  images, no analytics and no advertising. It works with the network switched off.
-- It does not read or change a page until you select text or use Alt-hover. It does not scan pages,
-  and it ignores text boxes and editable fields.
+To work on any website, the extension runs a content script on all web addresses (`<all_urls>`).
+In Chrome's permission model that is **access to the content of every page you visit**, and Chrome
+shows it as "Read and change all your data on all websites". The script runs inside the page, so
+it _could_ read it. This is what it actually does:
+
+- It **does not read, scan, store or send page content.** It does not look at the page text at
+  all until you act. It does not scan pages, collect links, read forms, cookies, history or
+  anything else, and it ignores text boxes and editable fields.
+- The only page text it touches is **the text you select, or the single word you point at while
+  holding the hover key** (and the few characters of the same line next to that word, so that a
+  word split by markup is found whole). That text is analysed **on your device**, by code and
+  data bundled inside the extension, and the result is shown in a popover on the page.
+- That text is **not saved, logged or sent anywhere**. It lives in the page's memory only while the
+  popover is shown, and is gone when the popover closes or the page is closed.
+- The extension makes **no network requests** of any kind: the code contains no network calls
+  (the build fails if it does), it loads no remote code, fonts, images, analytics or advertising,
+  and it works with the network switched off.
+- It has no background page or service worker and does not run when you are not on a page.
+
+You can limit where it runs in Chrome: `chrome://extensions`, the extension's Details, **Site
+access**: "On click" or "On specific sites".
 
 ## What it stores
 
@@ -23,15 +36,15 @@ Chrome with sync on, so Chrome may copy them between your devices; otherwise `lo
 
 - whether the extension is enabled,
 - whether hover mode is on,
-- which key hover needs (Alt or none).
+- which key hover needs (Alt, Shift, Ctrl or none).
 
 No identifier, no text and no page address is stored.
 
 ## Permissions
 
 - `storage`: for the three settings above.
-- A content script on all web addresses: Tibetan text can be on any site. The script only reacts to
-  your own selection or hover; it has no host permissions and cannot read pages in the background.
+- Content script on all web addresses (`<all_urls>`): host access, needed because Tibetan text can
+  be on any site; used only for your own selection or hover, as described above.
 
 ## Data licences
 

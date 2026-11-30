@@ -30,11 +30,23 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-function statusClass(status: string): string {
-  if (status === "native-verified") return "ct-b ct-b-ok";
+/**
+ * Badge classes. Only a native-verified item gets the green "verified" style; nothing a machine
+ * produced (rules, high confidence, auto status) may look like it. Confidence is neutral.
+ */
+export function statusClass(status: string): string {
+  if (status === "native-verified") return "ct-b ct-b-verified";
   if (status === "needs-native-review") return "ct-b ct-b-review";
   if (status === "auto") return "ct-b ct-b-auto";
   return "ct-b ct-b-neutral";
+}
+
+export function confidenceClass(confidence: string): string {
+  return confidence === "low" ? "ct-b ct-b-warn" : "ct-b ct-b-neutral";
+}
+
+export function reviewClass(verified: boolean): string {
+  return verified ? "ct-b ct-b-verified" : "ct-b ct-b-warn";
 }
 
 function changeItem(doc: Document, c: ChangeView): HTMLElement {
@@ -88,9 +100,9 @@ function wordItem(doc: Document, w: WordView): HTMLElement {
       doc,
       "div",
       "ct-meta",
-      h(doc, "span", `ct-b ct-b-conf-${w.confidence}`, `confidence: ${w.confidence}`),
+      h(doc, "span", confidenceClass(w.confidence), `confidence: ${w.confidence}`),
       h(doc, "span", "ct-b ct-b-neutral", method),
-      h(doc, "span", w.verified ? "ct-b ct-b-ok" : "ct-b ct-b-warn", w.reviewLabel),
+      h(doc, "span", reviewClass(w.verified), w.reviewLabel),
     ),
   );
   if (w.warnings.length > 0) {
@@ -169,4 +181,17 @@ export function renderResult(doc: Document, r: LookupResult): HTMLElement {
 
 export function renderFooter(doc: Document): HTMLElement {
   return h(doc, "footer", "ct-foot", FOOTER);
+}
+
+/** One sentence for screen readers: how many words, their transliteration, and the review label. */
+export function summarize(r: LookupResult): string {
+  if (!r.hasTibetan || r.words.length === 0) return "Colloquial Tibetan: no Tibetan text found.";
+  const shown = r.words.slice(0, 4).map((w) => w.thl || "unknown");
+  const more = r.words.length > shown.length ? ", and more" : "";
+  const n = r.words.length;
+  const verified = r.words.every((w) => w.verified);
+  return (
+    `Colloquial Tibetan: ${n} ${n === 1 ? "word" : "words"}: ${shown.join(", ")}${more}. ` +
+    (verified ? "Native-verified." : "Machine-generated, not reviewed.")
+  );
 }

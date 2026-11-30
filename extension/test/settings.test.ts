@@ -18,7 +18,13 @@ describe("settings", () => {
     });
   });
 
+  it("accepts every hover key: alt, shift, ctrl, none", () => {
+    for (const hoverModifier of ["alt", "shift", "ctrl", "none"] as const) {
+      expect(sanitize({ hoverModifier }).hoverModifier).toBe(hoverModifier);
+    }
+  });
+
   it("replaces invalid values by the default", () => {
-    expect(sanitize({ enabled: "yes", hover: 1, hoverModifier: "ctrl" })).toEqual(DEFAULT_SETTINGS);
+    expect(sanitize({ enabled: "yes", hover: 1, hoverModifier: "meta" })).toEqual(DEFAULT_SETTINGS);
   });
 });

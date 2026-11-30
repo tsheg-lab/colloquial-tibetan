@@ -6,11 +6,18 @@
 //   node extension/test/e2e.mjs            # headless (--headless=new)
 //   node extension/test/e2e.mjs --headed   # headed; use `xvfb-run -a node ...` on a server
 //   node extension/test/e2e.mjs --no-real  # skip the real-page attempt
+//   node extension/test/e2e.mjs --font <noto-serif-tibetan-tibetan-400-normal.woff2>
+//                                          # screenshot with a real Tibetan font (test page only)
+//   node extension/test/e2e.mjs --update-screenshot --font <file>
+//                                          # also overwrite docs/images/extension.png
+//
+// The screenshot goes to a temp folder unless --update-screenshot is given, so a normal run never
+// changes files in the repository.
 //
 // Needs Playwright with Chromium (`npx playwright install chromium`); it is not a repo dependency.
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,9 +36,21 @@ try {
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "..", "dist");
 const fixtures = join(here, "fixtures");
-const shotPath = join(here, "..", "..", "docs", "images", "extension.png");
+const repoShot = join(here, "..", "..", "docs", "images", "extension.png");
 const headed = process.argv.includes("--headed");
 const tryReal = !process.argv.includes("--no-real");
+const updateShot = process.argv.includes("--update-screenshot");
+const fontIdx = process.argv.indexOf("--font");
+const fontFile = fontIdx > 0 ? process.argv[fontIdx + 1] : undefined;
+if (updateShot && !(fontFile && existsSync(fontFile))) {
+  console.error(
+    "--update-screenshot needs --font <Noto Serif Tibetan .woff2>: without a Tibetan font the " +
+      "screenshot would show fallback glyphs.",
+  );
+  process.exit(2);
+}
+const shotDir = mkdtempSync(join(tmpdir(), "ct-e2e-shot-"));
+const shotPath = updateShot ? repoShot : join(shotDir, "extension.png");
 const REAL_URL = "https://bo.wikipedia.org/wiki/" + encodeURIComponent("ལྷ་ས");
 
 if (!existsSync(join(dist, "manifest.json"))) {
@@ -154,14 +173,27 @@ async function waitPopover(page, pred = () => true, ms = 3000) {
   return s ?? (await popoverState(page));
 }
 
+const VIEW = { width: 900, height: 700 };
+/** True if the box (CSS px, viewport coordinates) lies completely inside the viewport. */
+function inView(b, view = VIEW) {
+  return (
+    !!b &&
+    b.x >= -0.5 &&
+    b.y >= -0.5 &&
+    b.x + b.width <= view.width + 0.5 &&
+    b.y + b.height <= view.height + 0.5
+  );
+}
+const boxStr = (st) => JSON.stringify(st?.box);
+
 /** Viewport rect of the first occurrence of `str` inside the element with id `id`. */
 function rectOf(page, id, str) {
   return page.evaluate(locateRange, [id, str]);
 }
 
-async function dragSelect(page, rect) {
+async function dragSelect(page, rect, clearAt = [870, 650]) {
   // Clear any old selection first: pressing on selected text would start a drag-and-drop instead.
-  await page.mouse.click(870, 650);
+  await page.mouse.click(clearAt[0], clearAt[1]);
   const y = rect.top + rect.height / 2;
   await page.mouse.move(rect.left + 1, y);
   await page.mouse.down();
@@ -235,11 +267,7 @@ try {
     s.text,
   );
   check("footer licence line", s.text.includes("Data CC BY-SA 4.0 · colloquial-tibetan"));
-  check(
-    "popover is inside the viewport",
-    s.box !== null && s.box.x >= 0 && s.box.y >= 0 && s.box.x + s.box.width <= 900 + 1,
-    JSON.stringify(s.box),
-  );
+  check("popover is inside the viewport", inView(s.box), boxStr(s));
 
   // 2. Esc dismisses.
   await page.keyboard.press("Escape");
@@ -253,12 +281,23 @@ try {
   await page.mouse.click(850, 400);
   await sleep(200);
   check("click outside closes the popover", !(await popoverState(page)).open);
-  await dragSelect(page, phrase);
-  await waitPopover(page);
+  // A short selection near the top (a small card, placed below it).
+  const demoWord = await rectOf(page, "demo", "དཔེ་ཆ");
+  await dragSelect(page, demoWord);
+  s = await waitPopover(page);
+  const y0 = s.box?.y ?? 0;
   // (Playwright's synthetic wheel does not scroll the page in headless Chromium; scrollBy fires the same scroll event.)
-  await page.evaluate(() => window.scrollBy(0, 300));
+  await page.evaluate(() => window.scrollBy(0, 20));
   await sleep(400);
-  check("scrolling closes the popover", !(await popoverState(page)).open);
+  s = await waitPopover(page);
+  check(
+    "a small scroll keeps the popover open and it follows the selected text",
+    s.open && inView(s.box) && Math.abs((s.box?.y ?? 0) - (y0 - 20)) <= 3,
+    `${boxStr(s)}, expected y about ${y0 - 20}`,
+  );
+  await page.evaluate(() => window.scrollBy(0, 1500));
+  await sleep(500);
+  check("scrolling the selection out of view closes the popover", !(await popoverState(page)).open);
   await page.evaluate(() => window.scrollTo(0, 0));
   await sleep(200);
 
@@ -325,30 +364,376 @@ try {
   await page.keyboard.press("Escape");
   await page.mouse.click(850, 400);
 
+  // 7b. Placement: the card is always completely inside the viewport (900x700), however big the
+  // selection is and wherever it ends.
+  const scrollTo = (y) => page.evaluate((v) => window.scrollTo(0, v), y);
+  const selectionEndBelowFold = () =>
+    page.evaluate(
+      (h) =>
+        window.getSelection().rangeCount
+          ? window.getSelection().getRangeAt(0).getBoundingClientRect().bottom > h
+          : false,
+      VIEW.height,
+    );
+  await page.evaluate(() => {
+    const el = document.getElementById("long");
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 330);
+  });
+  const lp = await page.evaluate(() => {
+    const r = document.getElementById("long").getBoundingClientRect();
+    return { left: r.left, top: r.top, bottom: r.bottom };
+  });
+  check(
+    "fixture: the long paragraph runs far below the fold",
+    lp.bottom > VIEW.height + 400,
+    JSON.stringify(lp),
+  );
+  await page.mouse.click(870, 650);
+  await page.mouse.click(lp.left + 120, lp.top + 60, { clickCount: 3 });
+  s = await waitPopover(page);
+  check("triple-click on a long paragraph selects past the fold", await selectionEndBelowFold());
+  check(
+    "triple-click on a long paragraph: the popover is inside the viewport",
+    s.open && inView(s.box),
+    boxStr(s),
+  );
+  check(
+    "long selection says it shows only the first words",
+    /Showing first \d+ words/.test(s.text),
+    s.text.slice(0, 200),
+  );
+  await page.keyboard.press("Escape");
+  await sleep(100);
+
+  for (const [name, y] of [
+    ["top of the page", 0],
+    ["middle of a long page", 1100],
+    ["bottom of the page", 99999],
+  ]) {
+    await scrollTo(y);
+    await page.mouse.click(870, 300); // focus the page body, collapse selection
+    await page.keyboard.press("Control+A");
+    s = await waitPopover(page, () => true, 4000);
+    check(
+      `Ctrl+A at the ${name}: the popover is inside the viewport`,
+      s.open && inView(s.box),
+      boxStr(s),
+    );
+    await page.keyboard.press("Escape");
+    await sleep(100);
+  }
+  await scrollTo(0);
+
+  // Selections at each edge of the viewport (fixed-position phrases) and scrolled to the edges.
+  await page.evaluate(() => {
+    const spots = {
+      tl: "top:0;left:0",
+      tr: "top:0;right:0",
+      bl: "bottom:0;left:0",
+      br: "bottom:0;right:0",
+      ml: "top:340px;left:0",
+      mr: "top:340px;right:0",
+    };
+    for (const [k, pos] of Object.entries(spots)) {
+      const d = document.createElement("div");
+      d.id = `edge-${k}`;
+      d.textContent = "ཡོ་རེ";
+      d.style.cssText = `position:fixed;${pos};margin:0;padding:0;background:#fff;color:#000;font:18px/1.2 sans-serif;z-index:5`;
+      document.body.append(d);
+    }
+  });
+  for (const k of ["tl", "tr", "bl", "br", "ml", "mr"]) {
+    const r = await rectOf(page, `edge-${k}`, "ཡོ་རེ");
+    await dragSelect(page, r, [450, 300]);
+    s = await waitPopover(page);
+    check(
+      `selection at the ${k} corner/edge of the viewport: popover inside`,
+      s.open && inView(s.box),
+      `${boxStr(s)} rect ${JSON.stringify(r)}`,
+    );
+    await page.keyboard.press("Escape");
+    await sleep(100);
+  }
+  await page.evaluate(() => document.querySelectorAll('[id^="edge-"]').forEach((e) => e.remove()));
+  for (const [name, align] of [
+    ["top", (r) => r.top - 2],
+    ["bottom", (r) => r.bottom - (VIEW.height - 3)],
+  ]) {
+    await scrollTo(0);
+    const r0 = await rectOf(page, "phrase", "དཔེ་ཆ་ཡོ་རེ");
+    await page.evaluate((dy) => window.scrollBy(0, dy), align(r0));
+    await sleep(150);
+    const r1 = await rectOf(page, "phrase", "དཔེ་ཆ་ཡོ་རེ");
+    await dragSelect(page, r1);
+    s = await waitPopover(page);
+    check(
+      `selection scrolled to the ${name} edge: popover inside`,
+      s.open && inView(s.box),
+      `${boxStr(s)} rect ${JSON.stringify(r1)}`,
+    );
+    await page.keyboard.press("Escape");
+    await sleep(100);
+  }
+  await scrollTo(0);
+
+  // 7c. Focus: opened from the keyboard, the card takes focus, Tab reaches the close button, and
+  // closing gives focus back. Opened with the mouse, focus stays where it was.
+  const activeTag = () =>
+    page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+  await page.focus("#focus-link");
+  await page.keyboard.press("Control+A");
+  s = await waitPopover(page, (st) => /Machine-generated, not reviewed\./.test(st.text), 4000);
+  check("keyboard selection (Ctrl+A) opens the popover", s.open);
+  check(
+    "... and moves focus to the card",
+    (await activeTag()) === "COLLOQUIAL-TIBETAN-POPOVER",
+    await activeTag(),
+  );
+  check(
+    "... which is announced through a live region (summary text)",
+    /Colloquial Tibetan: \d+ words?: .*Machine-generated, not reviewed\./.test(s.text),
+    s.text.slice(0, 300),
+  );
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter"); // the close button
+  await sleep(200);
+  check("Tab reaches the close button; Enter closes the popover", !(await popoverState(page)).open);
+  check(
+    "... and focus returns to the element that had it",
+    (await activeTag()) === "focus-link",
+    await activeTag(),
+  );
+  await page.keyboard.press("Control+A");
+  s = await waitPopover(page, () => true, 4000);
+  check("Ctrl+A again opens it", s.open);
+  await page.keyboard.press("Escape");
+  await sleep(150);
+  check(
+    "Esc closes it and focus returns to the link",
+    !(await popoverState(page)).open && (await activeTag()) === "focus-link",
+    await activeTag(),
+  );
+  await scrollTo(0);
+  await dragSelect(page, phrase);
+  s = await waitPopover(page, (st) => /Machine-generated/.test(st.text));
+  check(
+    "mouse selection opens the popover without taking focus",
+    s.open && (await activeTag()) !== "COLLOQUIAL-TIBETAN-POPOVER",
+    await activeTag(),
+  );
+  check(
+    "... and announces it too",
+    /Colloquial Tibetan: \d+ words?/.test(s.text),
+    s.text.slice(0, 200),
+  );
+  await page.keyboard.press("Escape");
+  await sleep(100);
+
+  // Shift+Arrow extends a selection; the popover opens, takes focus, and the selection can still grow.
+  await scrollTo(0);
+  await page.evaluate(() => {
+    const t = document.getElementById("p1").firstChild;
+    const r = document.createRange();
+    r.setStart(t, 0);
+    r.setEnd(t, 3); // Chrome only extends an existing selection with Shift+Arrow
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+  });
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Shift+ArrowRight");
+    await sleep(40);
+  }
+  s = await waitPopover(page, () => true, 3000);
+  check(
+    "extending a selection with Shift+Arrow opens the popover",
+    s.open && /Normalized spelling/.test(s.text),
+    s.text.slice(0, 200),
+  );
+  const len1 = await page.evaluate(() => window.getSelection().toString().length);
+  check(
+    "... and the card has focus now",
+    (await activeTag()) === "COLLOQUIAL-TIBETAN-POPOVER",
+    await activeTag(),
+  );
+  // While the card has focus, arrow keys go to the card, so the selection is extended after Esc
+  // (which closes the card and gives focus back to the page).
+  await page.keyboard.press("Escape");
+  await sleep(100);
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Shift+ArrowRight");
+    await sleep(40);
+  }
+  const len2 = await page.evaluate(() => window.getSelection().toString().length);
+  check("after Esc, Shift+Arrow extends the selection again", len2 > len1, `${len1} -> ${len2}`);
+  s = await waitPopover(page, (st) => /Normalized spelling/.test(st.text), 3000);
+  check("... and the popover follows the longer selection", s.open, s.text.slice(0, 100));
+  await page.keyboard.press("Escape");
+  await page.mouse.click(870, 650);
+
+  // 7d. Right-click on a selection does not reopen the popover.
+  await dragSelect(page, phrase);
+  await waitPopover(page);
+  await page.keyboard.press("Escape");
+  await sleep(100);
+  const mid = { x: (phrase.left + phrase.right) / 2, y: (phrase.top + phrase.bottom) / 2 };
+  await page.mouse.click(mid.x, mid.y, { button: "right" });
+  await sleep(500);
+  check(
+    "right-clicking the selection does not reopen the popover",
+    !(await popoverState(page)).open,
+  );
+  await page.mouse.click(870, 650);
+
+  // 7e. Hover across split markup: `<b>ཡོ</b>་རེ` is one word; across a block boundary it is not.
+  await page.keyboard.down("Alt");
+  for (const [what, id, str] of [
+    ["the <b> part", "split-b", "ཡོ"],
+    ["the text node after the <b>", "split", "་རེ"],
+  ]) {
+    await page.evaluate((i) => document.getElementById(i).scrollIntoView({ block: "center" }), id);
+    await sleep(100);
+    const r = await rectOf(page, id, str);
+    const cx2 = (r.left + r.right) / 2;
+    const cy2 = (r.top + r.bottom) / 2;
+    await page.mouse.move(20, 20);
+    await page.mouse.move(cx2 - 1, cy2);
+    await page.mouse.move(cx2, cy2);
+    s = await waitPopover(page, (st) => /ཡོ/.test(st.text), 3000);
+    check(
+      `hover on ${what} of <b>ཡོ</b>་རེ shows the whole word (ཡོད་རེད, yöre)`,
+      s.open && s.text.includes("ཡོད་རེད") && /yöre/.test(s.text),
+      s.text.slice(0, 300),
+    );
+    await page.keyboard.up("Alt");
+    await page.keyboard.press("Escape");
+    await sleep(150);
+    await page.keyboard.down("Alt");
+  }
+  {
+    await page.evaluate(() =>
+      document.getElementById("blocks").scrollIntoView({ block: "center" }),
+    );
+    await sleep(100);
+    const r = await rectOf(page, "blocks", "ཡོ");
+    const cx2 = (r.left + r.right) / 2;
+    const cy2 = (r.top + r.bottom) / 2;
+    await page.mouse.move(20, 20);
+    await page.mouse.move(cx2 - 1, cy2);
+    await page.mouse.move(cx2, cy2);
+    s = await waitPopover(page, () => true, 3000);
+    check(
+      "hover does not merge text across a block boundary (only ཡོ is shown)",
+      s.open && !s.text.includes("ཡོད་རེད") && /\byo\b/.test(s.text),
+      `open=${s.open} rect=${JSON.stringify(r)} scrollY=${await page.evaluate(() => window.scrollY)} ${s.text.slice(0, 300)}`,
+    );
+  }
+  await page.keyboard.up("Alt");
+  await page.keyboard.press("Escape");
+  await sleep(150);
+
+  // 7f. A huge text node (158k characters): hover finds the right word in the middle of it.
+  await page.evaluate(() => {
+    const unit = "ཁོང་ཡོ་རེ། ཆུ་བོ་དང་ཆོས་ཀྱི་སྐད་ཆ་འདུག ";
+    const pre = document.createElement("pre");
+    pre.id = "huge";
+    pre.style.cssText = "white-space:pre-wrap;width:600px;font-size:18px;margin:0 auto";
+    pre.textContent = unit.repeat(Math.ceil(158000 / unit.length));
+    document.body.append(pre);
+  });
+  const hugeInfo = await page.evaluate(() => {
+    const pre = document.getElementById("huge");
+    const node = pre.firstChild;
+    const i = node.data.indexOf("ཆུ་བོ", Math.floor(node.length * 0.5));
+    const r = document.createRange();
+    r.setStart(node, i);
+    r.setEnd(node, i + 5);
+    window.scrollTo(0, r.getBoundingClientRect().top + window.scrollY - 350);
+    return { length: node.length };
+  });
+  check(
+    "fixture: a text node of at least 158,000 characters",
+    hugeInfo.length >= 158000,
+    String(hugeInfo.length),
+  );
+  const hugeRect = await page.evaluate(() => {
+    const node = document.getElementById("huge").firstChild;
+    const i = node.data.indexOf("ཆུ་བོ", Math.floor(node.length * 0.5));
+    const r = document.createRange();
+    r.setStart(node, i);
+    r.setEnd(node, i + 5);
+    const b = r.getClientRects()[0];
+    return { left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+  });
+  await page.keyboard.down("Alt");
+  await page.mouse.move(20, 20);
+  await page.mouse.move(
+    (hugeRect.left + hugeRect.right) / 2 - 1,
+    (hugeRect.top + hugeRect.bottom) / 2,
+  );
+  await page.mouse.move((hugeRect.left + hugeRect.right) / 2, (hugeRect.top + hugeRect.bottom) / 2);
+  s = await waitPopover(page, () => true, 3000);
+  await page.keyboard.up("Alt");
+  check(
+    "hover in the middle of a 158k-character text node shows the word ཆུ་བོ",
+    s.open && /chuwo/.test(s.text) && inView(s.box),
+    `open=${s.open} rect=${JSON.stringify(hugeRect)} box=${boxStr(s)} ${s.text.slice(0, 200)}`,
+  );
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => document.getElementById("huge").remove());
+  await scrollTo(0);
+  await sleep(150);
+
   check(
     "no network request was made after going offline",
     requests.length === loadedRequests,
     requests.slice(loadedRequests).join(", "),
   );
 
-  // 8. Screenshot (retina) of the popover on the sample page.
-  await page.setViewportSize({ width: 900, height: 900 });
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await sleep(200);
-  const shotRect = await rectOf(page, "demo", "ཁྱེད་རང་ལ་དཔེ་ཆ་ཡོ་རེ།");
-  await dragSelect(page, shotRect);
-  s = await waitPopover(page, (st) => st.text.includes("Data CC BY-SA"));
-  await sleep(200);
-  if (s.open && s.box) {
-    mkdirSync(dirname(shotPath), { recursive: true });
-    const top = Math.max(0, Math.min(shotRect.top, s.box.y) - 24);
-    const bottom = Math.min(900, Math.max(shotRect.bottom, s.box.y + s.box.height) + 24);
-    await page.screenshot({
-      path: shotPath,
-      clip: { x: 60, y: top, width: 780, height: bottom - top },
-    });
-    console.log(`INFO  screenshot saved: ${shotPath}`);
+  // 8. Screenshot (retina) of the popover on a tidy test page. A Tibetan font (given with --font)
+  // is injected into this page only, as a page-level @font-face: the popover is in the same
+  // document, so its "Noto Serif Tibetan" font-family picks it up. The extension ships no font.
+  {
+    const shotPage = await context.newPage();
+    await shotPage.setViewportSize({ width: 900, height: 860 });
+    await context.setOffline(false); // only to load the local test page; back offline right after
+    await shotPage.goto(`${base}/screenshot.html`, { waitUntil: "load" });
+    await context.setOffline(true);
+    if (fontFile && existsSync(fontFile)) {
+      const b64 = readFileSync(fontFile).toString("base64");
+      await shotPage.addStyleTag({
+        content: `@font-face{font-family:"Noto Serif Tibetan";font-weight:400;font-style:normal;src:url(data:font/woff2;base64,${b64}) format("woff2");}`,
+      });
+    }
+    await shotPage.evaluate(() => document.fonts.ready);
+    const fontOk = await shotPage.evaluate(() =>
+      document.fonts.check('24px "Noto Serif Tibetan"', "ཡོ"),
+    );
+    if (fontFile) check("screenshot page: the Tibetan font is loaded", fontOk);
+    await shotPage.waitForTimeout(300);
+    const shotRect = await rectOf(shotPage, "shot", "ཁྱེད་རང་ལ་དཔེ་ཆ་ཡོ་རེ།");
+    await dragSelect(shotPage, shotRect, [880, 520]);
+    s = await waitPopover(shotPage, (st) => st.text.includes("Data CC BY-SA"));
+    await sleep(300);
+    check(
+      "screenshot page: popover opens inside the viewport",
+      s.open && inView(s.box, { width: 900, height: 860 }),
+      boxStr(s),
+    );
+    if (s.open && s.box) {
+      const bottom = Math.min(860, s.box.y + s.box.height + 28);
+      await shotPage.screenshot({
+        path: shotPath,
+        clip: { x: 60, y: 0, width: 780, height: bottom },
+      });
+      console.log(
+        `INFO  screenshot saved: ${shotPath}${fontFile ? "" : " (no --font: fallback glyphs)"}`,
+      );
+    }
+    await shotPage.close();
   }
+
+  await page.bringToFront();
   await page.keyboard.press("Escape");
 
   // ---- toolbar popup and settings ---------------------------------------------------------
@@ -366,6 +751,12 @@ try {
     (await pop.locator("#enabled").isChecked()) &&
       (await pop.locator("#hover").isChecked()) &&
       (await pop.locator("#modifier").inputValue()) === "alt",
+  );
+  check(
+    "popup offers Alt, Shift, Ctrl and no key for hover",
+    JSON.stringify(
+      await pop.locator("#modifier option").evaluateAll((os) => os.map((o) => o.value)),
+    ) === JSON.stringify(["alt", "shift", "ctrl", "none"]),
   );
   await pop.locator("#try").fill("ཁོང་ཡོ་རེ");
   await pop
@@ -417,6 +808,36 @@ try {
     s.text,
   );
   await page.keyboard.press("Escape");
+
+  // Hover with Shift instead of Alt.
+  await pop.locator("#modifier").selectOption("shift");
+  await sleep(400);
+  await page.bringToFront();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.mouse.click(870, 650);
+  const w3 = await rectOf(page, "word", "ཡིན་པ་རེ");
+  const cx3 = (w3.left + w3.right) / 2;
+  const cy3 = (w3.top + w3.bottom) / 2;
+  await page.mouse.move(20, 20);
+  await page.keyboard.down("Alt");
+  await page.mouse.move(cx3 - 2, cy3, { steps: 3 });
+  await page.mouse.move(cx3, cy3);
+  await sleep(500);
+  await page.keyboard.up("Alt");
+  check("with the hover key set to Shift, Alt does nothing", !(await popoverState(page)).open);
+  await page.mouse.move(20, 20);
+  await page.keyboard.down("Shift");
+  await page.mouse.move(cx3 - 2, cy3, { steps: 3 });
+  await page.mouse.move(cx3, cy3);
+  s = await waitPopover(page);
+  await page.keyboard.up("Shift");
+  check(
+    "... and holding Shift shows the word",
+    s.open && s.text.includes("yinpare"),
+    s.text.slice(0, 200),
+  );
+  await page.keyboard.press("Escape");
+  await sleep(100);
 
   // Turning the extension off silences the page.
   await pop.locator("#enabled").uncheck();
@@ -492,6 +913,7 @@ try {
   await context.close().catch(() => {});
   server.close();
   rmSync(userDataDir, { recursive: true, force: true });
+  if (updateShot) rmSync(shotDir, { recursive: true, force: true });
 }
 
 console.log(failures === 0 ? "\nE2E OK" : `\nE2E FAILED (${failures})`);

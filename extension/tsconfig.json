@@ -10,6 +10,7 @@
     "test/**/*.ts",
     "vite.config.ts",
     "vite.content.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "vite.plugins.ts"
   ]
 }

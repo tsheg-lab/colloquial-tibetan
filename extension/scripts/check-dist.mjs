@@ -2,6 +2,7 @@
 // the content script is a classic script (no import/export), and no bundle can reach the network.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -88,5 +89,11 @@ if (problems.length > 0) {
   console.error("dist check FAILED:\n - " + problems.join("\n - "));
   process.exit(1);
 }
-const kb = (statSync(join(dist, "content.js")).size / 1024).toFixed(0);
-console.log(`dist check OK (${code.length} code files, content.js ${kb} KB)`);
+// Sizes in kB = 1000 bytes with two decimals, as Vite prints them. Vite counts characters, not
+// bytes, so for a file with Tibetan text its number is smaller than the size on disk: show both.
+const kB = (n) => `${(n / 1000).toFixed(2)} kB`;
+const onDisk = Buffer.from(content, "utf8");
+console.log(
+  `dist check OK (${code.length} code files; content.js ${kB(content.length)} as Vite counts it, ` +
+    `${kB(onDisk.length)} on disk, ${kB(gzipSync(onDisk).length)} gzipped)`,
+);

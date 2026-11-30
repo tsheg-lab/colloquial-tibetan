@@ -1,23 +1,31 @@
 /**
- * Content script (classic script, bundled as one IIFE). Does nothing until the user interacts:
- * it only listens for mouseup / keyup (selection) and mousemove with Alt held (hover), and builds
- * the lookup engine on the first real use. No page scanning, no network.
+ * Content script (classic script, bundled as one IIFE). It does no work at page load beyond
+ * reading the settings and adding a few passive listeners: no page scanning, no network, and the
+ * data and the lookup engine are only parsed/built on the first Tibetan selection or hover
+ * (see data.ts and getEngine). With the extension switched off no page listener is registered.
  */
-import { wordAt } from "./hover";
+import { pickAnchor, type Box } from "./anchor";
+import { wordAcross } from "./hover";
 import { getEngine, MAX_SYLLABLES } from "./lookup";
-import { Popover, type AnchorRect } from "./popover";
+import { Popover } from "./popover";
 import { DEFAULT_SETTINGS, loadSettings, onSettingsChanged, type Settings } from "./settings";
+import { gatherRun } from "./textrun";
 import { hasTibetan } from "@colloquial-tibetan/core";
 
 const HOVER_DELAY_MS = 150;
 const KEY_DELAY_MS = 250;
 const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
+const NAV_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"]);
+const NAV_KEYS_PAGE = new Set(["PageUp", "PageDown"]);
+/** All listeners are passive (they never call preventDefault) and capture, so pages cannot hide events. */
+const OPTS = { capture: true, passive: true } as const;
 
 let settings: Settings = { ...DEFAULT_SETTINGS };
 const popover = new Popover();
 let hoverTimer: number | undefined;
 let keyTimer: number | undefined;
-let last = { x: 0, y: 0 };
+let scrollFrame: number | undefined;
+let last: { x: number; y: number } | null = null;
 let hoverKey = "";
 
 function isEditable(el: Element | null | undefined): boolean {
@@ -25,20 +33,28 @@ function isEditable(el: Element | null | undefined): boolean {
   return (el as HTMLElement).isContentEditable === true || el.closest(EDITABLE) !== null;
 }
 
+function viewport(): { width: number; height: number } {
+  const d = document.documentElement;
+  return {
+    width: d.clientWidth || window.innerWidth,
+    height: d.clientHeight || window.innerHeight,
+  };
+}
+
 function hide(): void {
   popover.hide();
-  hoverKey = "";
 }
 
 // -- selection -------------------------------------------------------------------------------
 
-function selectionAnchor(range: Range): AnchorRect {
-  const rects = range.getClientRects();
-  const r = rects.length > 0 ? (rects[rects.length - 1] as DOMRect) : range.getBoundingClientRect();
-  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+/** The visible part of the selection to point at, or null if none of it is on screen. */
+function selectionAnchor(point?: { x: number; y: number }): Box | null {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+  return pickAnchor(sel.getRangeAt(0).getClientRects(), viewport(), point);
 }
 
-function handleSelection(): void {
+function handleSelection(origin: "mouse" | "keyboard", point?: { x: number; y: number }): void {
   if (!settings.enabled) return;
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
@@ -48,21 +64,34 @@ function handleSelection(): void {
   if (!hasTibetan(text)) return;
   const result = getEngine().lookup(text, { maxSyllables: MAX_SYLLABLES });
   hoverKey = "";
-  popover.show(document, result, selectionAnchor(sel.getRangeAt(0)));
+  const anchor: Box =
+    selectionAnchor(point) ??
+    (point
+      ? { left: point.x, top: point.y, right: point.x, bottom: point.y }
+      : { left: 8, top: 8, right: 8, bottom: 8 });
+  popover.show(document, result, {
+    anchor,
+    focus: origin === "keyboard",
+    reanchor: () => selectionAnchor(),
+  });
+  setGroup("open", true);
 }
 
 function onMouseUp(e: MouseEvent): void {
-  if (popover.isInside(e.composedPath())) return;
+  if (e.button !== 0 || popover.isInside(e.composedPath())) return;
+  const point = { x: e.clientX, y: e.clientY };
   // Let the browser finish updating the selection (a click inside a selection collapses it).
-  window.setTimeout(handleSelection, 0);
+  window.setTimeout(() => handleSelection("mouse", point), 0);
 }
 
 function onKeyUp(e: KeyboardEvent): void {
-  if (e.key === "Escape") return;
-  const selecting = e.shiftKey || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a");
-  if (!selecting) return;
+  if (popover.isInside(e.composedPath())) return;
+  const key = e.key;
+  const extending = e.shiftKey && (NAV_KEYS.has(key) || NAV_KEYS_PAGE.has(key));
+  const selectAll = (e.ctrlKey || e.metaKey) && key.toLowerCase() === "a";
+  if (!extending && !selectAll) return;
   window.clearTimeout(keyTimer);
-  keyTimer = window.setTimeout(handleSelection, KEY_DELAY_MS);
+  keyTimer = window.setTimeout(() => handleSelection("keyboard"), KEY_DELAY_MS);
 }
 
 // -- hover -----------------------------------------------------------------------------------
@@ -98,33 +127,36 @@ function hoverAt(x: number, y: number): void {
   const el = document.elementFromPoint(x, y);
   if (!el || isEditable(el)) return;
   const caret = caretAt(x, y);
-  if (!caret || !hasTibetan(caret.node.data)) return;
-  if (isEditable(caret.node.parentElement)) return;
-  const engine = getEngine();
-  const word = wordAt(caret.node.data, caret.offset, (run) => engine.segmentRaw(run));
+  if (!caret || isEditable(caret.node.parentElement)) return;
+  // Cheap test first: is there Tibetan right at the caret? (Never look at a whole big node.)
+  const near = caret.node.substringData(Math.max(0, caret.offset - 1), 2);
+  if (!hasTibetan(near)) return;
+
+  // The word may continue in neighbouring inline elements (`<b>ཡོ</b>་རེ`): gather a bounded run.
+  const run = gatherRun(caret.node, caret.offset);
+  const engine = getEngine(); // first Tibetan hover on this page: data is parsed here
+  const word = wordAcross(run.pieces, run.index, caret.offset, (r) => engine.segmentRaw(r));
   if (!word) return;
 
   // The caret position snaps to the nearest character even in empty space: check the pointer is
   // really over the word.
   const range = document.createRange();
-  range.setStart(caret.node, word.start);
-  range.setEnd(caret.node, word.end);
-  const rects = Array.from(range.getClientRects());
-  const over = rects.find(
+  range.setStart(word.from.node, word.from.offset);
+  range.setEnd(word.to.node, word.to.offset);
+  const over = Array.from(range.getClientRects()).find(
     (r) => x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2,
   );
   if (!over) return;
 
-  const key = `${word.start}:${word.end}:${word.text}`;
+  const key = `${word.text}@${Math.round(over.left)},${Math.round(over.top)}`;
   if (key === hoverKey && popover.isOpen) return;
   const result = engine.lookup(word.text, { maxSyllables: MAX_SYLLABLES });
   hoverKey = key;
   popover.show(document, result, {
-    left: over.left,
-    top: over.top,
-    right: over.right,
-    bottom: over.bottom,
+    anchor: { left: over.left, top: over.top, right: over.right, bottom: over.bottom },
+    reanchor: () => pickAnchor(range.getClientRects(), viewport()),
   });
+  setGroup("open", true);
 }
 
 function scheduleHover(x: number, y: number): void {
@@ -132,13 +164,25 @@ function scheduleHover(x: number, y: number): void {
   hoverTimer = window.setTimeout(() => hoverAt(x, y), HOVER_DELAY_MS);
 }
 
-function hoverAllowed(altKey: boolean): boolean {
-  return settings.enabled && settings.hover && (settings.hoverModifier === "none" || altKey);
+const MODIFIER_KEY = { alt: "Alt", shift: "Shift", ctrl: "Control" } as const;
+
+function hoverAllowed(e: { altKey: boolean; shiftKey: boolean; ctrlKey: boolean }): boolean {
+  if (!settings.enabled || !settings.hover) return false;
+  switch (settings.hoverModifier) {
+    case "none":
+      return true;
+    case "alt":
+      return e.altKey;
+    case "shift":
+      return e.shiftKey;
+    case "ctrl":
+      return e.ctrlKey;
+  }
 }
 
 function onMouseMove(e: MouseEvent): void {
   last = { x: e.clientX, y: e.clientY };
-  if (!hoverAllowed(e.altKey)) return;
+  if (!hoverAllowed(e)) return;
   if (popover.isInside(e.composedPath())) {
     window.clearTimeout(hoverTimer);
     return;
@@ -146,41 +190,87 @@ function onMouseMove(e: MouseEvent): void {
   scheduleHover(e.clientX, e.clientY);
 }
 
-// -- dismissing ------------------------------------------------------------------------------
+// -- dismissing and following ----------------------------------------------------------------
 
 function onKeyDown(e: KeyboardEvent): void {
   if (e.key === "Escape" && popover.isOpen) {
     hide();
     return;
   }
-  // Alt pressed while the pointer rests on a word: no mouse movement is needed.
-  if (e.key === "Alt" && !e.repeat && hoverAllowed(true)) scheduleHover(last.x, last.y);
+  // The hover key pressed while the pointer rests on a word: no mouse movement is needed.
+  const mod = settings.hoverModifier;
+  if (
+    last &&
+    settings.hover &&
+    mod !== "none" &&
+    e.key === MODIFIER_KEY[mod] &&
+    !e.repeat &&
+    !isEditable(document.activeElement)
+  ) {
+    scheduleHover(last.x, last.y);
+  }
 }
 
 function onMouseDown(e: MouseEvent): void {
   if (popover.isOpen && !popover.isInside(e.composedPath())) hide();
 }
 
-function onScroll(e: Event): void {
-  if (popover.isOpen && !popover.isInside(e.composedPath())) hide();
-}
-
-// -- start -----------------------------------------------------------------------------------
-
-function start(): void {
-  document.addEventListener("mouseup", onMouseUp, true);
-  document.addEventListener("mousedown", onMouseDown, true);
-  document.addEventListener("keydown", onKeyDown, true);
-  document.addEventListener("keyup", onKeyUp, true);
-  document.addEventListener("mousemove", onMouseMove, { capture: true, passive: true });
-  window.addEventListener("scroll", onScroll, { capture: true, passive: true });
-  void loadSettings().then((s) => {
-    settings = s;
-  });
-  onSettingsChanged((s) => {
-    settings = s;
-    if (!s.enabled) hide();
+/** The text moved (scroll, resize): follow it, or close if it left the screen. */
+function onViewportChange(e: Event): void {
+  if (!popover.isOpen || popover.isInside(e.composedPath())) return;
+  if (scrollFrame !== undefined) return;
+  scrollFrame = window.requestAnimationFrame(() => {
+    scrollFrame = undefined;
+    popover.reposition(document);
   });
 }
 
-start();
+popover.onClose = () => {
+  hoverKey = "";
+  setGroup("open", false);
+};
+
+// -- listeners: only what is needed right now -------------------------------------------------
+
+type Group = "base" | "hover" | "open";
+const groups: Record<Group, { target: EventTarget; type: string; fn: (e: never) => void }[]> = {
+  // Selection, dismissing and the hover key: whenever the extension is enabled.
+  base: [
+    { target: document, type: "mouseup", fn: onMouseUp },
+    { target: document, type: "keydown", fn: onKeyDown },
+    { target: document, type: "keyup", fn: onKeyUp },
+  ],
+  // Pointer tracking: only while hover is on.
+  hover: [{ target: document, type: "mousemove", fn: onMouseMove }],
+  // Only while a popover is open.
+  open: [
+    { target: document, type: "mousedown", fn: onMouseDown },
+    { target: window, type: "scroll", fn: onViewportChange },
+    { target: window, type: "resize", fn: onViewportChange },
+  ],
+};
+const active: Record<Group, boolean> = { base: false, hover: false, open: false };
+
+function setGroup(group: Group, on: boolean): void {
+  if (active[group] === on) return;
+  active[group] = on;
+  for (const l of groups[group]) {
+    if (on) l.target.addEventListener(l.type, l.fn as EventListener, OPTS);
+    else l.target.removeEventListener(l.type, l.fn as EventListener, OPTS);
+  }
+}
+
+function applySettings(s: Settings): void {
+  settings = s;
+  setGroup("base", s.enabled);
+  setGroup("hover", s.enabled && s.hover);
+  if (!s.enabled) {
+    hide();
+    window.clearTimeout(hoverTimer);
+    window.clearTimeout(keyTimer);
+  }
+  if (!s.hover) window.clearTimeout(hoverTimer);
+}
+
+void loadSettings().then(applySettings);
+onSettingsChanged(applySettings);

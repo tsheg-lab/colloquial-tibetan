@@ -29,7 +29,7 @@ import {
   type Tone,
   type VariantRow,
 } from "@colloquial-tibetan/core";
-import { lexicon, sources, variants } from "@colloquial-tibetan/core/data";
+import { loadBundledData } from "./data";
 
 /** Longest selection handled, in Tibetan syllables. The rest is cut and the result says so. */
 export const MAX_SYLLABLES = 200;
@@ -347,8 +347,11 @@ export function createLookupEngine(data: LookupData): LookupEngine {
 
 let shared: LookupEngine | undefined;
 
-/** The one engine per page / popup, built on first use from the bundled data. */
+/**
+ * The one engine per page / popup. Nothing is parsed or built until the first call, which happens
+ * on the first Tibetan selection or hover (the bundled data stays an unparsed string until then).
+ */
 export function getEngine(): LookupEngine {
-  shared ??= createLookupEngine({ variants, lexicon, sources });
+  shared ??= createLookupEngine(loadBundledData());
   return shared;
 }
