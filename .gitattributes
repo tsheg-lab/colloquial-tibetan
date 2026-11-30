@@ -2,3 +2,4 @@
 *.tsv text eol=lf
 *.png binary
 *.gif binary
+annotator/annotator.html linguist-generated=true -diff

@@ -6,19 +6,22 @@ import {
   CONSENT_LINE,
   g2pWord,
   annotationsToLexicon,
+  pronunciationProblem,
 } from "@colloquial-tibetan/core";
 import { sources } from "@colloquial-tibetan/core/data";
+import { normalize } from "@colloquial-tibetan/core/default";
 import { proposalFor } from "../src/proposal";
+import { builtinWords, wordsFromText } from "../src/words";
 import {
   STORAGE_KEY,
   browserStorage,
   buildExport,
   checkCorrection,
+  checkNote,
   clearSavedSession,
   emptySession,
   exportFileName,
   loadSession,
-  nextUnreviewed,
   progress,
   recordReview,
   reviveSession,
@@ -173,18 +176,6 @@ describe("progress and navigation", () => {
     expect(progress(s).skipped).toBe(1);
   });
 
-  it("nextUnreviewed wraps and returns -1 when done", () => {
-    const s = sampleSession();
-    review(s, "ཆུ་བོ", "right");
-    expect(nextUnreviewed(s, 0)).toBe(2);
-    review(s, "ཡོད་རེད", "right");
-    expect(nextUnreviewed(s, 2)).toBe(3);
-    review(s, "ཨ་མདོ", "skip");
-    expect(nextUnreviewed(s, 3)).toBe(0);
-    review(s, "ཆོས", "right");
-    expect(nextUnreviewed(s, 0)).toBe(-1);
-  });
-
   it("setWords clamps the index", () => {
     const s = sampleSession();
     s.index = 3;
@@ -216,6 +207,34 @@ describe("checkCorrection", () => {
     const c = checkCorrection({ thl: "chuwo", tones: [], note: "" }, proposed);
     expect(c.ok).toBe(false);
     expect(c.error).toMatch(/tones/);
+  });
+
+  it.each(["ཆུབོ", "чуво", "-'-", "Chuwo", "chu-wo", "chu1", "'chuwo", "chuwo'"])(
+    "rejects THL %s (only lowercase Latin letters, ö, ü and inner apostrophes)",
+    (thl) => {
+      expect(checkCorrection({ thl, tones: ["H"], note: "" }, proposed).ok).toBe(false);
+    },
+  );
+
+  it("rejects more than 12 tones", () => {
+    const tones = Array(13).fill("H") as ("H" | "L")[];
+    expect(checkCorrection({ thl: "chuwo", tones, note: "" }, proposed).ok).toBe(false);
+  });
+
+  it("turns typographic apostrophes into plain ones and composes ö", () => {
+    const c = checkCorrection({ thl: "ka\u2019ngyur cho\u0308", tones: ["H"], note: "" }, proposed);
+    expect(c.ok).toBe(true);
+    expect(c.pronunciation.thl).toBe("ka'ngyurchö");
+  });
+
+  it("rejects notes with an email address or a phone number (they are published)", () => {
+    for (const note of ["jane@example.com", "call +49 171 234 5678"]) {
+      const c = checkCorrection({ thl: "chuwo", tones: ["H"], note }, proposed);
+      expect(c.ok).toBe(false);
+      expect(c.error).toMatch(/note/);
+    }
+    expect(checkNote("said quickly")).toBeNull();
+    expect(checkNote("mail a@b.co")).toMatch(/email/);
   });
 
   it("accepts THL diacritics and apostrophes", () => {
@@ -299,6 +318,71 @@ describe("buildExport", () => {
   it("file names carry the date", () => {
     expect(exportFileName("json", now)).toBe("colloquial-tibetan-annotations-2026-11-30.json");
     expect(exportFileName("csv", now)).toBe("colloquial-tibetan-annotations-2026-11-30.csv");
+  });
+});
+
+describe("export of the built-in list", () => {
+  it("every exported word passes the strict import checks, from JSON and CSV", () => {
+    const s = emptySession();
+    setWords(s, builtinWords());
+    for (const w of s.words) {
+      const g = proposalFor(w.word);
+      recordReview(s, w.word, {
+        verdict: pronunciationProblem({ thl: g.thl, tones: g.tones }) ? "skip" : "right",
+        proposed: { thl: g.thl, tones: g.tones },
+        corrected: null,
+        note: "",
+      });
+    }
+    const f = buildExport(s, "annotator 0.1.0", new Date());
+    expect(f.items.length).toBe(s.words.length);
+    const opts = { normalize };
+    expect(parseAnnotationFile(toJson(f), opts).items).toHaveLength(f.items.length);
+    expect(parseAnnotationFile(toCsv(f), opts).items).toHaveLength(f.items.length);
+  });
+
+  it("a word typed as a variant is reviewed and exported as its standard form", () => {
+    const s = emptySession();
+    setWords(s, wordsFromText("ཡོ་རེ"));
+    const w = s.words[0];
+    expect(w).toEqual({ word: "ཡོད་རེད", input: "ཡོ་རེ" });
+    const g = proposalFor((w as { word: string }).word);
+    recordReview(s, "ཡོད་རེད", {
+      verdict: "right",
+      proposed: { thl: g.thl, tones: g.tones },
+      corrected: null,
+      note: "",
+    });
+    const f = buildExport(s, "t", new Date());
+    expect(f.items[0]?.word).toBe("ཡོད་རེད");
+    expect(f.items[0]?.input).toBe("ཡོ་རེ");
+    expect(parseAnnotationFile(toJson(f), { normalize }).items).toHaveLength(1);
+  });
+});
+
+describe("reviveSession: word keys", () => {
+  it("re-keys saved words that are not in standard form and moves their reviews", () => {
+    const g = proposalFor("ཡོད་རེད");
+    const review = {
+      verdict: "right",
+      proposed: { thl: g.thl, tones: g.tones },
+      corrected: null,
+      note: "",
+      reviewed_at: "2026-11-30T10:00:00.000Z",
+    };
+    const s = reviveSession({
+      version: 1,
+      words: [{ word: "ཡོ་རེ" }, { word: "ཆོས་།" }, { word: "hello" }, { word: "abcཆུ" }],
+      reviews: { "ཡོ་རེ": review },
+      index: 0,
+      reviewer: "",
+      nativeSpeaker: false,
+    });
+    expect(s?.words).toEqual([
+      { word: "ཡོད་རེད", input: "ཡོ་རེ" },
+      { word: "ཆོས", input: "ཆོས་།" },
+    ]);
+    expect(Object.keys(s?.reviews ?? {})).toEqual(["ཡོད་རེད"]);
   });
 });
 

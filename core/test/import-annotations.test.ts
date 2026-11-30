@@ -26,6 +26,7 @@ import {
 } from "../src/index.js";
 import {
   DEFAULT_LEXICON_DIR,
+  MAX_FILE_BYTES,
   formatReport,
   importAnnotationFiles,
   lexiconPath,
@@ -147,15 +148,15 @@ describe("importAnnotationFiles", () => {
     expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(before);
   });
 
-  it("creates the lexicon file for a new dialect and keeps dialects separate", () => {
+  it("rejects a dialect the lexicon does not support and writes nothing", () => {
     const dir = tempLexicon("dialect");
     const file = parseAnnotationFile(readFileSync(fixture, "utf8"));
     const amdoPath = join(tmp, "amdo.json");
     writeFileSync(amdoPath, toJson({ ...file, dialect: "amdo" }));
     const res = importAnnotationFiles([amdoPath], { lexiconDir: dir });
-    expect(res.ok).toBe(true);
-    expect(existsSync(lexiconPath(dir, "amdo"))).toBe(true);
-    expect(readFileSync(lexiconPath(dir, "amdo"), "utf8")).toContain('"id":"amdo-000001"');
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/dialect must be one of: lhasa/);
+    expect(existsSync(lexiconPath(dir, "amdo"))).toBe(false);
     expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(readFileSync(realLexicon, "utf8"));
   });
 
@@ -212,6 +213,89 @@ describe("importAnnotationFiles", () => {
     expect(res.files[1]?.error).toMatch(/consent/);
     expect(res.files[2]?.error).toMatch(/cannot read/);
     expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(readFileSync(realLexicon, "utf8"));
+  });
+});
+
+describe("importAnnotationFiles: review round 1", () => {
+  const base = () => JSON.parse(readFileSync(fixture, "utf8")) as Record<string, unknown>;
+  const write = (name: string, obj: unknown): string => {
+    const p = join(tmp, name);
+    writeFileSync(p, typeof obj === "string" ? obj : JSON.stringify(obj));
+    return p;
+  };
+  const withFirstItem = (patch: Record<string, unknown>): Record<string, unknown> => {
+    const o = base();
+    const items = o.items as Record<string, unknown>[];
+    items[0] = { ...items[0], ...patch };
+    return o;
+  };
+
+  it("rejects a variant spelling as word, naming the normalized form, and writes nothing", () => {
+    const dir = tempLexicon("variant");
+    const path = write("variant.json", withFirstItem({ word: "ཡོ་རེ" }));
+    const res = importAnnotationFiles([path], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toContain('the normalized form is "ཡོད་རེད"');
+    expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(readFileSync(realLexicon, "utf8"));
+  });
+
+  it("rejects Latin mixed into a word instead of cleaning it up", () => {
+    const dir = tempLexicon("mixed");
+    const path = write("mixed.json", withFirstItem({ word: "abcཆུ xyz" }));
+    const res = importAnnotationFiles([path], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/items\[0\]\.word.*pure Tibetan/);
+  });
+
+  it("rejects a Tibetan-script THL, an email in a note, and a duplicate CSV key", () => {
+    const dir = tempLexicon("bad-bits");
+    const wrong = write(
+      "thl.json",
+      withFirstItem({ verdict: "wrong", corrected: { thl: "ཆུབོ", tones: ["H"] } }),
+    );
+    const mail = write("mail.json", withFirstItem({ note: "jane@example.com" }));
+    const csv = toCsv(parseAnnotationFile(readFileSync(fixture, "utf8"))).replace(
+      "native_speaker: false;",
+      "native_speaker: false; native_speaker: true;",
+    );
+    const dup = write("dup.csv", csv);
+    const res = importAnnotationFiles([wrong, mail, dup], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/corrected\.thl/);
+    expect(res.files[1]?.error).toMatch(/email address/);
+    expect(res.files[2]?.error).toMatch(/duplicate metadata key/);
+  });
+
+  it("rejects a file that is too large before reading it", () => {
+    const big = join(tmp, "big.json");
+    writeFileSync(big, Buffer.alloc(MAX_FILE_BYTES + 1, 32));
+    const res = importAnnotationFiles([big], { lexiconDir: tempLexicon("big") });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/too large/);
+  });
+
+  it("the report warns prominently about a native-speaker claim, with counts", () => {
+    const dir = tempLexicon("claim");
+    const path = write("claim.json", { ...base(), native_speaker: true, reviewer: "some-handle" });
+    const res = importAnnotationFiles([path], { lexiconDir: dir, dryRun: true });
+    const text = formatReport(res.files[0] as never, true);
+    expect(text).toContain(
+      "WARNING: This file claims native-speaker review by 'some-handle'. Before committing, confirm the handle matches the GitHub author of the PR/issue.",
+    );
+    const verified = res.files[0]?.report?.verified as number;
+    expect(verified).toBeGreaterThan(0);
+    expect(text).toContain(`${verified} entries would become native-verified`);
+    // The warning appears once, not again among the plain warnings.
+    expect(text.match(/claims native-speaker review/g)).toHaveLength(1);
+    expect(formatReport(res.files[0] as never)).toContain("entries become native-verified");
+  });
+
+  it("the report has no claim warning for a non-native file", () => {
+    const res = importAnnotationFiles([fixture], {
+      lexiconDir: tempLexicon("noclaim"),
+      dryRun: true,
+    });
+    expect(formatReport(res.files[0] as never, true)).not.toMatch(/WARNING|claims/);
   });
 });
 

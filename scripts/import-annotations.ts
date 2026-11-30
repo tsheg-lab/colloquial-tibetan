@@ -11,22 +11,27 @@
  * Data honesty: entries become native-verified only as decided by `annotationsToLexicon`
  * (native_speaker true + reviewer handle + right/corrected verdict). See core/src/annotations.ts.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   AnnotationError,
   annotationsToLexicon,
+  nativeClaimWarning,
   parseAnnotationFile,
   type ImportReport,
   type LexiconEntry,
   type SourceInfo,
 } from "../core/src/index.js";
+import { normalize } from "../core/src/default.js";
 import { loadLexiconFile, loadSources } from "./build-data.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_LEXICON_DIR = join(root, "data/lexicon");
+
+/** Largest annotation file the import reads; real exports are a few hundred kilobytes. */
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 export interface ImportOptions {
   /** Directory with <dialect>.jsonl files. Default: data/lexicon. */
@@ -75,6 +80,16 @@ export function importAnnotationFiles(files: string[], opts: ImportOptions = {})
   for (const file of files) {
     let text: string;
     try {
+      const size = statSync(file).size;
+      if (size > MAX_FILE_BYTES) {
+        results.push({
+          file,
+          ok: false,
+          error: `file is too large (${size} bytes; the limit is ${MAX_FILE_BYTES})`,
+        });
+        ok = false;
+        continue;
+      }
       text = readFileSync(file, "utf8");
     } catch (e) {
       results.push({ file, ok: false, error: `cannot read file: ${(e as Error).message}` });
@@ -83,7 +98,7 @@ export function importAnnotationFiles(files: string[], opts: ImportOptions = {})
     }
     let parsed;
     try {
-      parsed = parseAnnotationFile(text);
+      parsed = parseAnnotationFile(text, { normalize });
     } catch (e) {
       const msg = e instanceof AnnotationError ? e.message : (e as Error).message;
       results.push({ file, ok: false, error: msg });
@@ -124,7 +139,7 @@ export function importAnnotationFiles(files: string[], opts: ImportOptions = {})
   return { ok, files: results, written };
 }
 
-export function formatReport(r: FileResult): string {
+export function formatReport(r: FileResult, dryRun = false): string {
   const name = basename(r.file);
   if (!r.report) return `${name}: INVALID\n  ${r.error}`;
   const rep = r.report;
@@ -135,7 +150,20 @@ export function formatReport(r: FileResult): string {
       `conflicts ${rep.conflicts.length}, skipped ${rep.skipped.length}; ` +
       `native-verified ${rep.verified}`,
   ];
-  for (const w of rep.warnings) lines.push(`  warning: ${w}`);
+  const claimed = r.nativeSpeaker === true && Boolean(r.reviewer);
+  const claimWarning = claimed ? nativeClaimWarning(r.reviewer as string) : "";
+  if (claimed) {
+    const added = rep.added.filter((x) => x.status === "native-verified").length;
+    const upgraded = rep.updated.filter((x) => x.status === "native-verified").length;
+    lines.push(
+      "  " + "!".repeat(70),
+      `  WARNING: ${claimWarning}`,
+      `  ${rep.verified} ${rep.verified === 1 ? "entry" : "entries"} ${dryRun ? "would become" : "become"} native-verified ` +
+        `(${added} added, ${upgraded} updated).`,
+      "  " + "!".repeat(70),
+    );
+  }
+  for (const w of rep.warnings) if (w !== claimWarning) lines.push(`  warning: ${w}`);
   for (const c of rep.conflicts) lines.push(`  conflict ${c.word} [${c.id}]: ${c.message}`);
   for (const s of rep.skipped.filter((s) => s.message !== "verdict skip")) {
     lines.push(`  skipped ${s.word}: ${s.message}`);
@@ -167,7 +195,7 @@ function main(argv: string[]): number {
     return 2;
   }
   const result = importAnnotationFiles(files, { dryRun, ...(lexiconDir ? { lexiconDir } : {}) });
-  for (const f of result.files) console.log(formatReport(f));
+  for (const f of result.files) console.log(formatReport(f, dryRun));
   if (!result.ok) {
     console.error("Import failed; nothing was written.");
     return 1;

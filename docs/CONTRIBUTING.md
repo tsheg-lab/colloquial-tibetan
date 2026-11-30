@@ -4,10 +4,22 @@ Thank you for helping. There are three ways to contribute.
 
 ## 1. Review pronunciations (native speakers)
 
-Use the annotator (see `annotator/README.md`). Export your annotations and either open a pull
-request adding the exported file under `data/contributions/`, or attach it to a
-"Lexicon contribution" GitHub issue. By submitting you agree that your annotations are released
-under CC BY-SA 4.0.
+The whole flow, with nothing to install:
+
+1. **Annotator.** Download `annotator/annotator.html` from the repository ("Download raw file" on
+   GitHub) and double-click it. Review words, correct the pronunciations that are wrong. In
+   Settings, enter a handle (use your GitHub username if you are a native speaker, so
+   maintainers can check it) and tick "I am a native speaker of Lhasa Tibetan" only if that is
+   true. Notes are published with the lexicon: no personal information.
+2. **Export.** On the Export screen tick the consent line "My annotations are released under
+   CC BY-SA 4.0." (the buttons stay disabled until you do), then export JSON or CSV. Do not edit
+   the file by hand.
+3. **Send it.** Either open a pull request adding the file under `data/contributions/` (see
+   [its README](../data/contributions/README.md)), or attach it to a "Lexicon contribution"
+   GitHub issue. By submitting you agree that your annotations are released under CC BY-SA 4.0.
+4. **Maintainers import it** with `pnpm lexicon:import <file>` (try `--dry-run` first), after
+   checking that the reviewer handle of a native-speaker claim matches the GitHub author of the
+   PR or issue. Only a native speaker's review with a handle makes an entry `native-verified`.
 
 ## 2. Improve the orthography table
 
@@ -22,8 +34,11 @@ pnpm install
 ```
 
 ```bash
-pnpm data:build && pnpm lint && pnpm typecheck && pnpm test
+pnpm data:build && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
+
+If you change `annotator/` or `core/`, also run `pnpm annotator:release` and commit the updated
+`annotator/annotator.html`; CI runs `pnpm annotator:check` and fails if it is stale.
 
 Open a pull request against `main`. CI must be green.
 

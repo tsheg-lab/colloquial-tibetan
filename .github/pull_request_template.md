@@ -18,4 +18,6 @@
 ### Contributions of annotation files
 
 - [ ] The file comes from the annotator and still contains the consent line "My annotations are released under CC BY-SA 4.0."
-- [ ] The file contains no personal data beyond an optional reviewer handle.
+- [ ] The file contains no personal data beyond an optional reviewer handle (notes are published with the lexicon: no names, email addresses or phone numbers).
+- [ ] If the file says `native_speaker: true`: the reviewer handle matches the GitHub author of this PR (or of the issue it came from). The import report shows a warning to check this.
+- [ ] If this changes `annotator/` or `core/`: `annotator/annotator.html` was rebuilt (`pnpm annotator:release`).

@@ -81,10 +81,28 @@ export class AnnotationError extends Error {
 // ---------------------------------------------------------------------------------------------
 
 const MAX_ITEMS = 100_000;
-const MAX_TONES = 16;
+/** Most tones (spoken syllables) of a pronunciation that can enter the lexicon. */
+export const MAX_TONES = 12;
+/** Looser bound for the machine proposal of a verdict that does not use it. */
+const MAX_PROPOSED_TONES = 32;
 const MAX_NOTE = 2000;
-/** THL letters (with diacritics), apostrophe and hyphen. No spaces, digits or "?". */
-const THL_RE = /^[\p{L}\p{M}'’-]+$/u;
+/** The dialects the tool and the lexicon support. v1 is Lhasa only. */
+export const SUPPORTED_DIALECTS: readonly string[] = ["lhasa"];
+/**
+ * THL as the lexicon accepts it: lowercase Latin letters a-z and ö, ü (NFC), written as one word.
+ * An apostrophe is allowed between letters. No spaces, digits, hyphens or other scripts.
+ */
+const THL_RE = /^[a-zöü]+(?:'[a-zöü]+)*$/;
+/** A word the import accepts: Tibetan block characters only, no whitespace. */
+const PURE_TIBETAN_RE = /^[\u0F00-\u0FFF]+$/;
+const EMAIL_RE = /[^\s@<>()]+@[^\s@<>()]+\.[^\s@<>()]+/;
+const PHONE_RE = /\d(?:[\s().-]?\d){6,}/;
+const ISO_DATE_RE =
+  /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
+/** A CSV field that spreadsheets may run as a formula (OWASP "CSV injection"). */
+const FORMULA_START_RE = /^[=+\-@\t\r]/;
+/** What `escapeCsvField` escapes: the trigger characters, also behind apostrophes. */
+const NEEDS_ESCAPE_RE = /^'*[=+\-@\t\r]/;
 
 // eslint-disable-next-line no-control-regex
 const HANDLE_JUNK = /[\s;,"'<>\u0000-\u001f\u007f]+/g;
@@ -118,10 +136,80 @@ export function samePronunciation(a: AnnotationPronunciation, b: AnnotationPronu
   return a.thl === b.thl && tonesToString(a.tones) === tonesToString(b.tones);
 }
 
+/** Explains why a THL string cannot go into the lexicon; null if it can. */
+export function thlProblem(thl: string): string | null {
+  if (thl === "") return "THL must not be empty";
+  if (!THL_RE.test(thl)) {
+    return `THL "${thl}" must use only lowercase Latin letters a-z, ö and ü (as one word, no spaces, digits or other scripts); an apostrophe is allowed between letters`;
+  }
+  return null;
+}
+
 /** Explains why a pronunciation cannot go into the lexicon; null if it can. */
 export function pronunciationProblem(p: AnnotationPronunciation): string | null {
-  if (!THL_RE.test(p.thl)) return `THL "${p.thl}" must be letters only (no spaces, digits or "?")`;
+  const thl = thlProblem(p.thl);
+  if (thl) return thl;
   if (p.tones.length === 0) return "no tones";
+  if (p.tones.length > MAX_TONES) return `at most ${MAX_TONES} tones`;
+  if (p.tones.some((t) => t !== "H" && t !== "L")) return "tones must be H or L";
+  return null;
+}
+
+/**
+ * Explains why `word` cannot be a lexicon key; null if it can. A word is pure Tibetan script
+ * (no spaces, Latin letters or digits), in canonical form (NFC, one tsheg between syllables, no
+ * trailing tsheg or shad) and, if `normalize` is given, already in standard spelling.
+ */
+export function wordProblem(word: string, normalize?: (text: string) => string): string | null {
+  if (word === "") return "must be Tibetan text";
+  if (!PURE_TIBETAN_RE.test(word)) {
+    return "must be pure Tibetan script (no spaces, Latin letters, digits or other characters)";
+  }
+  const canonical = canonicalWord(word);
+  if (canonical === "") return "must contain Tibetan letters";
+  if (canonical !== word) {
+    return `is not in canonical form (NFC, one tsheg between syllables, no trailing tsheg or shad); the canonical form is "${canonical}"`;
+  }
+  if (normalize) {
+    const standard = normalize(word);
+    if (standard !== word) {
+      return `is not in standard spelling; the normalized form is "${standard}"`;
+    }
+  }
+  return null;
+}
+
+/** Explains why a note cannot be published (personal data); null if it can. */
+export function noteProblem(note: string): string | null {
+  if (EMAIL_RE.test(note)) return "contains an email address; notes are published, so remove it";
+  if (PHONE_RE.test(note.replace(/\b\d{4}-\d{2}-\d{2}\b/g, ""))) {
+    return "contains a phone-number-like number; notes are published, so remove it";
+  }
+  return null;
+}
+
+/** The warning the import report prints for a file that claims native-speaker review. */
+export function nativeClaimWarning(handle: string): string {
+  return `This file claims native-speaker review by '${handle}'. Before committing, confirm the handle matches the GitHub author of the PR/issue.`;
+}
+
+/** Explains why `at` is not a valid, non-future ISO 8601 date or timestamp; null if it is. */
+export function isoDateProblem(at: unknown, now: Date = new Date()): string | null {
+  if (typeof at !== "string") return "must be an ISO 8601 date or timestamp";
+  const m = ISO_DATE_RE.exec(at);
+  if (!m) return "must be an ISO 8601 date (YYYY-MM-DD) or timestamp (YYYY-MM-DDTHH:MM:SSZ)";
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) {
+    return "is not a real calendar date";
+  }
+  if (m[4] !== undefined && (Number(m[4]) > 23 || Number(m[5]) > 59 || Number(m[6] ?? 0) > 59)) {
+    return "has an invalid time";
+  }
+  const time = Date.parse(at);
+  if (Number.isNaN(time)) return "must be an ISO 8601 date or timestamp";
+  // One day of slack for time zones.
+  if (time > now.getTime() + 24 * 3600 * 1000) return "is in the future";
   return null;
 }
 
@@ -131,6 +219,20 @@ export function pronunciationProblem(p: AnnotationPronunciation): string | null 
 
 function csvField(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+/**
+ * Guard a field against spreadsheet formula injection (OWASP): a field that starts with
+ * `=`, `+`, `-`, `@`, tab or CR gets a leading apostrophe. A field that already starts with
+ * apostrophes before such a character gets one more, so `unescapeCsvField` can undo it exactly.
+ */
+export function escapeCsvField(value: string): string {
+  return NEEDS_ESCAPE_RE.test(value) ? `'${value}` : value;
+}
+
+/** Inverse of `escapeCsvField`. */
+export function unescapeCsvField(value: string): string {
+  return NEEDS_ESCAPE_RE.test(value) && value.startsWith("'") ? value.slice(1) : value;
 }
 
 /** RFC 4180 style: fields with comma, quote or line break are quoted; rows end with LF. */
@@ -269,17 +371,19 @@ export function toCsv(file: AnnotationFile): string {
     .join("; ");
   const rows: string[][] = [[...CSV_COLUMNS]];
   for (const it of file.items) {
-    rows.push([
-      it.word,
-      it.input ?? "",
-      it.proposed.thl,
-      tonesToString(it.proposed.tones),
-      it.verdict,
-      it.corrected?.thl ?? "",
-      it.corrected ? tonesToString(it.corrected.tones) : "",
-      it.note,
-      it.reviewed_at,
-    ]);
+    rows.push(
+      [
+        it.word,
+        it.input ?? "",
+        it.proposed.thl,
+        tonesToString(it.proposed.tones),
+        it.verdict,
+        it.corrected?.thl ?? "",
+        it.corrected ? tonesToString(it.corrected.tones) : "",
+        it.note,
+        it.reviewed_at,
+      ].map(escapeCsvField),
+    );
   }
   return `# ${meta}\n${formatCsvRows(rows)}`;
 }
@@ -290,59 +394,104 @@ export function toCsv(file: AnnotationFile): string {
 
 type Raw = Record<string, unknown>;
 
+export interface ParseOptions {
+  /**
+   * Maps text to its standard spelling, normally `normalize` of `@colloquial-tibetan/core/default`.
+   * When given, every `word` must already equal its normalized form. It is an option so that this
+   * module does not depend on the generated variant table.
+   */
+  normalize?: (text: string) => string;
+  /** The current time, for the "not in the future" check of dates. Default: now. */
+  now?: Date;
+}
+
 function isObject(v: unknown): v is Raw {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+/**
+ * Check one pronunciation. `strict` pronunciations can enter the lexicon (a correction, or the
+ * proposal of a "right" verdict), so THL and tones must be valid; a proposal that nobody used
+ * only has to be well-formed.
+ */
 function checkPronunciation(
   v: unknown,
   where: string,
   issues: string[],
+  strict: boolean,
 ): AnnotationPronunciation | null {
   if (!isObject(v)) {
     issues.push(`${where}: must be an object with thl and tones`);
     return null;
   }
   let ok = true;
-  const thl = typeof v.thl === "string" ? v.thl.normalize("NFC").trim() : "";
-  if (thl === "" || thl.length > 100) {
-    issues.push(`${where}.thl: must be a non-empty string (at most 100 characters)`);
-    ok = false;
-  }
+  const thl = typeof v.thl === "string" ? v.thl.normalize("NFC") : "";
   const tones = v.tones;
-  if (
-    !Array.isArray(tones) ||
-    tones.length > MAX_TONES ||
-    tones.some((t) => t !== "H" && t !== "L")
-  ) {
-    issues.push(`${where}.tones: must be an array of "H" or "L" (at most ${MAX_TONES})`);
-    ok = false;
+  if (strict) {
+    const problem = thlProblem(thl);
+    if (problem) {
+      issues.push(`${where}.thl: ${problem}`);
+      ok = false;
+    }
+    if (!Array.isArray(tones) || tones.length < 1 || tones.length > MAX_TONES) {
+      issues.push(`${where}.tones: must be an array of 1 to ${MAX_TONES} tones`);
+      ok = false;
+    } else if (tones.some((t) => t !== "H" && t !== "L")) {
+      issues.push(`${where}.tones: every tone must be "H" or "L"`);
+      ok = false;
+    }
+  } else {
+    if (thl === "" || thl.length > 100) {
+      issues.push(`${where}.thl: must be a non-empty string (at most 100 characters)`);
+      ok = false;
+    }
+    if (
+      !Array.isArray(tones) ||
+      tones.length > MAX_PROPOSED_TONES ||
+      tones.some((t) => t !== "H" && t !== "L")
+    ) {
+      issues.push(`${where}.tones: must be an array of "H" or "L" (at most ${MAX_PROPOSED_TONES})`);
+      ok = false;
+    }
   }
   return ok ? { thl, tones: [...(tones as Tone[])] } : null;
 }
 
-function checkItem(v: unknown, n: number, issues: string[]): AnnotationItem | null {
+function checkItem(
+  v: unknown,
+  n: number,
+  issues: string[],
+  opts: ParseOptions,
+  now: Date,
+): AnnotationItem | null {
   const where = `items[${n}]`;
   const before = issues.length;
   if (!isObject(v)) {
     issues.push(`${where}: must be an object`);
     return null;
   }
-  const word = typeof v.word === "string" ? canonicalWord(v.word) : "";
-  if (word === "") issues.push(`${where}.word: must be Tibetan text`);
+  // The word is a lexicon key: it is never silently cleaned up, only accepted or rejected.
+  const word = typeof v.word === "string" ? v.word : "";
+  const wp = wordProblem(word, opts.normalize);
+  if (wp) issues.push(`${where}.word: "${word}" ${wp}`);
   let input: string | undefined;
   if (v.input !== undefined && v.input !== null && v.input !== "") {
     if (typeof v.input !== "string") issues.push(`${where}.input: must be a string`);
-    else input = v.input.normalize("NFC");
+    else {
+      input = v.input.normalize("NFC");
+      if (input.length > 200 || !PURE_TIBETAN_RE.test(input)) {
+        issues.push(`${where}.input: must be Tibetan text (at most 200 characters)`);
+      }
+    }
   }
-  const proposed = checkPronunciation(v.proposed, `${where}.proposed`, issues);
   const verdict = v.verdict;
   if (typeof verdict !== "string" || !(VERDICTS as readonly string[]).includes(verdict)) {
     issues.push(`${where}.verdict: must be "right", "wrong" or "skip"`);
   }
+  const proposed = checkPronunciation(v.proposed, `${where}.proposed`, issues, verdict === "right");
   let corrected: AnnotationPronunciation | null = null;
   if (v.corrected !== undefined && v.corrected !== null) {
-    corrected = checkPronunciation(v.corrected, `${where}.corrected`, issues);
+    corrected = checkPronunciation(v.corrected, `${where}.corrected`, issues, true);
     if (verdict !== "wrong") {
       issues.push(`${where}.corrected: only allowed when verdict is "wrong"`);
     }
@@ -351,12 +500,15 @@ function checkItem(v: unknown, n: number, issues: string[]): AnnotationItem | nu
   if (v.note !== undefined && v.note !== null) {
     if (typeof v.note !== "string" || v.note.length > MAX_NOTE) {
       issues.push(`${where}.note: must be a string of at most ${MAX_NOTE} characters`);
-    } else note = v.note;
+    } else {
+      const np = noteProblem(v.note);
+      if (np) issues.push(`${where}.note: ${np}`);
+      note = v.note;
+    }
   }
   const at = v.reviewed_at;
-  if (typeof at !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(at) || Number.isNaN(Date.parse(at))) {
-    issues.push(`${where}.reviewed_at: must be an ISO 8601 date or timestamp`);
-  }
+  const ap = isoDateProblem(at, now);
+  if (ap) issues.push(`${where}.reviewed_at: ${ap}`);
   if (issues.length > before || !proposed) return null;
   return {
     word,
@@ -371,10 +523,11 @@ function checkItem(v: unknown, n: number, issues: string[]): AnnotationItem | nu
 
 /**
  * Check an already parsed export (from JSON, or built from CSV) and return it with cleaned
- * fields (NFC, canonical words). Throws `AnnotationError` listing all problems.
+ * fields (NFC, sanitized handle). Throws `AnnotationError` listing all problems.
  */
-export function validateAnnotationFile(raw: unknown): AnnotationFile {
+export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): AnnotationFile {
   const issues: string[] = [];
+  const now = opts.now ?? new Date();
   if (!isObject(raw)) throw new AnnotationError(["the file is not an annotation export"]);
   if (raw.format !== ANNOTATION_FORMAT) {
     issues.push(`format must be "${ANNOTATION_FORMAT}"`);
@@ -385,12 +538,18 @@ export function validateAnnotationFile(raw: unknown): AnnotationFile {
     issues.push(`consent must be exactly: "${CONSENT_LINE}"`);
   }
   const dialect = typeof raw.dialect === "string" ? raw.dialect.trim() : "";
-  if (!/^[a-z][a-z0-9-]*$/.test(dialect))
-    issues.push("dialect must be a lowercase tag, e.g. lhasa");
+  if (!SUPPORTED_DIALECTS.includes(dialect)) {
+    issues.push(`dialect must be one of: ${SUPPORTED_DIALECTS.join(", ")}`);
+  }
   let reviewer = "";
   if (raw.reviewer !== undefined && raw.reviewer !== null) {
     if (typeof raw.reviewer !== "string") issues.push("reviewer must be a string");
-    else reviewer = sanitizeHandle(raw.reviewer);
+    else {
+      reviewer = sanitizeHandle(raw.reviewer);
+      if (EMAIL_RE.test(reviewer)) {
+        issues.push("reviewer must be a handle, not an email address");
+      }
+    }
   }
   let nativeSpeaker = false;
   if (raw.native_speaker !== undefined) {
@@ -399,13 +558,17 @@ export function validateAnnotationFile(raw: unknown): AnnotationFile {
     else nativeSpeaker = raw.native_speaker;
   }
   const exportedAt = typeof raw.exported_at === "string" ? raw.exported_at : "";
+  if (exportedAt !== "") {
+    const p = isoDateProblem(exportedAt, now);
+    if (p) issues.push(`exported_at ${p}`);
+  }
   const tool = typeof raw.tool === "string" ? raw.tool : "";
   const items: AnnotationItem[] = [];
   if (!Array.isArray(raw.items)) issues.push("items must be an array");
   else if (raw.items.length > MAX_ITEMS) issues.push(`too many items (maximum ${MAX_ITEMS})`);
   else {
     raw.items.forEach((v, n) => {
-      const item = checkItem(v, n, issues);
+      const item = checkItem(v, n, issues, opts, now);
       if (item) items.push(item);
     });
   }
@@ -434,38 +597,41 @@ const META_KEYS = [
   "tool",
 ];
 
-/** Read "key: value; key: value" metadata from the CSV comment line. */
-function parseCsvMeta(line: string): Raw {
+/** Read "key: value; key: value" metadata from the CSV comment line into `out`. */
+function parseCsvMeta(line: string, out: Raw, issues: string[]): void {
   const body = line.replace(/^#\s*/, "");
   const keyRe = new RegExp(`(?:^|;\\s*)(${META_KEYS.join("|")}):\\s?`, "g");
   const marks: { key: string; start: number; end: number }[] = [];
   for (const m of body.matchAll(keyRe)) {
     marks.push({ key: m[1] as string, start: m.index ?? 0, end: (m.index ?? 0) + m[0].length });
   }
-  const out: Raw = {};
   marks.forEach((m, i) => {
+    if (m.key in out) {
+      issues.push(`duplicate metadata key "${m.key}" in the CSV comment line`);
+      return;
+    }
     const next = marks[i + 1];
     out[m.key] = body.slice(m.end, next ? next.start : body.length).trim();
   });
-  return out;
 }
 
 /** Parse and validate an annotation CSV (see `toCsv`). */
-export function parseCsv(text: string): AnnotationFile {
+export function parseCsv(text: string, opts: ParseOptions = {}): AnnotationFile {
   let rest = text.replace(/^\uFEFF/, "");
   const meta: Raw = {};
+  const issues: string[] = [];
   while (rest.startsWith("#")) {
     const nl = rest.search(/\r\n|\n|\r/);
     const line = nl === -1 ? rest : rest.slice(0, nl);
-    Object.assign(meta, parseCsvMeta(line));
+    parseCsvMeta(line, meta, issues);
     rest = nl === -1 ? "" : rest.slice(nl).replace(/^(\r\n|\n|\r)/, "");
   }
+  if (issues.length) throw new AnnotationError(issues);
   const rows = parseCsvRows(rest);
   const header = rows[0]?.map((h) => h.trim().toLowerCase());
   if (!header || CSV_COLUMNS.some((c, i) => header[i] !== c)) {
     throw new AnnotationError([`CSV header must be: ${CSV_COLUMNS.join(",")}`]);
   }
-  const issues: string[] = [];
   const items: unknown[] = [];
   rows.slice(1).forEach((r, n) => {
     const where = `row ${n + 2}`;
@@ -473,7 +639,18 @@ export function parseCsv(text: string): AnnotationFile {
       issues.push(`${where}: expected ${CSV_COLUMNS.length} columns, found ${r.length}`);
       return;
     }
-    const f = (i: number): string => r[i] ?? "";
+    // Spreadsheet formula guard: a field that starts with = + - @ tab or CR must carry the
+    // apostrophe the exporter adds. Only the note can hold such text; the apostrophe is removed.
+    const f = (i: number): string => {
+      const raw = r[i] ?? "";
+      if (FORMULA_START_RE.test(raw)) {
+        issues.push(
+          `${where}: column ${CSV_COLUMNS[i]} starts with "${raw.charAt(0) === "\t" ? "a tab" : raw.charAt(0) === "\r" ? "a carriage return" : raw.charAt(0)}", which spreadsheets can run as a formula; prefix such text with an apostrophe (')`,
+        );
+        return "";
+      }
+      return i === 7 ? unescapeCsvField(raw) : raw;
+    };
     const word = f(0);
     const input = f(1);
     const pThl = f(2);
@@ -501,22 +678,25 @@ export function parseCsv(text: string): AnnotationFile {
   if (issues.length) throw new AnnotationError(issues);
   const nativeText = typeof meta.native_speaker === "string" ? meta.native_speaker : "false";
   const native = nativeText.toLowerCase();
-  return validateAnnotationFile({
-    format: ANNOTATION_FORMAT,
-    version: ANNOTATION_VERSION,
-    license: meta.license,
-    consent: meta.consent,
-    dialect: meta.dialect,
-    reviewer: meta.reviewer ?? "",
-    native_speaker: native === "true" ? true : native === "false" ? false : nativeText,
-    exported_at: meta.exported_at ?? "",
-    tool: meta.tool ?? "",
-    items,
-  });
+  return validateAnnotationFile(
+    {
+      format: ANNOTATION_FORMAT,
+      version: ANNOTATION_VERSION,
+      license: meta.license,
+      consent: meta.consent,
+      dialect: meta.dialect,
+      reviewer: meta.reviewer ?? "",
+      native_speaker: native === "true" ? true : native === "false" ? false : nativeText,
+      exported_at: meta.exported_at ?? "",
+      tool: meta.tool ?? "",
+      items,
+    },
+    opts,
+  );
 }
 
 /** Parse an annotation file: JSON if it starts with "{", else CSV. Validates everything. */
-export function parseAnnotationFile(text: string): AnnotationFile {
+export function parseAnnotationFile(text: string, opts: ParseOptions = {}): AnnotationFile {
   const t = text.replace(/^\uFEFF/, "");
   if (t.trimStart().startsWith("{")) {
     let raw: unknown;
@@ -525,9 +705,9 @@ export function parseAnnotationFile(text: string): AnnotationFile {
     } catch (e) {
       throw new AnnotationError([`invalid JSON: ${(e as Error).message}`]);
     }
-    return validateAnnotationFile(raw);
+    return validateAnnotationFile(raw, opts);
   }
-  return parseCsv(t);
+  return parseCsv(t, opts);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -639,6 +819,9 @@ export function annotationsToLexicon(
     report.warnings.push(
       "native_speaker is true but reviewer is empty: nothing can be native-verified",
     );
+  }
+  if (file.native_speaker && file.reviewer !== "") {
+    report.warnings.push(nativeClaimWarning(file.reviewer));
   }
   const canVerify = file.native_speaker && file.reviewer !== "";
 
