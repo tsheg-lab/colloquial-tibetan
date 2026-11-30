@@ -61,11 +61,15 @@ function main(): void {
     issues.push(...validateLexicon(`lexicon/${f}`, entries, sources));
     lexicon.push(...entries);
   }
-  if (issues.length) {
-    for (const i of issues) console.error(`data/${i.file} [${i.id}]: ${i.message}`);
-    console.error(`${issues.length} data issue(s).`);
+  const errors = issues.filter((i) => i.severity === "error");
+  const warnings = issues.filter((i) => i.severity === "warning");
+  for (const i of warnings) console.warn(`warning: data/${i.file} [${i.id}]: ${i.message}`);
+  if (errors.length) {
+    for (const i of errors) console.error(`error: data/${i.file} [${i.id}]: ${i.message}`);
+    console.error(`${errors.length} data error(s), ${warnings.length} warning(s).`);
     process.exit(1);
   }
+  if (warnings.length) console.warn(`${warnings.length} data warning(s) (not failing).`);
   const outputs: Record<string, unknown> = {
     "sources.json": sources,
     "variants.json": variants,

@@ -3,6 +3,7 @@ import {
   analyzeSyllable,
   g2pSyllable,
   g2pWord,
+  indexLexicon,
   type LexiconEntry,
   type Tone,
 } from "../src/index.js";
@@ -45,7 +46,7 @@ describe("g2pWord: single syllables", () => {
     ["ཟླ", "da"],
     ["ལྷ", "lha"],
     ["ཆུ", "chu"],
-    ["ཁྲག", "thrak"],
+    ["ཁྲག", "trak"],
     ["ལས", "le"],
     ["དཀར", "kar"],
     ["བཀའ", "ka"],
@@ -53,7 +54,7 @@ describe("g2pWord: single syllables", () => {
     ["རྣམ", "nam"],
     ["དབུས", "ü"],
     ["དབང", "wang"],
-    ["ཐབས", "thap"],
+    ["ཐབས", "tap"],
     ["ལགས", "lak"],
     ["སྒྲུབ", "drup"],
     ["མཚན", "tsen"],
@@ -71,10 +72,16 @@ describe("g2pWord: words", () => {
     ["བཀྲ་ཤིས", "trashi"],
     ["བདེ་ལེགས", "delek"],
     ["བཀྲ་ཤིས་བདེ་ལེགས", "trashidelek"],
-    ["ཐུགས་རྗེ་ཆེ", "thukjeche"],
+    ["ཐུགས་རྗེ་ཆེ", "tukjeche"],
     ["ཟླ་བ", "dawa"],
     ["སྒྲོལ་མ", "drölma"],
     ["ཁ་ལག", "khalak"],
+    ["ཐང་ཀ", "tangka"],
+    ["ཐུབ་བསྟན", "tupten"],
+    ["ཕུན་ཚོགས", "püntsok"],
+    ["ཁྲི་སྲོང", "trisong"],
+    ["ཕྲ་མོ", "tramo"],
+    ["ཐང་ཐོང", "tangtong"],
     ["དཀར་པོ", "karpo"],
     ["ཡག་པོ", "yakpo"],
     ["ཁྱེད་རང", "khyerang"],
@@ -95,21 +102,63 @@ describe("g2pWord: words", () => {
     ["ཆུ་ཚོད", "chutsö"],
     ["དགེ་བཤེས", "geshe"],
     ["ཆོས་ཁང", "chökhang"],
+    ["མཐོ", "to"],
+    ["མཐའ", "ta"],
+    ["མཐུན་པོ", "tünpo"],
+    ["མཐོང", "tong"],
+    ["སློབ་གྲྭ", "lopdra"],
+    ["གྲྭ་པ", "drapa"],
+    ["དྲྭ་བ", "drawa"],
+    ["རྩྭ", "tsa"],
+    ["ཕྱྭ", "cha"],
+    ["ཞྭ", "zha"],
+    ["མདའི", "de"],
+    ["དགའི", "ge"],
+    ["བཀའི", "ke"],
+    ["དགའོ", "gao"],
+    ["དགའམ", "gam"],
+    ["བརྒྱའི", "gye"],
+    ["ལེའུ", "leu"],
   ])("%s → %s", (tib, expected) => {
     expect(thl(tib)).toBe(expected);
   });
 
-  it("keeps བ after a closed syllable but turns it into w after an open one", () => {
-    expect(thl("ཁང་བ")).toBe("khangba");
+  it("THL Simplified initials: no aspiration mark on ཐ ཕ, tr for the ra-btags of ཀ ཁ ཐ ཏ པ ཕ", () => {
+    expect(thl("ཐ")).toBe("ta");
+    expect(thl("ཕ")).toBe("pa");
+    expect(thl("ཁ")).toBe("kha");
+    expect(thl("ཆ")).toBe("cha");
+    expect(thl("ཚ")).toBe("tsa");
+    expect(thl("ཅ")).toBe("cha");
+    for (const s of ["ཁྲ", "ཐྲ", "ཕྲ", "ཀྲ", "ཏྲ", "པྲ"]) expect(thl(s), s).toBe("tra");
+    for (const s of ["གྲ", "དྲ", "བྲ"]) expect(thl(s), s).toBe("dra");
+    expect(thl("ཕྱ")).toBe("cha");
+    expect(thl("པྱ")).toBe("cha");
+  });
+
+  it("reads བ as w after an open syllable and after ng, r, l; otherwise it stays b", () => {
+    expect(thl("རྒྱལ་བ")).toBe("gyelwa");
+    expect(thl("གསང་བ")).toBe("sangwa");
+    expect(thl("སེར་བ")).toBe("serwa");
+    expect(thl("སྐྱོང་བ")).toBe("kyongwa");
+    expect(thl("ཁང་བ")).toBe("khangwa");
+    expect(thl("ཁང་པ")).toBe("khangpa"); // པ is never lenited
     expect(thl("ཁ་བ")).toBe("khawa");
+    // other finals keep b: k p m n and the silent ད ས
+    expect(thl("ཁག་བ")).toBe("khakba");
+    expect(thl("ཁབ་བ")).toBe("khapba");
+    expect(thl("ཁམ་བ")).toBe("khamba");
+    expect(thl("ཁན་བ")).toBe("khenba");
+    expect(thl("ཁད་བ")).toBe("kheba");
+    expect(thl("ཁས་བ")).toBe("kheba");
     expect(thl("ཁ་པ")).toBe("khapa"); // པ is never lenited
     expect(thl("ཁ་བཟང")).toBe("khazang"); // prefixed བ is silent
   });
 
   it("nasalizes before prefix འ and མ only after open syllables", () => {
     expect(thl("ཁ་འབུམ")).toBe("khambum"); // m before b
-    expect(thl("ཁ་འཕགས")).toBe("khamphak"); // m before ph-initial
-    expect(thl("ཁ་འཕྲུལ")).toBe("khanthrül"); // thr is not a labial
+    expect(thl("ཁ་འཕགས")).toBe("khampak"); // m before p-initial
+    expect(thl("ཁ་འཕྲུལ")).toBe("khantrül"); // tr is not a labial
     expect(thl("ཁ་འགྲོ")).toBe("khandro");
     expect(thl("ཁང་འགྲོ")).toBe("khangdro"); // closed: no nasal
     expect(thl("ཁ་མཆོད")).toBe("khamchö"); // prefix མ always m
@@ -141,23 +190,31 @@ describe("g2pWord: words", () => {
 describe("g2pWord: particles", () => {
   it("འི fronts the vowel when no consonant is sounded", () => {
     expect(thl("ཁའི")).toBe("khe");
-    expect(thl("ཐུའི")).toBe("thü");
+    expect(thl("ཐུའི")).toBe("tü");
     expect(thl("ཁོའི")).toBe("khö");
     expect(thl("ཁིའི")).toBe("khi");
   });
 
-  it("འོ འུ འམ འང are approximated and flagged", () => {
+  it("འོ འུ add their vowel, འམ འང add a nasal; all are approximated and flagged", () => {
     const o = g2pWord("ཀའོ");
-    expect(o.thl).toBe("ko");
+    expect(o.thl).toBe("kao");
     expect(o.warnings.join()).toContain("approximated");
     expect(o.confidence).toBe("medium");
     expect(thl("ཀའང")).toBe("kang");
     expect(thl("ཀའམ")).toBe("kam");
-    expect(thl("ཀའུ")).toBe("ku");
+    expect(thl("ཀའུ")).toBe("kau");
+    expect(thl("ཀོའོ")).toBe("ko"); // identical vowel is not doubled
+    expect(thl("ལེའུ")).toBe("leu");
+    expect(thl("ཀེའུ")).toBe("keu");
   });
 
-  it("a closing particle keeps the following བ a plain b", () => {
-    expect(thl("ཀའང་བ")).toBe("kangba");
+  it("a particle on a prefix + root + འ syllable shares the suffix འ", () => {
+    expect(thl("མདའི")).toBe("de");
+    expect(g2pWord("མདའི").warnings).toEqual([]);
+  });
+
+  it("a closing particle འང ends the syllable in ng: a following བ is read w", () => {
+    expect(thl("ཀའང་བ")).toBe("kangwa");
   });
 });
 
@@ -180,6 +237,19 @@ describe("g2pWord: result shape", () => {
     expect(g2pWord("ཆོས།").word).toBe("ཆོས");
     expect(g2pWord(" ཆུ་ བོ ").thl).toBe("chuwo");
     expect(g2pWord("ཆུ་བོ།  ").thl).toBe("chuwo");
+  });
+
+  it("pronounces the parts of a phrase separately: no compound rules across spaces or shad", () => {
+    for (const input of ["ཆུ བོ", "ཆུ་།བོ", "ཆུ། བོ", "ཆུ abc བོ"]) {
+      const r = g2pWord(input);
+      expect(r.thl, input).toBe("chu bo");
+      expect(r.word, input).toBe("ཆུ བོ");
+      expect(r.syllables.map((s) => s.tibetan)).toEqual(["ཆུ", "བོ"]);
+      expect(r.rules).toEqual([]);
+      expect(r.warnings.join(), input).toContain("2 words");
+    }
+    expect(g2pWord("ཆུ་བོ").thl).toBe("chuwo");
+    expect(g2pWord("ཆོས། ").warnings).toEqual([]);
   });
 
   it("handles empty and non-Tibetan input", () => {
@@ -210,12 +280,57 @@ describe("g2pWord: confidence", () => {
     expect(g2pWord("ཨོཾ་མ").confidence).toBe("low");
   });
 
-  it("low for unparsable syllables, with a warning and a placeholder", () => {
+  it("low for unparsable syllables: empty thl, unparsed flag, warning, no placeholder", () => {
     const r = g2pWord("ཀཁ་ཀ");
     expect(r.confidence).toBe("low");
-    expect(r.syllables[0]).toMatchObject({ tibetan: "ཀཁ", thl: "?" });
-    expect(r.thl).toBe("?ka");
+    expect(r.syllables[0]).toEqual({ tibetan: "ཀཁ", thl: "", tone: "L", unparsed: true });
+    expect(r.syllables[1]).toEqual({ tibetan: "ཀ", thl: "ka", tone: "H" });
+    expect(r.thl).toBe("ka");
+    expect(r.thl).not.toContain("?");
     expect(r.warnings.join()).toContain("ཀཁ");
+  });
+
+  it("པདྨ is unparsable: warning, empty thl, low confidence", () => {
+    const r = g2pWord("པདྨ");
+    expect(r.thl).toBe("");
+    expect(r.confidence).toBe("low");
+    expect(r.syllables[0]?.unparsed).toBe(true);
+    expect(r.warnings.length).toBeGreaterThan(0);
+  });
+
+  it("ༀ is built in as om (low confidence: Sanskrit)", () => {
+    const r = g2pWord("ༀ");
+    expect(r.thl).toBe("om");
+    expect(r.tones).toEqual(["H"]);
+    expect(r.confidence).toBe("low");
+    expect(r.warnings.join()).toContain("Sanskrit");
+    expect(g2pWord("ༀ་མ་ཎི").thl.startsWith("om")).toBe(true);
+  });
+
+  it("ambiguous parses get a warning and at most medium confidence", () => {
+    for (const w of ["དངས", "མངས"]) {
+      const r = g2pWord(w);
+      expect(r.thl, w).toBe("nge");
+      expect(r.confidence, w).toBe("medium");
+      expect(r.warnings.join(), w).toContain("ambiguous");
+    }
+    const r = g2pWord("དགའོ");
+    expect(r.confidence).toBe("medium");
+    expect(r.warnings.join()).toContain("ambiguous");
+    expect(g2pWord("གནས").confidence).toBe("high");
+  });
+
+  it("notes nasalization before an aspirated initial as uncertain", () => {
+    const r = g2pWord("ཆུ་འཁོར");
+    expect(r.thl).toBe("chunkhor");
+    expect(r.warnings.join()).toContain("aspirated");
+    expect(g2pWord("ཁ་འབུམ").warnings).toEqual([]);
+  });
+
+  it("lists the compound rules that fired", () => {
+    expect(g2pWord("ཆུ་བོ").rules).toEqual(["b-to-w:1"]);
+    expect(g2pWord("བཀའ་འགྱུར").rules).toEqual(["nasalization:0"]);
+    expect(g2pWord("ཆོས").rules).toEqual([]);
   });
 
   it("low and flagged for nonstandard prefix/root combinations", () => {
@@ -334,6 +449,8 @@ describe("g2pSyllable", () => {
     const r = g2pSyllable(p, { index: 1, prevOpen: true });
     expect(r.thl).toBe("wo");
     expect(r.compoundRule).toBe(true);
+    expect(g2pSyllable(p, { index: 1, prevOpen: false, prevCoda: "ng" }).thl).toBe("wo");
+    expect(g2pSyllable(p, { index: 1, prevOpen: false, prevCoda: "k" }).thl).toBe("bo");
   });
 
   it("umlauts a o u before ད ས ན ལ but not before other finals", () => {
@@ -393,17 +510,51 @@ describe("lexicon override", () => {
     expect(r.thl).toBe("chö");
   });
 
-  it("applies to any status; needs-native-review gets low confidence", () => {
-    for (const status of ["seed", "auto", "native-verified"] as const) {
+  it("confidence follows the entry status and the status is exposed", () => {
+    const expected = {
+      "native-verified": "high",
+      seed: "medium",
+      auto: "low",
+      "needs-native-review": "low",
+    } as const;
+    for (const [status, confidence] of Object.entries(expected) as [
+      keyof typeof expected,
+      string,
+    ][]) {
       const r = g2pWord("བཀྲ་ཤིས", { lexicon: [entry({ word: "བཀྲ་ཤིས", status })] });
       expect(r.method).toBe("lexicon");
-      expect(r.confidence).toBe("high");
+      expect(r.confidence, status).toBe(confidence);
+      expect(r.status).toBe(status);
     }
-    const r = g2pWord("བཀྲ་ཤིས", {
-      lexicon: [entry({ word: "བཀྲ་ཤིས", status: "needs-native-review" })],
-    });
-    expect(r.method).toBe("lexicon");
-    expect(r.confidence).toBe("low");
+    expect(g2pWord("ཆོས").status).toBeUndefined();
+  });
+
+  it("an entry overrides the rules for irregular words (རྡོ་རྗེ dorje, ལྔ་བཅུ ngapchu)", () => {
+    expect(g2pWord("རྡོ་རྗེ").thl).not.toBe("dorje"); // the rules do not know it
+    const lexicon = [
+      entry({ word: "རྡོ་རྗེ", pronunciation: { thl: "dorje", tones: ["H", "L"] } }),
+      entry({ word: "ལྔ་བཅུ", pronunciation: { thl: "ngapchu", tones: ["H", "H"] } }),
+    ];
+    const r = g2pWord("རྡོ་རྗེ", { lexicon });
+    expect(r).toMatchObject({ thl: "dorje", method: "lexicon", tones: ["H", "L"] });
+    expect(g2pWord("ལྔ་བཅུ", { lexicon }).thl).toBe("ngapchu");
+  });
+
+  it("uses a prebuilt index (Map keyed by normalized word) without re-indexing it", () => {
+    const e = entry({ word: "ignored" });
+    // the key, not entry.word, decides: a Map is already an index
+    const index = new Map([["བཀྲ་ཤིས", e]]);
+    expect(g2pWord("བཀྲ་ཤིས", { lexicon: index }).thl).toBe("tashi");
+    expect(g2pWord("ignored", { lexicon: index }).method).toBe("rules");
+    const built = indexLexicon([entry({ word: "བཀྲ་ཤིས་" })]);
+    expect([...built.keys()]).toEqual(["བཀྲ་ཤིས"]);
+    expect(indexLexicon(built)).toBe(built);
+  });
+
+  it("checks the dialect on lookup even for an index", () => {
+    const index = new Map([["བཀྲ་ཤིས", entry({ word: "བཀྲ་ཤིས", dialect: "amdo" })]]);
+    expect(g2pWord("བཀྲ་ཤིས", { lexicon: index }).method).toBe("rules");
+    expect(g2pWord("བཀྲ་ཤིས", { lexicon: index, dialect: "amdo" }).method).toBe("lexicon");
   });
 
   it("ignores entries of another dialect", () => {
