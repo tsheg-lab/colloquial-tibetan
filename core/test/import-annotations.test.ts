@@ -189,7 +189,10 @@ describe("importAnnotationFiles", () => {
     const dir = tempLexicon("native");
     const file = parseAnnotationFile(readFileSync(fixture, "utf8"));
     const nativePath = join(tmp, "native.json");
-    writeFileSync(nativePath, toJson({ ...file, native_speaker: true, reviewer: "real-native" }));
+    writeFileSync(
+      nativePath,
+      toJson({ ...file, native_speaker: true, reviewer_variety: "lhasa", reviewer: "real-native" }),
+    );
     const r1 = importAnnotationFiles([fixture, nativePath], { lexiconDir: dir });
     expect(r1.ok).toBe(true);
     // first the non-native file adds, then the native file upgrades the same entries
@@ -204,6 +207,7 @@ describe("importAnnotationFiles", () => {
     const other = {
       ...file,
       native_speaker: true,
+      reviewer_variety: "lhasa-diaspora" as const,
       reviewer: "other-native",
       items: file.items
         .filter((i) => i.verdict === "wrong" && i.corrected)
@@ -301,11 +305,16 @@ describe("importAnnotationFiles: review round 1", () => {
 
   it("the report warns prominently about a native-speaker claim, with counts", () => {
     const dir = tempLexicon("claim");
-    const path = write("claim.json", { ...base(), native_speaker: true, reviewer: "some-handle" });
+    const path = write("claim.json", {
+      ...base(),
+      native_speaker: true,
+      reviewer_variety: "lhasa",
+      reviewer: "some-handle",
+    });
     const res = importAnnotationFiles([path], { lexiconDir: dir, dryRun: true });
     const text = formatReport(res.files[0] as never, true);
     expect(text).toContain(
-      "WARNING: This file claims native-speaker review by 'some-handle'. Before committing, confirm the handle matches the GitHub author of the PR/issue.",
+      "WARNING: This file claims native-speaker review by 'some-handle' (declared accent: lhasa). Before committing, confirm the handle matches the GitHub author of the PR/issue.",
     );
     const verified = res.files[0]?.report?.verified as number;
     expect(verified).toBeGreaterThan(0);
@@ -313,6 +322,38 @@ describe("importAnnotationFiles: review round 1", () => {
     // The warning appears once, not again among the plain warnings.
     expect(text.match(/claims native-speaker review/g)).toHaveLength(1);
     expect(formatReport(res.files[0] as never)).toContain("entries become native-verified");
+  });
+
+  it("an Amdo native speaker's file is imported as needs-native-review with the accent", () => {
+    const dir = tempLexicon("amdo-native");
+    const path = write("amdo-native.json", {
+      ...base(),
+      native_speaker: true,
+      reviewer: "amdo-handle",
+      reviewer_variety: "amdo",
+      reviewer_variety_note: "pastoral",
+    });
+    const res = importAnnotationFiles([path], { lexiconDir: dir });
+    expect(res.ok).toBe(true);
+    expect(res.files[0]?.report?.verified).toBe(0);
+    const entries = readLexicon(dir);
+    expect(entries.some((e) => e.status === "native-verified")).toBe(false);
+    const mine = entries.filter((e) => e.reviewer_variety === "amdo");
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((e) => e.reviewer_variety_note === "pastoral" && !e.reviewer)).toBe(true);
+    const text = formatReport(res.files[0] as never, true);
+    expect(text).toContain("(declared accent: amdo)");
+    expect(text).toContain("accent: amdo");
+    expect(text).toMatch(/0 entries would become native-verified/);
+  });
+
+  it("rejects an unknown accent id and writes nothing", () => {
+    const dir = tempLexicon("bad-variety");
+    const path = write("bad-variety.json", { ...base(), reviewer_variety: "shigatse" });
+    const res = importAnnotationFiles([path], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/reviewer_variety must be one of/);
+    expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(fixtureText);
   });
 
   it("the report has no claim warning for a non-native file", () => {

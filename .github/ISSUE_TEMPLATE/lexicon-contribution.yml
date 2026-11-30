@@ -8,7 +8,7 @@ body:
       value: |
         Thank you for reviewing pronunciations. Export your work from the annotator (JSON or CSV) and attach or paste it below. Maintainers merge it with `pnpm lexicon:import`.
 
-        The G2P proposals are machine-generated. Only a review by a native speaker of Lhasa Tibetan, with a reviewer handle, can mark an entry as `native-verified`; other reviews are kept as `needs-native-review`.
+        The G2P proposals are machine-generated. Only a review by a native speaker of Lhasa Tibetan (or of a Lhasa-based standard), with a reviewer handle, can mark an entry as `native-verified`; other reviews, including those of speakers of other accents, are kept as `needs-native-review`.
   - type: input
     id: handle
     attributes:
@@ -37,7 +37,7 @@ body:
     id: notes
     attributes:
       label: Notes (optional)
-      description: Anything the maintainers should know, for example the region or generation of the speakers you represent.
+      description: Anything the maintainers should know, for example the generation or accent of the speakers you represent (please do not name places where people live).
     validations:
       required: false
   - type: checkboxes

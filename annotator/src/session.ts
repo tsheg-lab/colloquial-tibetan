@@ -8,15 +8,19 @@ import {
   ANNOTATION_LICENSE,
   ANNOTATION_VERSION,
   CONSENT_LINE,
+  REVIEWER_VARIETIES,
+  VERIFYING_VARIETIES,
   handleProblem,
   noteProblem,
   pronunciationProblem,
   sanitizeHandle,
   samePronunciation,
   toneCountWarning,
+  varietyNoteProblem,
   type AnnotationFile,
   type AnnotationItem,
   type AnnotationPronunciation,
+  type ReviewerVariety,
   type Tone,
   type Verdict,
 } from "@colloquial-tibetan/core";
@@ -46,6 +50,10 @@ export interface Session {
   /** Reviewer handle as typed (sanitized on export). */
   reviewer: string;
   nativeSpeaker: boolean;
+  /** Accent the reviewer declared (one of `REVIEWER_VARIETIES`), "" if not given. Never a place. */
+  variety: ReviewerVariety | "";
+  /** Optional short note about the accent (at most 60 characters). */
+  varietyNote: string;
 }
 
 export function emptySession(): Session {
@@ -56,6 +64,8 @@ export function emptySession(): Session {
     index: 0,
     reviewer: "",
     nativeSpeaker: false,
+    variety: "",
+    varietyNote: "",
   };
 }
 
@@ -120,6 +130,12 @@ export function reviveSession(raw: unknown): Session | null {
     index: Math.max(0, Math.min(index, Math.max(0, words.length - 1))),
     reviewer: typeof raw.reviewer === "string" ? raw.reviewer.slice(0, 100) : "",
     nativeSpeaker: raw.nativeSpeaker === true,
+    variety:
+      typeof raw.variety === "string" &&
+      (REVIEWER_VARIETIES as readonly string[]).includes(raw.variety)
+        ? (raw.variety as ReviewerVariety)
+        : "",
+    varietyNote: typeof raw.varietyNote === "string" ? raw.varietyNote.slice(0, 200) : "",
   };
 }
 
@@ -218,7 +234,30 @@ export function checkHandle(session: Pick<Session, "reviewer" | "nativeSpeaker">
 /** Why the session cannot be exported yet (null if it can): only the handle can be wrong. */
 export function exportProblem(session: Session): string | null {
   const handle = checkHandle(session);
-  return handle ? `Fix the reviewer handle in Settings: ${handle}.` : null;
+  if (handle) return `Fix the reviewer handle in Settings: ${handle}.`;
+  const note = checkVarietyNote(session.varietyNote);
+  return note ? `Fix the accent note in Settings: ${note}.` : null;
+}
+
+/**
+ * True if this reviewer's answers can become native-verified: native speaker, valid handle, and
+ * a Lhasa or Lhasa-based accent (see `annotationsToLexicon`).
+ */
+export function canVerify(
+  session: Pick<Session, "nativeSpeaker" | "reviewer" | "variety">,
+): boolean {
+  return (
+    session.nativeSpeaker &&
+    sanitizeHandle(session.reviewer) !== "" &&
+    session.variety !== "" &&
+    VERIFYING_VARIETIES.includes(session.variety)
+  );
+}
+
+/** Why the note about the accent cannot be exported as typed (null if it can). */
+export function checkVarietyNote(note: string): string | null {
+  const problem = varietyNoteProblem(note.trim());
+  return problem ? `the accent note ${problem}` : null;
 }
 
 /** Notes are published with the lexicon: no email addresses or phone numbers. */
@@ -309,6 +348,8 @@ export function buildExport(
     dialect: "lhasa",
     reviewer: sanitizeHandle(session.reviewer),
     native_speaker: session.nativeSpeaker,
+    reviewer_variety: session.variety,
+    reviewer_variety_note: session.varietyNote.normalize("NFC").trim(),
     exported_at: now.toISOString(),
     tool,
     items,

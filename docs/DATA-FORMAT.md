@@ -74,6 +74,10 @@ The pronunciation lexicon. One JSON object per line (`LexiconEntry` in `core/src
   its `confidence` follows the status: `native-verified` high, `seed` medium, `auto` and
   `needs-native-review` low. Pronunciations from the rules are at most `medium`.
 - `native-verified` entries also carry `reviewer` (e.g. a GitHub handle) and `reviewed_at` (ISO date).
+- Entries made by the annotation import may carry `reviewer_variety` (the accent the reviewer
+  declared, one of the ids in "Reviewer accent" below) and, if the reviewer wrote one,
+  `reviewer_variety_note` (at most 60 characters). `validateLexicon` rejects an unknown id, an empty
+  or too long note, and a `native-verified` entry whose variety is not `lhasa` or `lhasa-diaspora`.
 
 ## Annotation export files
 
@@ -93,6 +97,8 @@ both the annotator and the import script `pnpm lexicon:import` use. Contributed 
   "dialect": "lhasa",
   "reviewer": "example-reviewer",
   "native_speaker": false,
+  "reviewer_variety": "",
+  "reviewer_variety_note": "",
   "exported_at": "2026-11-30T12:00:00.000Z",
   "tool": "annotator 0.1.0",
   "items": [
@@ -108,24 +114,26 @@ both the annotator and the import script `pnpm lexicon:import` use. Contributed 
 }
 ```
 
-| Field            | Meaning                                                                                                                                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `format`         | Always `colloquial-tibetan-annotations`.                                                                                                                                                        |
-| `version`        | `1`.                                                                                                                                                                                            |
-| `license`        | Must be `CC-BY-SA-4.0`.                                                                                                                                                                         |
-| `consent`        | Must be exactly `My annotations are released under CC BY-SA 4.0.` Files without it are rejected on import.                                                                                      |
-| `dialect`        | `lhasa` in v1. Lowercase tag; decides which `data/lexicon/<dialect>.jsonl` file is merged into.                                                                                                 |
-| `reviewer`       | Optional handle (for example a GitHub username), `""` if none. No real name or email is needed. Printable ASCII only; a native speaker's handle must be a GitHub user name.                     |
-| `native_speaker` | `true` only if the reviewer ticked "I am a native speaker of Lhasa Tibetan".                                                                                                                    |
-| `exported_at`    | ISO 8601 timestamp.                                                                                                                                                                             |
-| `tool`           | For example `annotator 0.1.0`.                                                                                                                                                                  |
-| `items[].word`   | The word in standard spelling: pure Tibetan script, NFC, syllables joined by one tsheg, no trailing tsheg or shad, and equal to what `normalize()` returns for it (see "Validation on import"). |
-| `items[].input`  | The spelling the word came from, only present if it differs from `word` (for example a variant spelling that was normalized).                                                                   |
-| `proposed`       | What the G2P proposed: THL as one word and one `H`/`L` tone per spoken syllable.                                                                                                                |
-| `verdict`        | `right`, `wrong` or `skip`.                                                                                                                                                                     |
-| `corrected`      | The reviewer's pronunciation (same shape as `proposed`), or `null`. Only allowed with `wrong`.                                                                                                  |
-| `note`           | Free text, may be empty.                                                                                                                                                                        |
-| `reviewed_at`    | ISO 8601 timestamp of the verdict.                                                                                                                                                              |
+| Field                   | Meaning                                                                                                                                                                                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`                | Always `colloquial-tibetan-annotations`.                                                                                                                                                                                                                                                 |
+| `version`               | `1`.                                                                                                                                                                                                                                                                                     |
+| `license`               | Must be `CC-BY-SA-4.0`.                                                                                                                                                                                                                                                                  |
+| `consent`               | Must be exactly `My annotations are released under CC BY-SA 4.0.` Files without it are rejected on import.                                                                                                                                                                               |
+| `dialect`               | `lhasa` in v1. Lowercase tag; decides which `data/lexicon/<dialect>.jsonl` file is merged into.                                                                                                                                                                                          |
+| `reviewer`              | Optional handle (for example a GitHub username), `""` if none. No real name or email is needed. Printable ASCII only; a native speaker's handle must be a GitHub user name.                                                                                                              |
+| `native_speaker`        | `true` only if the reviewer ticked "I am a native speaker of Lhasa Tibetan".                                                                                                                                                                                                             |
+| `reviewer_variety`      | Optional. Added within format `version` 1, so older files without it still import, as `""`. The accent the reviewer declared: `lhasa`, `lhasa-diaspora`, `tsang`, `other-u-tsang`, `kham`, `amdo`, `other`, or `""` if not given. An unknown id rejects the file. See "Reviewer accent". |
+| `reviewer_variety_note` | Optional short free-text note about the accent, `""` if none. At most 60 characters, one line, no semicolon, and the same email/phone/control-character checks as a note.                                                                                                                |
+| `exported_at`           | ISO 8601 timestamp.                                                                                                                                                                                                                                                                      |
+| `tool`                  | For example `annotator 0.1.0`.                                                                                                                                                                                                                                                           |
+| `items[].word`          | The word in standard spelling: pure Tibetan script, NFC, syllables joined by one tsheg, no trailing tsheg or shad, and equal to what `normalize()` returns for it (see "Validation on import").                                                                                          |
+| `items[].input`         | The spelling the word came from, only present if it differs from `word` (for example a variant spelling that was normalized).                                                                                                                                                            |
+| `proposed`              | What the G2P proposed: THL as one word and one `H`/`L` tone per spoken syllable.                                                                                                                                                                                                         |
+| `verdict`               | `right`, `wrong` or `skip`.                                                                                                                                                                                                                                                              |
+| `corrected`             | The reviewer's pronunciation (same shape as `proposed`), or `null`. Only allowed with `wrong`.                                                                                                                                                                                           |
+| `note`                  | Free text, may be empty.                                                                                                                                                                                                                                                                 |
+| `reviewed_at`           | ISO 8601 timestamp of the verdict.                                                                                                                                                                                                                                                       |
 
 Only words with a verdict are exported; words the reviewer never reached are left out.
 
@@ -135,7 +143,7 @@ The same data as one row per item. The first line is a comment with the file-lev
 header row:
 
 ```csv
-# license: CC-BY-SA-4.0; consent: My annotations are released under CC BY-SA 4.0.; dialect: lhasa; reviewer: example-reviewer; native_speaker: false; exported_at: 2026-11-30T12:00:00.000Z; tool: annotator 0.1.0
+# license: CC-BY-SA-4.0; consent: My annotations are released under CC BY-SA 4.0.; dialect: lhasa; reviewer: example-reviewer; native_speaker: false; reviewer_variety: ; reviewer_variety_note: ; exported_at: 2026-11-30T12:00:00.000Z; tool: annotator 0.1.0
 word,input,proposed_thl,proposed_tones,verdict,corrected_thl,corrected_tones,note,reviewed_at
 ཆུ་བོ,,chuwo,HL,wrong,chuwo,LL,,2026-11-30T10:00:20.000Z
 ```
@@ -152,7 +160,7 @@ with one of those characters **without** the apostrophe is rejected (the whole f
 the `note` column the leading apostrophe is removed again; no other column can legitimately
 start with such a character, and an apostrophe-prefixed value there fails validation. The comment
 line may hold each key (`license`, `consent`, `dialect`, `reviewer`, `native_speaker`,
-`exported_at`, `tool`) only once, across all comment lines; a repeated key is rejected, so a second
+`reviewer_variety`, `reviewer_variety_note`, `exported_at`, `tool`) only once, across all comment lines; a repeated key is rejected, so a second
 `native_speaker:` cannot override the first. Still, do not open contributed CSV files in a
 spreadsheet: read them with `pnpm lexicon:import --dry-run` or as plain text.
 
@@ -182,12 +190,27 @@ if any of these fails:
 - **`reviewer`**: control characters, bidi controls (U+200E/F, U+202A-U+202E, U+2066-U+2069) and
   any non-ASCII character are rejected, never silently removed. If `native_speaker` is `true`, it
   must match `^[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}$` (a GitHub user name: no consecutive hyphens).
+- **`reviewer_variety`**: one of the seven ids or empty; anything else (another case, a place name
+  such as `shigatse`, a number) rejects the file.
+- **`reviewer_variety_note`**: a string of at most 60 characters on one line, without `;` (it is
+  written into the CSV comment line), with the same personal-data checks as `note`.
 - **JSON keys**: a key that occurs twice in the same object (`"native_speaker"` twice, also
   written with escapes) is rejected; `JSON.parse` would silently keep the last one.
 - **`reviewed_at`** (and `exported_at`, if not empty): a real ISO 8601 date (`2026-11-30`) or
   timestamp (`2026-11-30T10:00:00Z`), not in the future. `2026-02-31` is rejected.
 - **`dialect`**: `lhasa` (the only dialect in v1).
 - The file must be at most 20 MB.
+
+### Reviewer accent
+
+The annotator can ask for the reviewer's accent (Settings, optional) so that judgments of
+speakers of other varieties are kept, not lost: v1 only verifies Lhasa, but Tsang, Kham or Amdo
+speakers' answers are worth having for future dialect support. The ids are `lhasa` (Lhasa),
+`lhasa-diaspora` (Lhasa-based standard, diaspora), `tsang` (Tsang / Shigatse), `other-u-tsang`
+(other Ü-Tsang), `kham`, `amdo` and `other`. It is a self-declaration and is never checked. **No
+location is ever asked for**: no birthplace, no residence; the optional note is for the accent
+only, and the annotator tells people not to write places or personal details in it. Only
+`lhasa` and `lhasa-diaspora` can make an entry `native-verified` (status rule below).
 
 ### Import rules (`annotationsToLexicon`)
 
@@ -205,16 +228,18 @@ syllables can differ: `པདྨ` is read as two). The annotator shows the same 
 
 **Native-speaker claims are only claims.** When `native_speaker` is `true` and a handle is
 given, the import report prints a prominent warning: "This file claims native-speaker review by
-'<handle>'. Before committing, confirm the handle matches the GitHub author of the PR/issue.",
+'<handle>' (declared accent: <variety>). Before committing, confirm the handle matches the GitHub author of the PR/issue.",
 followed by the number of entries that would become native-verified. The script cannot check
 this itself; the maintainer must.
 
 **Status rule (data honesty).** An item becomes `native-verified` **only if** the file says
-`native_speaker: true`, `reviewer` is not empty, and the verdict is `right` (the proposal is
-used) or `wrong` with a `corrected` pronunciation (the correction is used). Then the entry gets
-`reviewer` = the handle and `reviewed_at` = the date of the item. In every other case (file not
-from a native speaker, or no handle) a usable item becomes `needs-native-review`: a review by
-someone else is useful, but it is not verification. `skip` items, and `wrong` items without a
+`native_speaker: true`, `reviewer` is not empty, `reviewer_variety` is `lhasa` or `lhasa-diaspora`,
+and the verdict is `right` (the proposal is used) or `wrong` with a `corrected` pronunciation (the
+correction is used). Then the entry gets `reviewer` = the handle and `reviewed_at` = the date of
+the item. In every other case (file not from a native speaker, no handle, or a native speaker of
+another accent or with no accent given) a usable item becomes `needs-native-review`: a review by
+someone else is useful, but it is not verification. The entry is still a Lhasa-dialect entry
+(the proposals are Lhasa), and it keeps `reviewer_variety` and `reviewer_variety_note` when given. `skip` items, and `wrong` items without a
 correction, produce nothing. New entries have `source` `ct-annotation` and license `CC-BY-SA-4.0`.
 
 **Merge rules**, key = dialect + word:

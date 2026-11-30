@@ -8,7 +8,15 @@ import {
   type NormalizerOptions,
 } from "./normalize.js";
 import { joinSyllables, splitSyllables } from "./syllables.js";
-import { STATUSES, type LexiconEntry, type SourceInfo, type VariantRow } from "./types.js";
+import {
+  MAX_VARIETY_NOTE,
+  REVIEWER_VARIETIES,
+  STATUSES,
+  VERIFYING_VARIETIES,
+  type LexiconEntry,
+  type SourceInfo,
+  type VariantRow,
+} from "./types.js";
 
 export interface ValidationIssue {
   file: string;
@@ -451,6 +459,37 @@ export function validateLexicon(
     }
     if (e.status === "native-verified" && (!e.reviewer || !e.reviewed_at)) {
       issues.push(err(file, e.id, "native-verified entries need reviewer and reviewed_at"));
+    }
+    if (e.reviewer_variety !== undefined) {
+      if (!(REVIEWER_VARIETIES as readonly string[]).includes(e.reviewer_variety)) {
+        issues.push(
+          err(
+            file,
+            e.id,
+            `invalid reviewer_variety "${String(e.reviewer_variety)}" (one of: ${REVIEWER_VARIETIES.join(", ")})`,
+          ),
+        );
+      } else if (
+        e.status === "native-verified" &&
+        !VERIFYING_VARIETIES.includes(e.reviewer_variety)
+      ) {
+        issues.push(
+          err(
+            file,
+            e.id,
+            `native-verified entries need a reviewer_variety of ${VERIFYING_VARIETIES.join(" or ")}, not "${e.reviewer_variety}"`,
+          ),
+        );
+      }
+    }
+    if (e.reviewer_variety_note !== undefined) {
+      if (typeof e.reviewer_variety_note !== "string" || e.reviewer_variety_note === "") {
+        issues.push(err(file, e.id, "reviewer_variety_note must be a non-empty string if present"));
+      } else if (e.reviewer_variety_note.length > MAX_VARIETY_NOTE) {
+        issues.push(
+          err(file, e.id, `reviewer_variety_note is longer than ${MAX_VARIETY_NOTE} characters`),
+        );
+      }
     }
   }
   return issues;

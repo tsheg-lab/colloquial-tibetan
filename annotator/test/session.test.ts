@@ -288,6 +288,7 @@ describe("buildExport", () => {
     const s = sampleSession();
     s.reviewer = "example-reviewer";
     s.nativeSpeaker = true;
+    s.variety = "lhasa";
     for (const w of s.words) review(s, w.word, w.word === "ཆུ་བོ" ? "wrong" : "right");
     const f = buildExport(s, "annotator 0.1.0", now);
     expect(parseAnnotationFile(toJson(f))).toEqual(f);
@@ -296,6 +297,20 @@ describe("buildExport", () => {
     expect(report.issues).toEqual([]);
     expect(entries).toHaveLength(4);
     expect(entries.every((e) => e.status === "native-verified")).toBe(true);
+    expect(entries.every((e) => e.reviewer_variety === "lhasa")).toBe(true);
+  });
+
+  it("a native speaker without a declared Lhasa accent exports a file that cannot verify", () => {
+    const s = sampleSession();
+    s.reviewer = "example-reviewer";
+    s.nativeSpeaker = true;
+    review(s, "ཆོས", "right");
+    for (const variety of ["", "tsang", "kham", "amdo"] as const) {
+      s.variety = variety;
+      const f = buildExport(s, "t", now);
+      const { entries } = annotationsToLexicon(f, [], { sources });
+      expect(entries[0]?.status, variety).toBe("needs-native-review");
+    }
   });
 
   it("a native speaker without a handle exports a file that cannot verify anything", () => {

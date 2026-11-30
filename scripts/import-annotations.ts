@@ -12,7 +12,8 @@
  * invalid merge results, or when one of the rebuild steps fails.
  *
  * Data honesty: entries become native-verified only as decided by `annotationsToLexicon`
- * (native_speaker true + reviewer handle + right/corrected verdict). See core/src/annotations.ts.
+ * (native_speaker true + reviewer handle + accent lhasa or lhasa-diaspora + right/corrected
+ * verdict). See core/src/annotations.ts.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -56,6 +57,8 @@ export interface FileResult {
   dialect?: string;
   reviewer?: string;
   nativeSpeaker?: boolean;
+  /** Declared accent id, "" if not given. */
+  variety?: string;
   items?: number;
   report?: ImportReport;
 }
@@ -128,6 +131,7 @@ export function importAnnotationFiles(files: string[], opts: ImportOptions = {})
       dialect: parsed.dialect,
       reviewer: parsed.reviewer,
       nativeSpeaker: parsed.native_speaker,
+      variety: parsed.reviewer_variety,
       items: parsed.items.length,
       report,
     });
@@ -152,7 +156,7 @@ export function formatReport(r: FileResult, dryRun = false): string {
   const name = basename(r.file);
   if (!r.report) return [`${name}: INVALID`, `  ${r.error}`].map(safe).join("\n");
   const rep = r.report;
-  const who = `${r.reviewer || "(no reviewer)"}, native speaker: ${r.nativeSpeaker ? "yes" : "no"}`;
+  const who = `${r.reviewer || "(no reviewer)"}, native speaker: ${r.nativeSpeaker ? "yes" : "no"}, accent: ${r.variety || "not given"}`;
   const lines = [
     `${name}: ${r.items} items from ${who}`,
     `  added ${rep.added.length}, updated ${rep.updated.length}, unchanged ${rep.unchanged.length}, ` +
@@ -160,7 +164,7 @@ export function formatReport(r: FileResult, dryRun = false): string {
       `native-verified ${rep.verified}`,
   ];
   const claimed = r.nativeSpeaker === true && Boolean(r.reviewer);
-  const claimWarning = claimed ? nativeClaimWarning(r.reviewer as string) : "";
+  const claimWarning = claimed ? nativeClaimWarning(r.reviewer as string, r.variety ?? "") : "";
   if (claimed) {
     const added = rep.added.filter((x) => x.status === "native-verified").length;
     const upgraded = rep.updated.filter((x) => x.status === "native-verified").length;

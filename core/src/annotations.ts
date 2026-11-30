@@ -6,14 +6,24 @@
  * - `parseAnnotationFile` reads JSON or CSV (auto-detected) and validates it, including the
  *   license and consent line.
  * - `annotationsToLexicon` merges a validated file into lexicon entries under the data honesty
- *   rules: only a native speaker with a reviewer handle can make an entry `native-verified`.
+ *   rules: only a native speaker with a reviewer handle and a Lhasa or Lhasa-based accent
+ *   (`reviewer_variety`) can make an entry `native-verified`.
  *
  * No DOM or Node APIs are used here, so the module runs in the browser and in Node.
  */
 import { normalizeUnicode } from "./normalize.js";
 import { joinSyllables, splitSyllables } from "./syllables.js";
 import { validateLexicon, type ValidationIssue } from "./validate.js";
-import type { LexiconEntry, SourceInfo, Status, Tone } from "./types.js";
+import {
+  MAX_VARIETY_NOTE,
+  REVIEWER_VARIETIES,
+  VERIFYING_VARIETIES,
+  type LexiconEntry,
+  type ReviewerVariety,
+  type SourceInfo,
+  type Status,
+  type Tone,
+} from "./types.js";
 
 export const ANNOTATION_FORMAT = "colloquial-tibetan-annotations";
 export const ANNOTATION_VERSION = 1;
@@ -57,6 +67,10 @@ export interface AnnotationFile {
   /** Optional reviewer handle (for example a GitHub username); "" if none. */
   reviewer: string;
   native_speaker: boolean;
+  /** Self-declared accent (one of `REVIEWER_VARIETIES`), "" if not given. Never a place. */
+  reviewer_variety: ReviewerVariety | "";
+  /** Optional short note about the accent (at most `MAX_VARIETY_NOTE` characters), "" if none. */
+  reviewer_variety_note: string;
   /** ISO 8601 timestamp. */
   exported_at: string;
   /** For example "annotator 0.1.0". */
@@ -262,9 +276,40 @@ export function noteProblem(note: string): string | null {
   return null;
 }
 
-/** The warning the import report prints for a file that claims native-speaker review. */
-export function nativeClaimWarning(handle: string): string {
-  return `This file claims native-speaker review by '${handle}'. Before committing, confirm the handle matches the GitHub author of the PR/issue.`;
+/**
+ * Explains why a note about the reviewer's accent cannot be published; null if it can. It is
+ * a short single line (at most `MAX_VARIETY_NOTE` characters, no line break, tab or semicolon: it
+ * also goes into the CSV comment line) and passes the same personal-data checks as a note.
+ */
+export function varietyNoteProblem(note: string): string | null {
+  if (note.length > MAX_VARIETY_NOTE) {
+    return `must be at most ${MAX_VARIETY_NOTE} characters`;
+  }
+  if (/[\r\n\t;]/.test(note)) return "must be one line without semicolons";
+  return noteProblem(note);
+}
+
+/** Explains why `variety` is not a known accent id ("" is fine: not given); null if it is. */
+export function varietyProblem(variety: unknown): string | null {
+  if (variety === "" || variety === undefined || variety === null) return null;
+  if (typeof variety !== "string" || !(REVIEWER_VARIETIES as readonly string[]).includes(variety)) {
+    return `must be one of: ${REVIEWER_VARIETIES.join(", ")} (or empty)`;
+  }
+  return null;
+}
+
+/** True if a native speaker of this variety can make a Lhasa lexicon entry native-verified. */
+export function canVerifyLhasa(variety: string): boolean {
+  return (VERIFYING_VARIETIES as readonly string[]).includes(variety);
+}
+
+/**
+ * The warning the import report prints for a file that claims native-speaker review. With the
+ * reviewer's declared accent, it is printed next to the handle.
+ */
+export function nativeClaimWarning(handle: string, variety?: string): string {
+  const accent = variety === undefined ? "" : ` (declared accent: ${variety || "not given"})`;
+  return `This file claims native-speaker review by '${handle}'${accent}. Before committing, confirm the handle matches the GitHub author of the PR/issue.`;
 }
 
 /** Explains why `at` is not a valid, non-future ISO 8601 date or timestamp; null if it is. */
@@ -396,6 +441,8 @@ export function toJson(file: AnnotationFile): string {
     dialect: file.dialect,
     reviewer: file.reviewer,
     native_speaker: file.native_speaker,
+    reviewer_variety: file.reviewer_variety,
+    reviewer_variety_note: file.reviewer_variety_note,
     exported_at: file.exported_at,
     tool: file.tool,
     items: file.items.map((it) => ({
@@ -438,6 +485,8 @@ export function toCsv(file: AnnotationFile): string {
     ["dialect", file.dialect],
     ["reviewer", file.reviewer],
     ["native_speaker", String(file.native_speaker)],
+    ["reviewer_variety", file.reviewer_variety],
+    ["reviewer_variety_note", file.reviewer_variety_note],
     ["exported_at", file.exported_at],
     ["tool", file.tool],
   ]
@@ -636,6 +685,23 @@ export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): A
       } else reviewer = sanitizeHandle(raw.reviewer);
     }
   }
+  let reviewerVariety: ReviewerVariety | "" = "";
+  if (raw.reviewer_variety !== undefined && raw.reviewer_variety !== null) {
+    const problem = varietyProblem(raw.reviewer_variety);
+    if (problem) issues.push(`reviewer_variety ${problem}`);
+    else reviewerVariety = raw.reviewer_variety as ReviewerVariety | "";
+  }
+  let varietyNote = "";
+  if (raw.reviewer_variety_note !== undefined && raw.reviewer_variety_note !== null) {
+    if (typeof raw.reviewer_variety_note !== "string") {
+      issues.push("reviewer_variety_note must be a string");
+    } else {
+      const note = raw.reviewer_variety_note.normalize("NFC").trim();
+      const problem = varietyNoteProblem(note);
+      if (problem) issues.push(`reviewer_variety_note ${problem}`);
+      else varietyNote = note;
+    }
+  }
   const exportedAt = typeof raw.exported_at === "string" ? raw.exported_at : "";
   if (exportedAt !== "") {
     const p = isoDateProblem(exportedAt, now);
@@ -660,6 +726,8 @@ export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): A
     dialect,
     reviewer,
     native_speaker: nativeSpeaker,
+    reviewer_variety: reviewerVariety,
+    reviewer_variety_note: varietyNote,
     exported_at: exportedAt,
     tool,
     items,
@@ -672,6 +740,8 @@ const META_KEYS = [
   "dialect",
   "reviewer",
   "native_speaker",
+  "reviewer_variety",
+  "reviewer_variety_note",
   "exported_at",
   "tool",
 ];
@@ -766,6 +836,8 @@ export function parseCsv(text: string, opts: ParseOptions = {}): AnnotationFile 
       dialect: meta.dialect,
       reviewer: meta.reviewer ?? "",
       native_speaker: native === "true" ? true : native === "false" ? false : nativeText,
+      reviewer_variety: meta.reviewer_variety ?? "",
+      reviewer_variety_note: meta.reviewer_variety_note ?? "",
       exported_at: meta.exported_at ?? "",
       tool: meta.tool ?? "",
       items,
@@ -924,8 +996,10 @@ function describe(e: LexiconEntry): string {
  * Merge an annotation file into a lexicon.
  *
  * Status rule (data honesty): an item becomes `native-verified` only if the file says
- * `native_speaker: true`, has a non-empty reviewer handle, and the verdict is "right" or "wrong"
- * with a correction. Otherwise a usable item becomes `needs-native-review`. "skip" items and
+ * `native_speaker: true`, has a non-empty reviewer handle, declares `reviewer_variety` "lhasa" or
+ * "lhasa-diaspora", and the verdict is "right" or "wrong" with a correction. Otherwise a usable
+ * item becomes `needs-native-review` (also for a native speaker of another or no declared
+ * variety: the entry is still a Lhasa entry, and the declared variety is kept on it). "skip" items and
  * "wrong" items without a correction are ignored.
  *
  * Merge rules, key = dialect + word:
@@ -977,9 +1051,17 @@ export function annotationsToLexicon(
     );
   }
   if (file.native_speaker && file.reviewer !== "") {
-    report.warnings.push(nativeClaimWarning(file.reviewer));
+    report.warnings.push(nativeClaimWarning(file.reviewer, file.reviewer_variety));
   }
-  const canVerify = file.native_speaker && file.reviewer !== "";
+  if (file.native_speaker && file.reviewer !== "" && !canVerifyLhasa(file.reviewer_variety)) {
+    report.warnings.push(
+      file.reviewer_variety === ""
+        ? "native_speaker is true but reviewer_variety is not given: nothing can be native-verified"
+        : `reviewer_variety is "${file.reviewer_variety}", not lhasa or lhasa-diaspora: nothing can be native-verified (kept as needs-native-review, with the variety recorded)`,
+    );
+  }
+  const canVerify =
+    file.native_speaker && file.reviewer !== "" && canVerifyLhasa(file.reviewer_variety);
 
   for (const item of file.items) {
     let warning: string | null = null;
@@ -1034,6 +1116,10 @@ export function annotationsToLexicon(
         license: ANNOTATION_LICENSE,
         status,
         ...(canVerify ? { reviewer: file.reviewer, reviewed_at: date } : {}),
+        ...(file.reviewer_variety ? { reviewer_variety: file.reviewer_variety } : {}),
+        ...(file.reviewer_variety_note
+          ? { reviewer_variety_note: file.reviewer_variety_note }
+          : {}),
         ...(notes.length ? { note: notes.join("; ") } : {}),
       };
     };
@@ -1086,7 +1172,7 @@ export function annotationsToLexicon(
         row(
           old.id,
           old.status,
-          `existing ${describe(old)} kept; non-native annotation says ${pron.thl} ${tonesToString(pron.tones)}`,
+          `existing ${describe(old)} kept; non-verified annotation says ${pron.thl} ${tonesToString(pron.tones)}`,
         ),
       );
     }
