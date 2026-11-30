@@ -87,7 +87,7 @@ English, Chinese or Thai, keeps its spaces, indentation and zero-width character
 | ------------------------------------ | ------------------------------------------------------------- | ------------------------------ |
 | Unicode form                         | Use **NFC**.                                                  | Decomposed or mixed forms.     |
 | Syllable separator                   | Use the tsheg **U+0F0B** `་`.                                 | The non-breaking tsheg U+0F0C. |
-| Inside a word                        | Join syllables with a single tsheg and no space: བཀྲ་ཤིས.     | བཀྲ་ ཤིས, བཀྲ་་ཤིས.            |
+| Inside a word                        | Join syllables with a single tsheg and no space: བཀྲ་ཤིས.     | བཀྲ་ ཤིས (kept), བཀྲ་་ཤིས.     |
 | Doubled tsheg                        | Write one tsheg.                                              | `་་`                           |
 | Before a shad                        | No tsheg and no space before the shad: ཡོད་རེད།               | ཡོད་རེད་།, ཡོད་རེད །           |
 | Shad after ང                         | Keep the tsheg after ང before a shad: ཡོང་།                   | ཡོང།                           |
@@ -104,9 +104,16 @@ In detail, `normalize()` does the following to the text around Tibetan character
   files must have no trailing tsheg.
 - **Whitespace before tsheg or shad.** Spaces, tabs and no-break spaces (U+00A0) directly before a
   tsheg or a shad are removed: ཀ ་ཁ becomes ཀ་ཁ, and ཡོད་རེད ། becomes ཡོད་རེད།.
-- **Whitespace inside a phrase.** A space after a tsheg and before the next syllable is removed:
-  བཀྲ་ ཤིས becomes བཀྲ་ཤིས. A space between two syllables without a tsheg (ཀ ཁ) is kept, because
-  the normalizer cannot tell whether a tsheg or a word break was meant.
+- **Whitespace inside a phrase.** A space after a tsheg and before the next syllable is kept, as
+  one space (a run of spaces, tabs or no-break spaces there becomes a single space): ཡ་ ཚན་རིག
+  stays as it is. Chat writers type "tsheg + space" instead of a shad between two short
+  sentences, so the normalizer reads it as a phrase boundary and **never matches a variant
+  across it** (a match may still start or end there). The space is not deleted, because the
+  result must be stable: if it were removed, the second `normalize()` call would see the two
+  phrases joined and could match across them. The cost is that a stray space inside a word
+  (བཀྲ་ ཤིས) is no longer repaired, and variants do not match across it. A space between two
+  syllables without a tsheg (ཀ ཁ) is kept as well, because the normalizer cannot tell whether
+  a tsheg or a word break was meant.
 - **Runs of whitespace.** A run of spaces or tabs next to Tibetan text is collapsed to one space.
   Line breaks are kept. Whitespace that is not next to Tibetan text is left alone.
 - **Zero-width space.** A zero-width space (U+200B) between two Tibetan syllables becomes a tsheg,
@@ -337,10 +344,13 @@ safe: their variants occur only as misspellings, or they would collide only wher
 space is missing. This judgement was made by non-native maintainers, so these rows still need
 native review.
 
-One known weak spot remains. Chat writers often type a space instead of a shad between short
-sentences, for example ཡ་ ཚན་རིག. `normalize()` removes a space after a tsheg, so the two words
-become adjacent and a variant can match across them. Rows known to do this are flagged, but a
-future version should treat "tsheg + space" as a word boundary for variant matching.
+Chat writers often type a space instead of a shad between short sentences, for example
+ཡ་ ཚན་རིག "OK, science". This used to be a weak spot, because `normalize()` removed a space after
+a tsheg and a variant could then match across the two words (ཡ་ཚན → ཡ་མཚན). It is resolved:
+`normalize()` now keeps "tsheg + space" (as one space) and never matches a variant across it,
+see §4. A row such as v0173 therefore still changes ཡ་ཚན་རིག but no longer ཡ་ ཚན་རིག. The
+`AMBIGUOUS:` flags on such rows stay, because the same words written without the space (or after
+a missing shad, ཡ་ཚན་རིག) are still corrupted.
 
 The normalizer matches whole syllables only, and it prefers the longest match. A longer, safer
 entry such as ག་འདྲ་དུག → ག་འདྲ་འདུག is therefore used even though the single syllable དུག is
