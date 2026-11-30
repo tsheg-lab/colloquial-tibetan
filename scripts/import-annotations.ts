@@ -5,19 +5,24 @@
  *
  * Each file is an export of the annotator (JSON or CSV, see docs/DATA-FORMAT.md). All files are
  * parsed and merged first; only if every file is valid is anything written. The lexicon files
- * (data/lexicon/<dialect>.jsonl, sorted by id) are then rewritten and `pnpm data:build`
- * regenerates core/src/generated/*.json. Exit code 1 for invalid files or invalid merge results.
+ * (data/lexicon/<dialect>.jsonl, sorted by id) are then rewritten, `pnpm data:build` regenerates
+ * core/src/generated/*.json and `pnpm annotator:release` rebuilds the committed
+ * annotator/annotator.html (it bundles the lexicon, so CI's `pnpm annotator:check` would fail
+ * otherwise). The files that changed are listed at the end. Exit code 1 for invalid files or
+ * invalid merge results, or when one of the rebuild steps fails.
  *
  * Data honesty: entries become native-verified only as decided by `annotationsToLexicon`
  * (native_speaker true + reviewer handle + right/corrected verdict). See core/src/annotations.ts.
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   AnnotationError,
   annotationsToLexicon,
+  escapeForDisplay,
   nativeClaimWarning,
   parseAnnotationFile,
   type ImportReport,
@@ -29,6 +34,7 @@ import { loadLexiconFile, loadSources } from "./build-data.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_LEXICON_DIR = join(root, "data/lexicon");
+export const REPO_ROOT = root;
 
 /** Largest annotation file the import reads; real exports are a few hundred kilobytes. */
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -139,9 +145,12 @@ export function importAnnotationFiles(files: string[], opts: ImportOptions = {})
   return { ok, files: results, written };
 }
 
+/** Print-safe text: values from a file may hold terminal escape sequences or bidi controls. */
+const safe = (text: string): string => escapeForDisplay(text, 600);
+
 export function formatReport(r: FileResult, dryRun = false): string {
   const name = basename(r.file);
-  if (!r.report) return `${name}: INVALID\n  ${r.error}`;
+  if (!r.report) return [`${name}: INVALID`, `  ${r.error}`].map(safe).join("\n");
   const rep = r.report;
   const who = `${r.reviewer || "(no reviewer)"}, native speaker: ${r.nativeSpeaker ? "yes" : "no"}`;
   const lines = [
@@ -164,12 +173,104 @@ export function formatReport(r: FileResult, dryRun = false): string {
     );
   }
   for (const w of rep.warnings) if (w !== claimWarning) lines.push(`  warning: ${w}`);
+  for (const row of [...rep.added, ...rep.updated, ...rep.unchanged, ...rep.conflicts]) {
+    if (row.warning) lines.push(`  warning ${row.word}: ${row.warning}`);
+  }
   for (const c of rep.conflicts) lines.push(`  conflict ${c.word} [${c.id}]: ${c.message}`);
   for (const s of rep.skipped.filter((s) => s.message !== "verdict skip")) {
     lines.push(`  skipped ${s.word}: ${s.message}`);
   }
   if (r.error) lines.push(`  INVALID: ${r.error}`);
-  return lines.join("\n");
+  return lines.map((l) => safe(l)).join("\n");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rebuild of the files that depend on the lexicon
+// ---------------------------------------------------------------------------------------------
+
+/** Files that `pnpm data:build` and `pnpm annotator:release` write, relative to the root. */
+function derivedFiles(rootDir: string): string[] {
+  const generated = join(rootDir, "core/src/generated");
+  const names = existsSync(generated)
+    ? readdirSync(generated)
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => join("core/src/generated", f))
+    : [];
+  return [...names, "annotator/annotator.html"].sort();
+}
+
+function snapshot(rootDir: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const f of derivedFiles(rootDir)) {
+    const path = join(rootDir, f);
+    out.set(
+      f,
+      existsSync(path) ? createHash("sha256").update(readFileSync(path)).digest("hex") : "",
+    );
+  }
+  return out;
+}
+
+function lexiconSnapshot(dir: string): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!existsSync(dir)) return out;
+  for (const f of readdirSync(dir).filter((n) => n.endsWith(".jsonl"))) {
+    out.set(
+      join(dir, f),
+      createHash("sha256")
+        .update(readFileSync(join(dir, f)))
+        .digest("hex"),
+    );
+  }
+  return out;
+}
+
+/** Runs `pnpm <args>` in `cwd`; returns the exit status. */
+export type PnpmRunner = (args: string[], cwd: string) => number;
+
+const runPnpm: PnpmRunner = (args, cwd) =>
+  spawnSync("pnpm", args, { cwd, stdio: "inherit", shell: process.platform === "win32" }).status ??
+  1;
+
+export interface RebuildResult {
+  ok: boolean;
+  /** Derived files (relative to the root) that now differ from before the rebuild. */
+  changed: string[];
+  /** What to do by hand when `ok` is false. */
+  instruction?: string;
+}
+
+/**
+ * Regenerate everything that is derived from the lexicon: `pnpm data:build`, then
+ * `pnpm annotator:release`. Stops at the first failure and says what to run by hand.
+ */
+export function rebuildDerivedFiles(
+  rootDir: string = root,
+  run: PnpmRunner = runPnpm,
+): RebuildResult {
+  const before = snapshot(rootDir);
+  const steps: [string, string[]][] = [
+    ["pnpm data:build", ["data:build"]],
+    ["pnpm annotator:release", ["annotator:release"]],
+  ];
+  for (const [label, args] of steps) {
+    if (run(args, rootDir) !== 0) {
+      const after = snapshot(rootDir);
+      return {
+        ok: false,
+        changed: [...after].filter(([f, h]) => before.get(f) !== h).map(([f]) => f),
+        instruction:
+          `${label} failed. The lexicon was written, but the generated files are out of date: ` +
+          `fix the problem (is "pnpm install" done?), then run "pnpm data:build" and ` +
+          `"pnpm annotator:release" by hand before committing.`,
+      };
+    }
+  }
+  const after = snapshot(rootDir);
+  return {
+    ok: true,
+    changed: [...after].filter(([f, h]) => before.get(f) !== h).map(([f]) => f),
+  };
 }
 
 function main(argv: string[]): number {
@@ -184,7 +285,7 @@ function main(argv: string[]): number {
     else if (a === "--no-build") build = false;
     else if (a === "--lexicon-dir") lexiconDir = resolve(args[++i] ?? "");
     else if (a.startsWith("--")) {
-      console.error(`unknown option ${a}`);
+      console.error(`unknown option ${escapeForDisplay(a)}`);
       return 2;
     } else files.push(a);
   }
@@ -194,6 +295,7 @@ function main(argv: string[]): number {
     );
     return 2;
   }
+  const lexiconBefore = lexiconSnapshot(DEFAULT_LEXICON_DIR);
   const result = importAnnotationFiles(files, { dryRun, ...(lexiconDir ? { lexiconDir } : {}) });
   for (const f of result.files) console.log(formatReport(f, dryRun));
   if (!result.ok) {
@@ -205,13 +307,33 @@ function main(argv: string[]): number {
     return 0;
   }
   for (const w of result.written) console.log(`wrote ${w}`);
+  if (!build && !lexiconDir) {
+    console.log(
+      'Not rebuilt (--no-build): run "pnpm data:build" and "pnpm annotator:release" before committing.',
+    );
+  }
   if (build && !lexiconDir) {
-    const r = spawnSync("pnpm", ["data:build"], {
-      cwd: root,
-      stdio: "inherit",
-      shell: process.platform === "win32",
-    });
-    if (r.status !== 0) return r.status ?? 1;
+    const rebuilt = rebuildDerivedFiles();
+    const lexiconAfter = lexiconSnapshot(DEFAULT_LEXICON_DIR);
+    const changed = [
+      ...[...lexiconAfter]
+        .filter(([f, h]) => lexiconBefore.get(f) !== h)
+        .map(([f]) => relative(root, f)),
+      ...rebuilt.changed,
+    ].sort();
+    if (!rebuilt.ok) {
+      console.error(rebuilt.instruction);
+      if (rebuilt.changed.length) console.error(`Changed so far: ${rebuilt.changed.join(", ")}`);
+      return 1;
+    }
+    console.log(
+      changed.length
+        ? `Files changed (commit all of them):\n${changed.map((f) => `  ${f}`).join("\n")}`
+        : "No file changed.",
+    );
+    console.log(
+      "Next: review `git diff`, then run `pnpm data:check && pnpm test && pnpm annotator:check`.",
+    );
   }
   return 0;
 }

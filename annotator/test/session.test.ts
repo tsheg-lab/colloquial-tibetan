@@ -209,7 +209,13 @@ describe("checkCorrection", () => {
     expect(c.error).toMatch(/tones/);
   });
 
-  it.each(["ཆུབོ", "чуво", "-'-", "Chuwo", "chu-wo", "chu1", "'chuwo", "chuwo'"])(
+  it("lowercases capitals instead of rejecting them", () => {
+    const c = checkCorrection({ thl: "Chuwo", tones: ["H"], note: "" }, proposed);
+    expect(c.ok).toBe(true);
+    expect(c.pronunciation.thl).toBe("chuwo");
+  });
+
+  it.each(["ཆུབོ", "чуво", "-'-", "chu-wo", "chu1", "'chuwo", "chuwo'"])(
     "rejects THL %s (only lowercase Latin letters, ö, ü and inner apostrophes)",
     (thl) => {
       expect(checkCorrection({ thl, tones: ["H"], note: "" }, proposed).ok).toBe(false);

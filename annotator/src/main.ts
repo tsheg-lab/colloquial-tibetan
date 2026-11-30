@@ -7,20 +7,23 @@ import {
   pronunciationProblem,
   sanitizeHandle,
   toCsv,
+  toneCountWarning,
   toJson,
   type AnnotationPronunciation,
   type Tone,
 } from "@colloquial-tibetan/core";
 import "./style.css";
-import { proposalFor } from "./proposal";
+import { proposalFor, proposalToneWarning } from "./proposal";
 import {
   browserStorage,
   buildExport,
   checkCorrection,
+  checkHandle,
   checkNote,
   clearSavedSession,
   emptySession,
   exportFileName,
+  exportProblem,
   loadSession,
   progress,
   recordReview,
@@ -233,6 +236,7 @@ function bindWords(): void {
       });
   });
   $("start-review").addEventListener("click", () => showTab("review", true));
+  $("words-native-link").addEventListener("click", () => showTab("settings", true));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -360,13 +364,14 @@ function saveCorrection(withoutCorrection = false): void {
     afterVerdict();
     return;
   }
-  const check = checkCorrection(draft, proposed);
+  const check = checkCorrection(draft, proposed, w.word);
   const error = document.getElementById("c-error");
   if (!check.ok) {
     if (error) error.textContent = `Please fix the correction: ${check.error}.`;
     document.getElementById("c-thl")?.focus();
     return;
   }
+  if (check.warning) announce(`Warning: ${check.warning}`);
   if (check.sameAsProposal) {
     recordReview(session, w.word, { verdict: "right", proposed, corrected: null, note });
     announce(`${w.word}: the correction equals the proposal, so it was recorded as right`);
@@ -404,6 +409,9 @@ function renderToneRow(focusIndex?: number): void {
   if (draft.tones.length === 0) {
     row.append(h("span", { class: "hint" }, "No tones yet. Add one below."));
   }
+  const w = currentWord();
+  const toneWarning = w ? toneCountWarning(w.word, draft.tones.length) : null;
+  $("c-tone-warning").textContent = toneWarning ? `Warning: ${toneWarning}.` : "";
   ($("tone-remove") as HTMLButtonElement).disabled = draft.tones.length <= 1;
   ($("tone-add") as HTMLButtonElement).disabled = draft.tones.length >= 12;
   if (focusIndex !== undefined) (row.children[focusIndex] as HTMLElement | undefined)?.focus();
@@ -413,6 +421,7 @@ function correctionForm(): HTMLElement {
   const thl = h("input", {
     type: "text",
     id: "c-thl",
+    "aria-describedby": "c-thl-hint",
     autocomplete: "off",
     autocapitalize: "off",
     spellcheck: "false",
@@ -460,10 +469,16 @@ function correctionForm(): HTMLElement {
     h("label", { for: "c-thl" }, "Pronunciation in THL (one word, no spaces)"),
     thl,
     h(
+      "p",
+      { class: "hint", id: "c-thl-hint" },
+      "Lowercase letters a-z, ö and ü. Spaces are removed and capitals lowercased: “Kang yur” is saved as “kangyur”.",
+    ),
+    h(
       "fieldset",
       {},
       h("legend", {}, "Tones, one per spoken syllable (H = high, L = low)"),
       h("div", { class: "tone-row", id: "tone-row" }),
+      h("p", { class: "meta warn", id: "c-tone-warning", role: "status" }),
       h(
         "div",
         { class: "row" },
@@ -545,10 +560,11 @@ function renderReview(): void {
       "li",
       { class: "chip" },
       h("span", { class: "tib", lang: "bo" }, s.tibetan),
-      h("span", { class: "syl" }, s.thl),
+      h("span", { class: "syl" }, s.thl || "?"),
       toneBadge(s.tone),
     ),
   );
+  const toneWarning = proposalToneWarning(w.word);
   const toneLine =
     g.tones.length === g.syllables.length
       ? null
@@ -599,7 +615,14 @@ function renderReview(): void {
         h("p", { class: "thl" }, g.thl || "?"),
         h("ul", { class: "chips", "aria-label": "Syllables and tones" }, ...chips),
         toneLine,
-        h("p", { class: "meta" }, `Method: ${g.method} · confidence: ${g.confidence}`),
+        toneWarning
+          ? h("p", { class: "meta warn", id: "tone-warning" }, `Warning: ${toneWarning}`)
+          : null,
+        h(
+          "p",
+          { class: "meta" },
+          `Method: ${g.method === "lexicon" && g.status ? `lexicon, ${g.status}` : g.method} · confidence: ${g.confidence}`,
+        ),
         ...g.warnings.map((m) => h("p", { class: "meta warn" }, `Warning: ${m}`)),
         problem
           ? h(
@@ -796,7 +819,11 @@ function renderList(): void {
 // ---------------------------------------------------------------------------------------------
 
 function exportReady(): boolean {
-  return ($("consent") as HTMLInputElement).checked && buildExport(session, TOOL).items.length > 0;
+  return (
+    ($("consent") as HTMLInputElement).checked &&
+    exportProblem(session) === null &&
+    buildExport(session, TOOL).items.length > 0
+  );
 }
 
 function renderExport(): void {
@@ -807,6 +834,8 @@ function renderExport(): void {
     handle ? `Reviewer handle: ${handle}.` : "No reviewer handle.",
     session.nativeSpeaker ? "Marked as a native speaker." : "Not marked as a native speaker.",
   ];
+  const handleError = exportProblem(session);
+  if (handleError) lines.push(handleError);
   if (session.nativeSpeaker && !handle) {
     lines.push(
       "Without a handle your review cannot be used to verify entries. Add one in Settings.",
@@ -858,8 +887,14 @@ function renderSettings(): void {
 
 function updateHandlePreview(): void {
   const clean = sanitizeHandle(session.reviewer);
-  $("handle-preview").textContent =
-    session.reviewer.trim() === ""
+  const problem = checkHandle(session);
+  const input = $("handle");
+  if (problem) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+  $("handle-error").textContent = problem ? `${problem}.` : "";
+  $("handle-preview").textContent = problem
+    ? ""
+    : session.reviewer.trim() === ""
       ? "No handle: your review will be anonymous."
       : clean === session.reviewer.trim()
         ? ""
@@ -874,6 +909,7 @@ function bindSettings(): void {
   });
   $("native").addEventListener("change", (e) => {
     session.nativeSpeaker = (e.target as HTMLInputElement).checked;
+    updateHandlePreview();
     save();
   });
   $("clear-session").addEventListener("click", () => {

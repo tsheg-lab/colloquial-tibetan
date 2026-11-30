@@ -8,10 +8,12 @@ import {
   ANNOTATION_LICENSE,
   ANNOTATION_VERSION,
   CONSENT_LINE,
+  handleProblem,
   noteProblem,
   pronunciationProblem,
   sanitizeHandle,
   samePronunciation,
+  toneCountWarning,
   type AnnotationFile,
   type AnnotationItem,
   type AnnotationPronunciation,
@@ -204,6 +206,19 @@ export interface CorrectionCheck {
   pronunciation: AnnotationPronunciation;
   /** The correction is the same as the proposal, so it is really a "right". */
   sameAsProposal: boolean;
+  /** Tone count differs from the written syllables (not an error), else null. */
+  warning: string | null;
+}
+
+/** Why the reviewer handle cannot be exported as typed (null if it can). */
+export function checkHandle(session: Pick<Session, "reviewer" | "nativeSpeaker">): string | null {
+  return handleProblem(session.reviewer, session.nativeSpeaker);
+}
+
+/** Why the session cannot be exported yet (null if it can): only the handle can be wrong. */
+export function exportProblem(session: Session): string | null {
+  const handle = checkHandle(session);
+  return handle ? `Fix the reviewer handle in Settings: ${handle}.` : null;
 }
 
 /** Notes are published with the lexicon: no email addresses or phone numbers. */
@@ -216,13 +231,16 @@ export function checkNote(note: string): string | null {
 export function checkCorrection(
   input: CorrectionInput,
   proposed: AnnotationPronunciation,
+  word = "",
 ): CorrectionCheck {
   const pronunciation: AnnotationPronunciation = {
-    // Typographic apostrophes are common when typing on phones; THL uses the plain one.
+    // Typographic apostrophes are common when typing on phones; THL uses the plain one. THL is
+    // lowercase, spaces are dropped ("kang yur" is saved as "kangyur").
     thl: input.thl
       .normalize("NFC")
       .replace(/\s+/g, "")
-      .replace(/[\u2018\u2019\u02BC]/g, "'"),
+      .replace(/[\u2018\u2019\u02BC]/g, "'")
+      .toLowerCase(),
     tones: [...input.tones],
   };
   const problem = pronunciationProblem(pronunciation) ?? checkNote(input.note);
@@ -231,6 +249,7 @@ export function checkCorrection(
     error: problem ?? "",
     pronunciation,
     sameAsProposal: problem === null && samePronunciation(pronunciation, proposed),
+    warning: problem === null && word ? toneCountWarning(word, pronunciation.tones.length) : null,
   };
 }
 

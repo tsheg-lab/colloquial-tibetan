@@ -68,6 +68,8 @@ export interface AnnotationFile {
 export class AnnotationError extends Error {
   readonly issues: string[];
   constructor(issues: string[]) {
+    // Issues often quote values from the file: make them safe to print in a terminal.
+    issues = issues.map((i) => escapeForDisplay(i, 400));
     const shown = issues.slice(0, 10);
     const more = issues.length > shown.length ? `; and ${issues.length - shown.length} more` : "";
     super(`invalid annotation file: ${shown.join("; ")}${more}`);
@@ -95,8 +97,16 @@ export const SUPPORTED_DIALECTS: readonly string[] = ["lhasa"];
 const THL_RE = /^[a-zöü]+(?:'[a-zöü]+)*$/;
 /** A word the import accepts: Tibetan block characters only, no whitespace. */
 const PURE_TIBETAN_RE = /^[\u0F00-\u0FFF]+$/;
-const EMAIL_RE = /[^\s@<>()]+@[^\s@<>()]+\.[^\s@<>()]+/;
-const PHONE_RE = /\d(?:[\s().-]?\d){6,}/;
+/** An email address, also without a top-level domain ("jane@example"). */
+const EMAIL_RE = /[^\s@<>()]+@[^\s@<>()]+/;
+/** Seven or more digits of any script (Tibetan, full-width, ...) with ordinary separators. */
+const PHONE_RE = /\p{Nd}(?:[\s().\u2010-\u2015-]?\p{Nd}){6,}/u;
+/** "name [at] domain", "name (at) domain", "name{@}domain". */
+const OBFUSCATED_AT_RE = /[\p{L}\p{N}._+-]+\s*[[({<]\s*(?:at|@)\s*[\])}>]\s*[\p{L}\p{N}-]+/iu;
+/** "name at domain dot com", "name at domain (dot) com": both words are needed,
+ * and a short top-level domain ("dot com", not "dot marks"). */
+const SPELLED_EMAIL_RE =
+  /[\p{L}\p{N}._+-]+\s+at\s+[\p{L}\p{N}-]+(?:\s+dot\s+|\s*[[({<]\s*dot\s*[\])}>]\s*)\p{L}{2,4}(?![\p{L}\p{N}-])/iu;
 const ISO_DATE_RE =
   /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
 /** A CSV field that spreadsheets may run as a formula (OWASP "CSV injection"). */
@@ -104,8 +114,20 @@ const FORMULA_START_RE = /^[=+\-@\t\r]/;
 /** What `escapeCsvField` escapes: the trigger characters, also behind apostrophes. */
 const NEEDS_ESCAPE_RE = /^'*[=+\-@\t\r]/;
 
-// eslint-disable-next-line no-control-regex
-const HANDLE_JUNK = /[\s;,"'<>\u0000-\u001f\u007f]+/g;
+/** Everything but printable ASCII without space, plus characters that break CSV or HTML. */
+const HANDLE_JUNK = /[^\x21-\x7E]|[;,"'<>]/g;
+/** In a handle, anything but printable ASCII and the space: controls, bidi controls, non-ASCII. */
+const HANDLE_BAD_CHAR = /[^\x20-\x7E]/u;
+/** GitHub user names: 1 to 39 letters, digits and single hyphens, not starting or ending in one. */
+const GITHUB_HANDLE_RE = /^[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}$/;
+/** Control characters (tab and line breaks are fine) and bidi controls: not allowed in a note. */
+const NOTE_BAD_CHAR_RE =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+/** Characters that must never reach a terminal or a lexicon note as they are. */
+const UNSAFE_CHAR_RE =
+  // eslint-disable-next-line no-control-regex
+  /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]/gu;
 
 /** NFC word with syllables joined by single tshegs, no trailing tsheg or shad; "" if no Tibetan. */
 export function canonicalWord(word: string): string {
@@ -113,11 +135,53 @@ export function canonicalWord(word: string): string {
 }
 
 /**
- * Clean a reviewer handle: NFC, no leading "@", no whitespace, quotes, commas, semicolons, angle
- * brackets or control characters, at most 64 characters. Returns "" for nothing usable.
+ * Show `value` safely in a terminal or log: control characters, bidi controls, zero-width and
+ * other invisible characters become `\\uXXXX`, and a long value is cut after `max` characters
+ * (default 80) with the number of characters left out.
+ */
+export function escapeForDisplay(value: string, max = 80): string {
+  const cut = value.length > max ? value.slice(0, max) : value;
+  const text = cut.replace(
+    UNSAFE_CHAR_RE,
+    (c) => `\\u${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}`,
+  );
+  return value.length > max ? `${text}... (${value.length - max} more characters)` : text;
+}
+
+/**
+ * Clean a reviewer handle: no leading "@", only printable ASCII without spaces, quotes, commas,
+ * semicolons or angle brackets, at most 64 characters. Returns "" for nothing usable. This only
+ * makes a string safe; `handleProblem` says whether the handle is acceptable as it was typed.
  */
 export function sanitizeHandle(handle: string): string {
-  return handle.normalize("NFC").trim().replace(/^@+/, "").replace(HANDLE_JUNK, "").slice(0, 64);
+  return handle.replace(/^[ ]+/, "").replace(/^@+/, "").replace(HANDLE_JUNK, "").slice(0, 64);
+}
+
+/**
+ * Explains why a handle is not acceptable as typed; null if it is (an empty handle is fine).
+ * The handle is checked as given (ends trimmed, leading "@" removed), never silently repaired:
+ *
+ * - in all cases: printable ASCII only. Control characters, bidi controls (U+202A-U+202E,
+ *   U+2066-U+2069, U+200E/F) and any non-ASCII character are rejected, because the handle is
+ *   what a maintainer compares with the GitHub author by eye;
+ * - for a native speaker: a GitHub user name (letters, digits and single hyphens, 1 to 39
+ *   characters, not starting or ending with a hyphen).
+ */
+export function handleProblem(handle: string, nativeSpeaker = false): string | null {
+  const h = handle.replace(/^ +| +$/g, "").replace(/^@+/, "");
+  if (h === "") return null;
+  const bad = HANDLE_BAD_CHAR.exec(h);
+  if (bad) {
+    return `handle contains a character that is not allowed (${escapeForDisplay(bad[0])}); use only ASCII letters, digits, "-", "_" and "."`;
+  }
+  if (nativeSpeaker) {
+    if (!GITHUB_HANDLE_RE.test(h)) {
+      return `a native speaker's handle must be a GitHub user name (${escapeForDisplay(h)}): 1 to 39 letters, digits or single hyphens, not starting or ending with a hyphen`;
+    }
+  } else if (/\s/.test(h) || /[;,"'<>]/.test(h)) {
+    return `handle ${escapeForDisplay(h)} must not contain spaces, quotes, commas, semicolons or angle brackets`;
+  }
+  return null;
 }
 
 /** "HL" for ["H", "L"]. */
@@ -140,7 +204,7 @@ export function samePronunciation(a: AnnotationPronunciation, b: AnnotationPronu
 export function thlProblem(thl: string): string | null {
   if (thl === "") return "THL must not be empty";
   if (!THL_RE.test(thl)) {
-    return `THL "${thl}" must use only lowercase Latin letters a-z, ö and ü (as one word, no spaces, digits or other scripts); an apostrophe is allowed between letters`;
+    return `THL "${escapeForDisplay(thl)}" must use only lowercase Latin letters a-z, ö and ü (as one word, no spaces, digits or other scripts); an apostrophe is allowed between letters`;
   }
   return null;
 }
@@ -168,21 +232,31 @@ export function wordProblem(word: string, normalize?: (text: string) => string):
   const canonical = canonicalWord(word);
   if (canonical === "") return "must contain Tibetan letters";
   if (canonical !== word) {
-    return `is not in canonical form (NFC, one tsheg between syllables, no trailing tsheg or shad); the canonical form is "${canonical}"`;
+    return `is not in canonical form (NFC, one tsheg between syllables, no trailing tsheg or shad); the canonical form is "${escapeForDisplay(canonical)}"`;
   }
   if (normalize) {
     const standard = normalize(word);
     if (standard !== word) {
-      return `is not in standard spelling; the normalized form is "${standard}"`;
+      return `is not in standard spelling; the normalized form is "${escapeForDisplay(standard)}"`;
     }
   }
   return null;
 }
 
-/** Explains why a note cannot be published (personal data); null if it can. */
+/**
+ * Explains why a note cannot be published; null if it can. Notes are published with the lexicon,
+ * so they may not hold personal data (an email address, also written out as "name at domain dot
+ * com" or "name[at]domain"; a phone-number-like number, also in Tibetan or full-width digits) or
+ * control characters. This is a heuristic: it cannot catch everything.
+ */
 export function noteProblem(note: string): string | null {
-  if (EMAIL_RE.test(note)) return "contains an email address; notes are published, so remove it";
-  if (PHONE_RE.test(note.replace(/\b\d{4}-\d{2}-\d{2}\b/g, ""))) {
+  if (NOTE_BAD_CHAR_RE.test(note)) return "contains control characters";
+  // NFKC turns full-width letters, digits and "@" into plain ones.
+  const text = note.normalize("NFKC");
+  if (EMAIL_RE.test(text) || OBFUSCATED_AT_RE.test(text) || SPELLED_EMAIL_RE.test(text)) {
+    return "contains an email address; notes are published, so remove it";
+  }
+  if (PHONE_RE.test(text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, ""))) {
     return "contains a phone-number-like number; notes are published, so remove it";
   }
   return null;
@@ -412,7 +486,7 @@ function isObject(v: unknown): v is Raw {
 /**
  * Check one pronunciation. `strict` pronunciations can enter the lexicon (a correction, or the
  * proposal of a "right" verdict), so THL and tones must be valid; a proposal that nobody used
- * only has to be well-formed.
+ * only has to be well-formed (and may have an empty THL, if the G2P could not analyse the word).
  */
 function checkPronunciation(
   v: unknown,
@@ -441,8 +515,10 @@ function checkPronunciation(
       ok = false;
     }
   } else {
-    if (thl === "" || thl.length > 100) {
-      issues.push(`${where}.thl: must be a non-empty string (at most 100 characters)`);
+    // An empty THL is allowed: the G2P cannot analyse every syllable (for example པདྨེ in pasted
+    // text), and a word the reviewer skipped or corrected still has to be exportable.
+    if (typeof v.thl !== "string" || thl.length > 100) {
+      issues.push(`${where}.thl: must be a string of at most 100 characters`);
       ok = false;
     }
     if (
@@ -473,7 +549,7 @@ function checkItem(
   // The word is a lexicon key: it is never silently cleaned up, only accepted or rejected.
   const word = typeof v.word === "string" ? v.word : "";
   const wp = wordProblem(word, opts.normalize);
-  if (wp) issues.push(`${where}.word: "${word}" ${wp}`);
+  if (wp) issues.push(`${where}.word: "${escapeForDisplay(word)}" ${wp}`);
   let input: string | undefined;
   if (v.input !== undefined && v.input !== null && v.input !== "") {
     if (typeof v.input !== "string") issues.push(`${where}.input: must be a string`);
@@ -541,21 +617,24 @@ export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): A
   if (!SUPPORTED_DIALECTS.includes(dialect)) {
     issues.push(`dialect must be one of: ${SUPPORTED_DIALECTS.join(", ")}`);
   }
-  let reviewer = "";
-  if (raw.reviewer !== undefined && raw.reviewer !== null) {
-    if (typeof raw.reviewer !== "string") issues.push("reviewer must be a string");
-    else {
-      reviewer = sanitizeHandle(raw.reviewer);
-      if (EMAIL_RE.test(reviewer)) {
-        issues.push("reviewer must be a handle, not an email address");
-      }
-    }
-  }
   let nativeSpeaker = false;
   if (raw.native_speaker !== undefined) {
     if (typeof raw.native_speaker !== "boolean")
       issues.push("native_speaker must be true or false");
     else nativeSpeaker = raw.native_speaker;
+  }
+  let reviewer = "";
+  if (raw.reviewer !== undefined && raw.reviewer !== null) {
+    if (typeof raw.reviewer !== "string") issues.push("reviewer must be a string");
+    else {
+      // The handle is never silently repaired: it is what the maintainer compares by eye with
+      // the GitHub author, so anything odd is rejected.
+      const problem = handleProblem(raw.reviewer, nativeSpeaker);
+      if (problem) issues.push(`reviewer: ${problem}`);
+      else if (EMAIL_RE.test(raw.reviewer)) {
+        issues.push("reviewer must be a handle, not an email address");
+      } else reviewer = sanitizeHandle(raw.reviewer);
+    }
   }
   const exportedAt = typeof raw.exported_at === "string" ? raw.exported_at : "";
   if (exportedAt !== "") {
@@ -695,6 +774,67 @@ export function parseCsv(text: string, opts: ParseOptions = {}): AnnotationFile 
   );
 }
 
+/**
+ * Find object keys that occur twice in the same JSON object. `JSON.parse` lets the last one win
+ * silently, which would let a file show one value and import another. Call it on text that
+ * `JSON.parse` accepts; keys are compared after unescaping (`"\\u006eative"` equals `"native"`).
+ * Returns one message per duplicate, with the path of the object.
+ */
+export function findDuplicateJsonKeys(text: string): string[] {
+  interface Frame {
+    keys: Set<string> | null; // null for an array
+    index: number; // array: index of the current element
+    key: string; // object: the last key read
+    expectKey: boolean;
+  }
+  const found: string[] = [];
+  const stack: Frame[] = [];
+  /** Where the current object sits: "items[3].proposed", or "the top level". */
+  const pathOf = (): string => {
+    let path = "";
+    stack.forEach((f, n) => {
+      if (n === stack.length - 1) return;
+      path += f.keys ? (path === "" ? f.key : `.${f.key}`) : `[${f.index}]`;
+    });
+    return path === "" ? "the top level" : path;
+  };
+  let i = 0;
+  while (i < text.length) {
+    const c = text.charAt(i);
+    if (c === '"') {
+      let j = i + 1;
+      while (j < text.length && text.charAt(j) !== '"') j += text.charAt(j) === "\\" ? 2 : 1;
+      const top = stack[stack.length - 1];
+      if (top?.keys && top.expectKey) {
+        let key: string;
+        try {
+          key = JSON.parse(text.slice(i, j + 1)) as string;
+        } catch {
+          key = text.slice(i + 1, j);
+        }
+        if (top.keys.has(key)) {
+          found.push(`duplicate key "${escapeForDisplay(key)}" in ${pathOf()}`);
+        }
+        top.keys.add(key);
+        top.key = key;
+        top.expectKey = false;
+      }
+      i = j + 1;
+      continue;
+    }
+    if (c === "{") stack.push({ keys: new Set(), index: 0, key: "", expectKey: true });
+    else if (c === "[") stack.push({ keys: null, index: 0, key: "", expectKey: false });
+    else if (c === "}" || c === "]") stack.pop();
+    else if (c === ",") {
+      const top = stack[stack.length - 1];
+      if (top?.keys) top.expectKey = true;
+      else if (top) top.index++;
+    }
+    i++;
+  }
+  return found;
+}
+
 /** Parse an annotation file: JSON if it starts with "{", else CSV. Validates everything. */
 export function parseAnnotationFile(text: string, opts: ParseOptions = {}): AnnotationFile {
   const t = text.replace(/^\uFEFF/, "");
@@ -705,6 +845,8 @@ export function parseAnnotationFile(text: string, opts: ParseOptions = {}): Anno
     } catch (e) {
       throw new AnnotationError([`invalid JSON: ${(e as Error).message}`]);
     }
+    const duplicates = findDuplicateJsonKeys(t);
+    if (duplicates.length) throw new AnnotationError(duplicates);
     return validateAnnotationFile(raw, opts);
   }
   return parseCsv(t, opts);
@@ -727,6 +869,18 @@ export interface ReportRow {
   id: string;
   status: Status | "";
   message: string;
+  /**
+   * Set when the pronunciation has a different number of tones than the word has written
+   * syllables. Not an error: spoken syllables can differ (པདྨ is two syllables spoken).
+   */
+  warning?: string;
+}
+
+/** Warning for a pronunciation whose tone count differs from the written syllables; else null. */
+export function toneCountWarning(word: string, toneCount: number): string | null {
+  const written = splitSyllables(word).length;
+  if (written === toneCount) return null;
+  return `${toneCount} ${toneCount === 1 ? "tone" : "tones"} for ${written} written ${written === 1 ? "syllable" : "syllables"}; spoken syllables can differ, please check`;
 }
 
 export interface ImportReport {
@@ -775,7 +929,8 @@ function describe(e: LexiconEntry): string {
  * "wrong" items without a correction are ignored.
  *
  * Merge rules, key = dialect + word:
- * - No entry yet: add one (next id `<dialect>-NNNNNN`).
+ * - No entry yet: add one (id `<dialect>-NNNNNN` with NNNNNN one more than the highest id in the
+ *   lexicon; ids have gaps, so the count of entries is never used).
  * - A native-verified annotation replaces an existing entry that is not native-verified (same
  *   id). If the existing entry is native-verified with a different pronunciation, nothing is
  *   changed and a conflict is reported; with the same pronunciation nothing changes.
@@ -798,6 +953,7 @@ export function annotationsToLexicon(
     pronunciation: { ...e.pronunciation, tones: [...e.pronunciation.tones] },
   }));
   const byKey = new Map<string, number>();
+  // New ids continue after the highest id, never after the entry count: ids have gaps.
   let maxId = 0;
   entries.forEach((e, i) => {
     maxId = Math.max(maxId, idNumber(e.id, dialect));
@@ -826,11 +982,13 @@ export function annotationsToLexicon(
   const canVerify = file.native_speaker && file.reviewer !== "";
 
   for (const item of file.items) {
+    let warning: string | null = null;
     const row = (id: string, status: Status | "", message: string): ReportRow => ({
       word: item.word,
       id,
       status,
       message,
+      ...(warning ? { warning } : {}),
     });
     if (item.verdict === "skip") {
       report.skipped.push(row("", "", "verdict skip"));
@@ -847,6 +1005,7 @@ export function annotationsToLexicon(
       continue;
     }
 
+    warning = toneCountWarning(item.word, pron.tones.length);
     const status: Status = canVerify ? "native-verified" : "needs-native-review";
     const note = item.note.replace(/\s+/g, " ").trim();
     const date = item.reviewed_at.slice(0, 10);

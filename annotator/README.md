@@ -67,14 +67,19 @@ Kailasa). If you only see boxes, install one of them.
    the next word.
 
    The THL you type must be lowercase Latin letters (a-z, ö, ü) as one word, with an apostrophe
-   only between letters; no spaces, digits or other scripts. Tones: 1 to 12. Notes are published
+   only between letters; no digits or other scripts (spaces are removed and capitals lowercased:
+   "Kang yur" is saved as "kangyur"). Tones: 1 to 12. If the number of tones differs from the
+   number of written syllables, the app shows a warning (spoken syllables can differ, for example
+   པདྨ), but you can still save. If the rules cannot analyse a syllable, the proposal is empty:
+   choose Wrong and type a correction, or skip the word; the export still works. Notes are published
    with the lexicon, so do not put personal information in them; the app and the import reject
    notes with an email address or phone number.
 
 3. **Settings** (optional). A reviewer handle (a nickname or GitHub username; please leave out
    your real name and email address) and the checkbox "I am a native speaker of Lhasa Tibetan".
-   If you are a native speaker, use your GitHub username: maintainers check that the handle
-   matches the author of your pull request or issue. Nothing else about you is collected.
+   If you are a native speaker, use your GitHub username (letters, digits and single hyphens):
+   maintainers check that the handle matches the author of your pull request or issue. Handles
+   are plain ASCII; the app asks you to fix anything else before it exports. Nothing else about you is collected.
    **Clear session** deletes everything saved in the browser, after a confirmation.
 
 ## Export and contribute
@@ -89,7 +94,8 @@ Send the file to the project:
 - open an issue with the **Lexicon contribution** form on GitHub and attach or paste the file, or
 - open a pull request adding it to `data/contributions/` (see its README).
 
-Maintainers merge files with `pnpm lexicon:import <file>`. An entry becomes `native-verified`
+Maintainers merge files with `pnpm lexicon:import <file>` (which also rebuilds
+`annotator/annotator.html`, because the app bundles the lexicon). An entry becomes `native-verified`
 only if the file comes from a native speaker with a handle and the verdict is right or a
 correction; everything else becomes `needs-native-review`. Existing native-verified entries are
 never overwritten. See [docs/DATA-FORMAT.md](../docs/DATA-FORMAT.md) for the details.

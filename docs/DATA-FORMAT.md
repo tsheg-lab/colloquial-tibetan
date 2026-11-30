@@ -115,7 +115,7 @@ both the annotator and the import script `pnpm lexicon:import` use. Contributed 
 | `license`        | Must be `CC-BY-SA-4.0`.                                                                                                                                                                         |
 | `consent`        | Must be exactly `My annotations are released under CC BY-SA 4.0.` Files without it are rejected on import.                                                                                      |
 | `dialect`        | `lhasa` in v1. Lowercase tag; decides which `data/lexicon/<dialect>.jsonl` file is merged into.                                                                                                 |
-| `reviewer`       | Optional handle (for example a GitHub username), `""` if none. No real name or email is needed.                                                                                                 |
+| `reviewer`       | Optional handle (for example a GitHub username), `""` if none. No real name or email is needed. Printable ASCII only; a native speaker's handle must be a GitHub user name.                     |
 | `native_speaker` | `true` only if the reviewer ticked "I am a native speaker of Lhasa Tibetan".                                                                                                                    |
 | `exported_at`    | ISO 8601 timestamp.                                                                                                                                                                             |
 | `tool`           | For example `annotator 0.1.0`.                                                                                                                                                                  |
@@ -164,6 +164,8 @@ if any of these fails:
 - **THL** (`corrected`, and `proposed` of a `right` verdict, because these can enter the lexicon):
   only lowercase Latin letters `a`-`z` and `ö`, `ü` (NFC), as one word; an apostrophe is allowed
   between letters. No spaces, digits, hyphens or other scripts (Tibetan, Cyrillic ...). Not empty.
+  The `proposed` THL of a `skip` or `wrong` item may be empty: the G2P cannot analyse every
+  syllable (`པདྨེ` in pasted text), and such a word must still be exportable.
 - **Tones**: an array of `H`/`L`, 1 to 12 entries (for `corrected`, and `proposed` of a `right`
   verdict).
 - **`word`**: pure Tibetan script (no spaces, Latin letters or digits), already canonical (NFC, one
@@ -173,8 +175,15 @@ if any of these fails:
   reviews words under their normalized form and keeps the original in `input`. Words are never
   silently cleaned up on import.
 - **`input`**, if present: Tibetan text.
-- **`note`**: at most 2000 characters; no email address and no phone-number-like number (notes
-  are copied into the published lexicon). Also, `reviewer` must not be an email address.
+- **`note`**: at most 2000 characters; no email address (also `jane at example dot com`,
+  `jane[at]example`, `jane@example`) and no phone-number-like number (seven or more digits, also
+  Tibetan or full-width digits), no control characters (notes are copied into the published
+  lexicon). This is a heuristic, not a guarantee. Also, `reviewer` must not be an email address.
+- **`reviewer`**: control characters, bidi controls (U+200E/F, U+202A-U+202E, U+2066-U+2069) and
+  any non-ASCII character are rejected, never silently removed. If `native_speaker` is `true`, it
+  must match `^[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}$` (a GitHub user name: no consecutive hyphens).
+- **JSON keys**: a key that occurs twice in the same object (`"native_speaker"` twice, also
+  written with escapes) is rejected; `JSON.parse` would silently keep the last one.
 - **`reviewed_at`** (and `exported_at`, if not empty): a real ISO 8601 date (`2026-11-30`) or
   timestamp (`2026-11-30T10:00:00Z`), not in the future. `2026-02-31` is rejected.
 - **`dialect`**: `lhasa` (the only dialect in v1).
@@ -185,7 +194,14 @@ if any of these fails:
 `pnpm lexicon:import <file...>` parses every file (invalid files, including a missing or changed
 consent line, make the whole import fail with exit code 1 and nothing is written), merges the
 items into `data/lexicon/<dialect>.jsonl` (sorted by `id`), prints a report (added, updated,
-unchanged, conflicts, skipped) and runs `pnpm data:build`.
+unchanged, conflicts, skipped, warnings), runs `pnpm data:build` and `pnpm annotator:release`
+(the annotator bundles the lexicon) and lists the files that changed. New ids are the highest
+existing id plus one: ids have gaps, so they are never counted. Values from the file that appear in
+messages are escaped (`\uXXXX` for control characters) and shortened.
+
+**Tone count warning.** If the pronunciation that is used has another number of tones than the word
+has written syllables, the item is still imported, and the report row carries a `warning` (spoken
+syllables can differ: `པདྨ` is read as two). The annotator shows the same warning.
 
 **Native-speaker claims are only claims.** When `native_speaker` is `true` and a handle is
 given, the import report prints a prominent warning: "This file claims native-speaker review by

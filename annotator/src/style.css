@@ -642,3 +642,23 @@ legend {
     padding: 0.5rem 0.75rem;
   }
 }
+
+/* A button that looks like a link (used inside running text) */
+
+.linkbtn {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* On a small screen the header would fill a third of the view: let it scroll away. */
+
+@media (max-width: 560px) {
+  .top {
+    position: static;
+  }
+}
