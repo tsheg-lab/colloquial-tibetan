@@ -25,9 +25,8 @@ trusted local adviser says how to do it safely.
 These steps carry no risk to anyone outside the project, so the maintainers did them directly.
 
 - The README explains the project in plain language and tells native speakers exactly how to help.
-- Open issues invite specific kinds of help: checking pronunciations, reviewing the convention's
-  disputed rows, reviewing the Tibetan interface text, and criticising the phonetic scheme.
-- The repository description and topics make it easier to find on GitHub.
+- Open issues invite specific kinds of help: checking pronunciations (#11), reviewing the
+  convention's disputed rows (#12), and criticising the phonetic scheme (#13).
 
 ## Next steps for the owner
 
@@ -37,6 +36,7 @@ Draft messages exist for steps 2 to 5.
 | Step | What                                                                                                      | Why it matters                                                   |
 | ---- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | 1    | Enable GitHub Pages so the annotator has a real link (see `.github/workflows/pages.yml`).                 | Volunteers cannot use a raw file link.                           |
+| 1b   | Set the repository description and topics (text below); the build environment cannot change settings.     | People find the project through GitHub search and topics.        |
 | 2    | Send a short technical note to OpenPecha and Esukhia (GitHub Discussions or email, not bug trackers).     | They are the closest open Tibetan NLP community.                 |
 | 3    | Ask the Tibetan Wikipedia community for native reviewers, in Tibetan and English.                         | It is the best route to native speakers who care about spelling. |
 | 4    | Propose one line in the awesome-tibetan-nlp list and introduce the project in the TibetTech Slack.        | Lasting visibility for little effort.                            |
@@ -49,3 +49,13 @@ Draft messages exist for steps 2 to 5.
 News outlets with a political editorial line, and Chinese social media, are not used until a
 trusted adviser recommends a safe approach. Mass mailings and cross-posting the same text to many
 communities are never used.
+
+## Repository description and topics
+
+Description: Open spelling convention, pronunciation annotator and offline Chrome extension for
+Lhasa colloquial Tibetan (draft data, native review wanted)
+
+Website: https://tsheg-lab.github.io/colloquial-tibetan/
+
+Topics: tibetan, lhasa-tibetan, g2p, pronunciation, orthography, low-resource-languages,
+chrome-extension, open-data, nlp, linguistics
