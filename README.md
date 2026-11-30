@@ -60,6 +60,18 @@ pnpm test
 pnpm lint
 ```
 
+## Review pronunciations
+
+The annotator is a single HTML file that works offline. Open `annotator/dist/index.html` in a
+browser (build it with `pnpm build`, or see [annotator/README.md](annotator/README.md)), review the
+proposed pronunciations, tick the CC BY-SA 4.0 consent line and export your annotations. Send the
+file via the "Lexicon contribution" issue form or a pull request to `data/contributions/`.
+Maintainers merge it with:
+
+```bash
+pnpm lexicon:import data/contributions/<file>.json
+```
+
 ## Contributing
 
 See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Native speakers of Lhasa Tibetan are the most

@@ -1,0 +1,750 @@
+{
+  "format": "colloquial-tibetan-annotations",
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "consent": "My annotations are released under CC BY-SA 4.0.",
+  "dialect": "lhasa",
+  "reviewer": "example-reviewer",
+  "native_speaker": false,
+  "exported_at": "2026-11-30T12:00:00.000Z",
+  "tool": "annotator 0.1.0",
+  "items": [
+    {
+      "word": "བཀའ་འགྱུར",
+      "proposed": {
+        "thl": "kangyur",
+        "tones": ["H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:00:00.000Z"
+    },
+    {
+      "word": "དགེ་འདུན",
+      "proposed": {
+        "thl": "gendün",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:00:20.000Z"
+    },
+    {
+      "word": "ཨ་མདོ",
+      "proposed": {
+        "thl": "amdo",
+        "tones": ["H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:00:40.000Z"
+    },
+    {
+      "word": "ཡོད་རེད",
+      "input": "ཡོ་རེ",
+      "proposed": {
+        "thl": "yöre",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "variant spelling in the input",
+      "reviewed_at": "2026-11-30T09:59:00.000Z"
+    },
+    {
+      "word": "ཆུ་བོ",
+      "proposed": {
+        "thl": "chuwo",
+        "tones": ["H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:01:00.000Z"
+    },
+    {
+      "word": "སྐད་ཆ",
+      "proposed": {
+        "thl": "kecha",
+        "tones": ["H", "H"]
+      },
+      "verdict": "wrong",
+      "corrected": {
+        "thl": "kechae",
+        "tones": ["L", "H"]
+      },
+      "note": "",
+      "reviewed_at": "2026-11-30T10:01:20.000Z"
+    },
+    {
+      "word": "ཆོས",
+      "proposed": {
+        "thl": "chö",
+        "tones": ["H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:01:40.000Z"
+    },
+    {
+      "word": "ཡོད་རེད",
+      "proposed": {
+        "thl": "yöre",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:02:00.000Z"
+    },
+    {
+      "word": "འདུག",
+      "proposed": {
+        "thl": "duk",
+        "tones": ["L"]
+      },
+      "verdict": "skip",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:02:20.000Z"
+    },
+    {
+      "word": "གི་འདུག",
+      "proposed": {
+        "thl": "ginduk",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:02:40.000Z"
+    },
+    {
+      "word": "ཡིན་པ",
+      "proposed": {
+        "thl": "yinpa",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:03:00.000Z"
+    },
+    {
+      "word": "ཡིན་པ་རེད",
+      "proposed": {
+        "thl": "yinpare",
+        "tones": ["L", "H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:03:20.000Z"
+    },
+    {
+      "word": "གི་རེད",
+      "proposed": {
+        "thl": "gire",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:03:40.000Z"
+    },
+    {
+      "word": "ཡོང་གི་རེད",
+      "proposed": {
+        "thl": "yonggire",
+        "tones": ["L", "L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:04:00.000Z"
+    },
+    {
+      "word": "ཡོང་གི",
+      "proposed": {
+        "thl": "yonggi",
+        "tones": ["L", "L"]
+      },
+      "verdict": "wrong",
+      "corrected": {
+        "thl": "yonggie",
+        "tones": ["H", "L"]
+      },
+      "note": "sample correction, not real data",
+      "reviewed_at": "2026-11-30T10:04:20.000Z"
+    },
+    {
+      "word": "བྱེད་ཀྱི",
+      "proposed": {
+        "thl": "jekyi",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:04:40.000Z"
+    },
+    {
+      "word": "ཤེས་ཀྱི",
+      "proposed": {
+        "thl": "shekyi",
+        "tones": ["H", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:05:00.000Z"
+    },
+    {
+      "word": "ཐུབ་ཀྱི",
+      "proposed": {
+        "thl": "thupkyi",
+        "tones": ["H", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:05:20.000Z"
+    },
+    {
+      "word": "བསྡད་ཀྱི",
+      "proposed": {
+        "thl": "dekyi",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:05:40.000Z"
+    },
+    {
+      "word": "བཤད་ཀྱི",
+      "proposed": {
+        "thl": "shekyi",
+        "tones": ["H", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:06:00.000Z"
+    },
+    {
+      "word": "ཟེར་གྱི",
+      "proposed": {
+        "thl": "zergyi",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:06:20.000Z"
+    },
+    {
+      "word": "ཉལ་གྱི",
+      "proposed": {
+        "thl": "nyelgyi",
+        "tones": ["L", "L"]
+      },
+      "verdict": "wrong",
+      "corrected": null,
+      "note": "not sure how to fix this",
+      "reviewed_at": "2026-11-30T10:06:40.000Z"
+    },
+    {
+      "word": "གནང་གི",
+      "proposed": {
+        "thl": "nanggi",
+        "tones": ["H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:07:00.000Z"
+    },
+    {
+      "word": "འགྲོ་གི",
+      "proposed": {
+        "thl": "drogi",
+        "tones": ["L", "L"]
+      },
+      "verdict": "wrong",
+      "corrected": {
+        "thl": "drogie",
+        "tones": ["H", "L"]
+      },
+      "note": "",
+      "reviewed_at": "2026-11-30T10:07:20.000Z"
+    },
+    {
+      "word": "ཡོད་སྲིད",
+      "proposed": {
+        "thl": "yösi",
+        "tones": ["L", "H"]
+      },
+      "verdict": "skip",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:07:40.000Z"
+    },
+    {
+      "word": "ཡིན་སྲིད",
+      "proposed": {
+        "thl": "yinsi",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:08:00.000Z"
+    },
+    {
+      "word": "ཡོད་ས་རེད",
+      "proposed": {
+        "thl": "yösare",
+        "tones": ["L", "H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:08:20.000Z"
+    },
+    {
+      "word": "ཡིན་ས་རེད",
+      "proposed": {
+        "thl": "yinsare",
+        "tones": ["L", "H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:08:40.000Z"
+    },
+    {
+      "word": "ཡོད་པ་འདྲ",
+      "proposed": {
+        "thl": "yöpandra",
+        "tones": ["L", "H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:09:00.000Z"
+    },
+    {
+      "word": "ཡིན་པ་འདྲ",
+      "proposed": {
+        "thl": "yinpandra",
+        "tones": ["L", "H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:09:20.000Z"
+    },
+    {
+      "word": "བྱས་པ",
+      "proposed": {
+        "thl": "jepa",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:09:40.000Z"
+    },
+    {
+      "word": "ཟས་པ",
+      "proposed": {
+        "thl": "zepa",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:10:00.000Z"
+    },
+    {
+      "word": "ཡོད་མ་རེད",
+      "proposed": {
+        "thl": "yömare",
+        "tones": ["L", "L", "L"]
+      },
+      "verdict": "wrong",
+      "corrected": {
+        "thl": "yömaree",
+        "tones": ["H", "L", "L"]
+      },
+      "note": "sample correction, not real data",
+      "reviewed_at": "2026-11-30T10:10:20.000Z"
+    },
+    {
+      "word": "མ་རེད",
+      "proposed": {
+        "thl": "mare",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:10:40.000Z"
+    },
+    {
+      "word": "མེད་པ་རེད",
+      "proposed": {
+        "thl": "mepare",
+        "tones": ["L", "H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:11:00.000Z"
+    },
+    {
+      "word": "མེད་པ",
+      "proposed": {
+        "thl": "mepa",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:11:20.000Z"
+    },
+    {
+      "word": "མི་འདུག",
+      "proposed": {
+        "thl": "minduk",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:11:40.000Z"
+    },
+    {
+      "word": "ཡིན་པ་མ་རེད",
+      "proposed": {
+        "thl": "yinpamare",
+        "tones": ["L", "H", "L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:12:00.000Z"
+    },
+    {
+      "word": "གི་མ་རེད",
+      "proposed": {
+        "thl": "gimare",
+        "tones": ["L", "L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:12:20.000Z"
+    },
+    {
+      "word": "གི་མི་འདུག",
+      "proposed": {
+        "thl": "giminduk",
+        "tones": ["L", "L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:12:40.000Z"
+    },
+    {
+      "word": "ཡོང་གི་མ་རེད",
+      "proposed": {
+        "thl": "yonggimare",
+        "tones": ["L", "L", "L", "L"]
+      },
+      "verdict": "skip",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:13:00.000Z"
+    },
+    {
+      "word": "མི་དགོས",
+      "proposed": {
+        "thl": "migö",
+        "tones": ["L", "L"]
+      },
+      "verdict": "wrong",
+      "corrected": {
+        "thl": "migöe",
+        "tones": ["H", "L"]
+      },
+      "note": "",
+      "reviewed_at": "2026-11-30T10:13:20.000Z"
+    },
+    {
+      "word": "ཧ་མ་གོ",
+      "proposed": {
+        "thl": "hamago",
+        "tones": ["H", "L", "L"]
+      },
+      "verdict": "wrong",
+      "corrected": null,
+      "note": "not sure how to fix this",
+      "reviewed_at": "2026-11-30T10:13:40.000Z"
+    },
+    {
+      "word": "ལགས་སོ",
+      "proposed": {
+        "thl": "lakso",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:14:00.000Z"
+    },
+    {
+      "word": "ཡིན་པས",
+      "proposed": {
+        "thl": "yinpe",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:14:20.000Z"
+    },
+    {
+      "word": "ཡོད་པས",
+      "proposed": {
+        "thl": "yöpe",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:14:40.000Z"
+    },
+    {
+      "word": "རེད་པས",
+      "proposed": {
+        "thl": "repe",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:15:00.000Z"
+    },
+    {
+      "word": "འདུག་གས",
+      "proposed": {
+        "thl": "dukge",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:15:20.000Z"
+    },
+    {
+      "word": "ཡིན་ཙང",
+      "proposed": {
+        "thl": "yintsang",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:15:40.000Z"
+    },
+    {
+      "word": "ཀྱི་ཧུད",
+      "proposed": {
+        "thl": "kyihü",
+        "tones": ["H", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:16:00.000Z"
+    },
+    {
+      "word": "འོ་ན",
+      "proposed": {
+        "thl": "ona",
+        "tones": ["L", "L"]
+      },
+      "verdict": "wrong",
+      "corrected": {
+        "thl": "onae",
+        "tones": ["H", "L"]
+      },
+      "note": "sample correction, not real data",
+      "reviewed_at": "2026-11-30T10:16:20.000Z"
+    },
+    {
+      "word": "ཨེ་ཡོད",
+      "proposed": {
+        "thl": "eyö",
+        "tones": ["H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:16:40.000Z"
+    },
+    {
+      "word": "ཨེ་རེད",
+      "proposed": {
+        "thl": "ere",
+        "tones": ["H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:17:00.000Z"
+    },
+    {
+      "word": "ག་རེ",
+      "proposed": {
+        "thl": "gare",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:17:20.000Z"
+    },
+    {
+      "word": "ག་རེ་བྱས་ནས",
+      "proposed": {
+        "thl": "garejene",
+        "tones": ["L", "L", "L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:17:40.000Z"
+    },
+    {
+      "word": "ག་པར",
+      "proposed": {
+        "thl": "gapar",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:18:00.000Z"
+    },
+    {
+      "word": "ག་ཚོད",
+      "proposed": {
+        "thl": "gatsö",
+        "tones": ["L", "H"]
+      },
+      "verdict": "skip",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:18:20.000Z"
+    },
+    {
+      "word": "ག་དུས",
+      "proposed": {
+        "thl": "gadü",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:18:40.000Z"
+    },
+    {
+      "word": "ག་འདྲ",
+      "proposed": {
+        "thl": "gandra",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:19:00.000Z"
+    },
+    {
+      "word": "ག་འདྲ་འདུག",
+      "proposed": {
+        "thl": "gandranduk",
+        "tones": ["L", "L", "L"]
+      },
+      "verdict": "wrong",
+      "corrected": {
+        "thl": "gandranduke",
+        "tones": ["H", "L", "L"]
+      },
+      "note": "",
+      "reviewed_at": "2026-11-30T10:19:20.000Z"
+    },
+    {
+      "word": "ག་གི",
+      "proposed": {
+        "thl": "gagi",
+        "tones": ["L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:19:40.000Z"
+    },
+    {
+      "word": "ག་ཚོད་རེད",
+      "proposed": {
+        "thl": "gatsöre",
+        "tones": ["L", "H", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:20:00.000Z"
+    },
+    {
+      "word": "ག་རེ་རེད",
+      "proposed": {
+        "thl": "garere",
+        "tones": ["L", "L", "L"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:20:20.000Z"
+    },
+    {
+      "word": "ང་ཚོ",
+      "proposed": {
+        "thl": "ngatso",
+        "tones": ["L", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:20:40.000Z"
+    },
+    {
+      "word": "ཁོང་ཚོ",
+      "proposed": {
+        "thl": "khongtso",
+        "tones": ["H", "H"]
+      },
+      "verdict": "right",
+      "corrected": null,
+      "note": "",
+      "reviewed_at": "2026-11-30T10:21:00.000Z"
+    }
+  ]
+}

@@ -7,3 +7,4 @@ export * from "./syllable-structure.js";
 export * from "./g2p.js";
 export * from "./segment.js";
 export * from "./pronounce.js";
+export * from "./annotations.js";
