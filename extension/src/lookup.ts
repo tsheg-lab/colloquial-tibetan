@@ -231,8 +231,10 @@ export function createLookupEngine(data: LookupData): LookupEngine {
       const std = canonicalWord(row.standard);
       if (std === "") continue;
       standards.add(std);
+      // Variants of flagged (AMBIGUOUS:/DISPUTED:) rows are often real words or cross word
+      // boundaries, so they are left out of segmentation, as in core's defaultDictionary().
       const v = canonicalWord(row.variant);
-      if (v !== "") variantWords.add(v);
+      if (v !== "" && !/^(AMBIGUOUS|DISPUTED):/.test(row.note)) variantWords.add(v);
       if (row.gloss_en.trim() === "") continue;
       const prev = glossByWord.get(std);
       if (!prev || STATUS_RANK[row.status] < STATUS_RANK[prev.status]) glossByWord.set(std, row);

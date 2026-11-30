@@ -324,7 +324,7 @@ try {
   await sleep(200);
 
   // 4. Hover with Alt shows one word; hover without Alt does not.
-  const word = await rectOf(page, "word", "ཡིན་པ་རེ");
+  const word = await rectOf(page, "word", "ཡོ་རེད");
   const cx = (word.left + word.right) / 2;
   const cy = (word.top + word.bottom) / 2;
   await page.mouse.move(20, 20);
@@ -338,7 +338,7 @@ try {
   await page.keyboard.up("Alt");
   check(
     "hover with Alt shows the word",
-    s.open && s.text.includes("ཡིན་པ་རེད") && /yinpare/.test(s.text),
+    s.open && s.text.includes("ཡོད་རེད") && /yöre/.test(s.text),
     s.text,
   );
   check("hover shows only the word under the pointer", !s.text.includes("དཔེ་ཆ"), s.text);
@@ -965,14 +965,14 @@ try {
   await page.bringToFront();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.mouse.click(870, 650);
-  const w2 = await rectOf(page, "word", "ཡིན་པ་རེ");
+  const w2 = await rectOf(page, "word", "ཡོ་རེད");
   await page.mouse.move(20, 20);
   await page.mouse.move((w2.left + w2.right) / 2 - 2, (w2.top + w2.bottom) / 2, { steps: 3 });
   await page.mouse.move((w2.left + w2.right) / 2, (w2.top + w2.bottom) / 2);
   s = await waitPopover(page);
   check(
     "hover without Alt works after switching the modifier to none",
-    s.open && s.text.includes("yinpare"),
+    s.open && s.text.includes("yöre"),
     s.text,
   );
   await page.keyboard.press("Escape");
@@ -983,7 +983,7 @@ try {
   await page.bringToFront();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.mouse.click(870, 650);
-  const w3 = await rectOf(page, "word", "ཡིན་པ་རེ");
+  const w3 = await rectOf(page, "word", "ཡོ་རེད");
   const cx3 = (w3.left + w3.right) / 2;
   const cy3 = (w3.top + w3.bottom) / 2;
   await page.mouse.move(20, 20);
@@ -1001,7 +1001,7 @@ try {
   await page.keyboard.up("Shift");
   check(
     "... and holding Shift shows the word",
-    s.open && s.text.includes("yinpare"),
+    s.open && s.text.includes("yöre"),
     s.text.slice(0, 200),
   );
   await page.keyboard.press("Escape");
