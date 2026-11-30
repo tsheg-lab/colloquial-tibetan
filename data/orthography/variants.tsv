@@ -167,7 +167,7 @@ v0166	གེ་གན	དགེ་རྒན	lhasa	phonetic-respelling	teacher	sp
 v0167	དགེ་གན	དགེ་རྒན	lhasa	phonetic-respelling	teacher	superscript ར dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0168	ཉུ་གུ	སྨྱུ་གུ	lhasa	phonetic-respelling	pen	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0169	པེ་ཆ	དཔེ་ཆ	lhasa	phonetic-respelling	book	prefix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0170	ཆུར་བ	ཕྱུར་བ	lhasa	phonetic-respelling	dried cheese	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0170	ཆུར་བ	ཕྱུར་བ	lhasa	phonetic-respelling	dried cheese	AMBIGUOUS: ཆུར "into the water" + a word starting with བ (ཆུར་བ་ལང) would become ཕྱུར་བ.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0171	ཙམ་པ	རྩམ་པ	lhasa	phonetic-respelling	tsampa (roasted barley flour)	AMBIGUOUS: also reads as ཙམ 'about; only' + པ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0172	སོལ་ཇ	གསོལ་ཇ	lhasa	phonetic-respelling	tea (hon.)	prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0173	ཡ་ཚན	ཡ་མཚན	lhasa	phonetic-respelling	strange; surprising	prefix མ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -296,7 +296,7 @@ v0296	སངས་ཉིན	སང་ཉིན	lhasa	time-expression	tomorrow	AM
 v0297	ཁ་སངས	ཁ་སང	lhasa	time-expression	yesterday	AMBIGUOUS: also matches ཁ 'mouth' followed by སངས་རྒྱས 'Buddha' (ཁ་སངས་རྒྱས must not become ཁ་སང་རྒྱས); extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0298	ནངས་ཉིན	གནངས་ཉིན	lhasa	time-expression	the day after tomorrow	prefix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0299	གནང་ཉིན	གནངས་ཉིན	lhasa	time-expression	the day after tomorrow	AMBIGUOUS: གནང is also 'give/do (hon.)'; suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0300	ད་ཏ	ད་ལྟ	lhasa	time-expression	now	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0300	ད་ཏ	ད་ལྟ	lhasa	time-expression	now	AMBIGUOUS: ད "well, now" + a word starting with ཏ (ད་ ཏ་ཤི་དེ་ལེ, ད་ ཏ་ལའི་བླ་མ) would become ད་ལྟ. Spelled as pronounced.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0301	ད་ལྟའ	ད་ལྟ	lhasa	time-expression	now	extra suffix འ	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0302	ང་དྲོ	སྔ་དྲོ	lhasa	time-expression	morning	AMBIGUOUS: also reads as ང 'I' + དྲོ 'warm' (e.g. ང་དྲོ་པོ་འདུག); superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0303	ང་ཏྲོ	སྔ་དྲོ	lhasa	time-expression	morning	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -395,4 +395,4 @@ v0399	ཞབ་བྲོ	ཞབས་བྲོ	lhasa	typo	dance	suffix ས dropp
 v0400	ཕྱག་ཚལ	ཕྱག་འཚལ	lhasa	typo	homage; prostration	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0401	སྨན་ཁངས	སྨན་ཁང	lhasa	typo	hospital; clinic	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0402	ཨོན་ཀྱང	འོན་ཀྱང	lhasa	typo	however	ཨ written for འ; འོན་ཀྱང is the established spelling and is not contested (contrast v0078)	ct-draft	CC-BY-SA-4.0	auto
-v0403	དང་བོ	དང་པོ	lhasa	typo	first	established spelling is དང་པོ	ct-draft	CC-BY-SA-4.0	auto
+v0403	དང་བོ	དང་པོ	lhasa	typo	first	AMBIGUOUS: དང "and" + a word starting with བོ (རྒྱ་ཀད་དང་བོ་ཀད) would become དང་པོ. Spelled as pronounced.	ct-draft	CC-BY-SA-4.0	needs-native-review

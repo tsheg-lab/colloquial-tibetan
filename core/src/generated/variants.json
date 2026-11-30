@@ -2022,7 +2022,7 @@
   "dialect": "lhasa",
   "kind": "phonetic-respelling",
   "gloss_en": "dried cheese",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: ཆུར \"into the water\" + a word starting with བ (ཆུར་བ་ལང) would become ཕྱུར་བ.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -3570,7 +3570,7 @@
   "dialect": "lhasa",
   "kind": "time-expression",
   "gloss_en": "now",
-  "note": "spelled as pronounced; attestation not yet checked",
+  "note": "AMBIGUOUS: ད \"well, now\" + a word starting with ཏ (ད་ ཏ་ཤི་དེ་ལེ, ད་ ཏ་ལའི་བླ་མ) would become ད་ལྟ. Spelled as pronounced.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review"
@@ -4758,9 +4758,9 @@
   "dialect": "lhasa",
   "kind": "typo",
   "gloss_en": "first",
-  "note": "established spelling is དང་པོ",
+  "note": "AMBIGUOUS: དང \"and\" + a word starting with བོ (རྒྱ་ཀད་དང་བོ་ཀད) would become དང་པོ. Spelled as pronounced.",
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
-  "status": "auto"
+  "status": "needs-native-review"
  }
 ]
