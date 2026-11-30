@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Colloquial Tibetan",
+  "version": "0.1.0",
+  "description": "Select or hover Tibetan text to see its normalized spelling, Lhasa pronunciation and open-licensed meaning. Works fully offline.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Colloquial Tibetan",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "minimum_chrome_version": "114"
+}
