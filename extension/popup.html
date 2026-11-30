@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Colloquial Tibetan</title>
+  </head>
+  <body>
+    <div class="ct-root" id="app">
+      <header class="p-head">
+        <h1>Colloquial Tibetan</h1>
+        <p class="p-sub">Lhasa colloquial Tibetan · works offline</p>
+      </header>
+
+      <section class="p-sec" aria-labelledby="h-settings">
+        <h2 id="h-settings" class="ct-h">Settings</h2>
+        <label class="p-row"
+          ><input type="checkbox" id="enabled" /> <span>Enabled on web pages</span></label
+        >
+        <label class="p-row"
+          ><input type="checkbox" id="hover" />
+          <span>Show pronunciation when hovering Tibetan text</span></label
+        >
+        <label class="p-row p-indent"
+          ><span>Hover needs</span>
+          <select id="modifier">
+            <option value="alt">hold Alt / Option</option>
+            <option value="none">no key (hover only)</option>
+          </select></label
+        >
+        <p class="ct-muted" id="save-note" role="status"></p>
+      </section>
+
+      <section class="p-sec" aria-labelledby="h-try">
+        <h2 id="h-try" class="ct-h">Try it</h2>
+        <label for="try" class="ct-muted">Paste or type Tibetan text:</label>
+        <textarea id="try" rows="3" spellcheck="false" lang="bo"></textarea>
+        <button type="button" id="example" class="p-btn">Insert an example</button>
+        <div id="out" aria-live="polite"></div>
+      </section>
+
+      <details class="p-sec" id="about">
+        <summary>About, data and licenses</summary>
+        <p>
+          This is an early, <strong>draft</strong> tool. The spelling table and the pronunciations
+          are machine-assisted and <strong>not yet verified by native speakers</strong>. The
+          maintainers are not native speakers and claim no linguistic authority. Pronunciation is
+          the Lhasa dialect in THL simplified phonetic transcription with high/low register tones.
+        </p>
+        <p>
+          Meanings are shown only where the bundled open data has one. Today these are the project's
+          own draft glosses (unreviewed); most words have none, and the extension then says so.
+        </p>
+        <p>
+          Everything runs on your device from data bundled in the extension. It sends nothing
+          anywhere and collects nothing; the only thing stored is your settings above.
+        </p>
+        <p>
+          Code: MIT. Data (spelling table, lexicon): CC BY-SA 4.0. Source and issue tracker:
+          <a href="https://github.com/tsheg-lab/colloquial-tibetan" target="_blank" rel="noreferrer"
+            >github.com/tsheg-lab/colloquial-tibetan</a
+          >.
+        </p>
+      </details>
+      <div id="foot"></div>
+    </div>
+    <script type="module" src="/src/popup.ts"></script>
+  </body>
+</html>

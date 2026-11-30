@@ -11,4 +11,4 @@ _Last updated: 2026-11-30_
 | segment() / g2p()               | implemented and tested, in review          |
 | Annotator                       | implemented on `feat/annotator`, in review |
 | Pronunciation lexicon           | empty; filled by annotator contributions   |
-| Chrome extension                | not started                                |
+| Chrome extension                | implemented on `feat/extension`, in review |
