@@ -1,0 +1,51 @@
+# Outreach plan
+
+The project needs three kinds of help. Native speakers of Lhasa Tibetan can check pronunciations
+and spellings. Learners and teachers can try the tools and say what is confusing. People who work
+on Tibetan language technology can criticise the rules and the data format. This page lists where
+to find each group and in what order to approach them.
+
+## Principles
+
+Every message follows four rules.
+
+1. It talks about language only and stays away from politics.
+2. It says plainly that the data was drafted with AI, has not been checked by native speakers,
+   and that the maintainers are not native speakers.
+3. It never suggests that another organisation endorses the project.
+4. It asks for a small, concrete task with a time estimate, such as checking 50 words in about
+   20 minutes.
+
+Volunteers are never asked for their real name, location or contact details. Contributors inside
+China may face risks if their work is public, so the project does not recruit there until a
+trusted local adviser says how to do it safely.
+
+## Done inside this repository
+
+These steps carry no risk to anyone outside the project, so the maintainers did them directly.
+
+- The README explains the project in plain language and tells native speakers exactly how to help.
+- Open issues invite specific kinds of help: checking pronunciations, reviewing the convention's
+  disputed rows, reviewing the Tibetan interface text, and criticising the phonetic scheme.
+- The repository description and topics make it easier to find on GitHub.
+
+## Next steps for the owner
+
+These steps speak for the project in public or need an account, so the owner decides on each one.
+Draft messages exist for steps 2 to 5.
+
+| Step | What                                                                                                      | Why it matters                                                   |
+| ---- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1    | Enable GitHub Pages so the annotator has a real link (see `.github/workflows/pages.yml`).                 | Volunteers cannot use a raw file link.                           |
+| 2    | Send a short technical note to OpenPecha and Esukhia (GitHub Discussions or email, not bug trackers).     | They are the closest open Tibetan NLP community.                 |
+| 3    | Ask the Tibetan Wikipedia community for native reviewers, in Tibetan and English.                         | It is the best route to native speakers who care about spelling. |
+| 4    | Propose one line in the awesome-tibetan-nlp list and introduce the project in the TibetTech Slack.        | Lasting visibility for little effort.                            |
+| 5    | Email a few teachers and creators of Lhasa Tibetan courses and ask for honest feedback.                   | Learners are the main users of the extension.                    |
+| 6    | Publish the data on Hugging Face and Zenodo with a DOI, once at least 200 entries are native-verified.    | Researchers cite datasets with a DOI.                            |
+| 7    | Decide whether to publish the extension in the Chrome Web Store (drafts in `extension/STORE-LISTING.md`). | Most users will not install an unpacked extension.               |
+
+## Channels to avoid for now
+
+News outlets with a political editorial line, and Chinese social media, are not used until a
+trusted adviser recommends a safe approach. Mass mailings and cross-posting the same text to many
+communities are never used.
