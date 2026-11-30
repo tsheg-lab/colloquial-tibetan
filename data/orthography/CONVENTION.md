@@ -83,17 +83,17 @@ These rules apply to Tibetan text, not only to words in the table. `normalize()`
 automatically, but only next to Tibetan characters (U+0F00–U+0FFF). Text in other scripts, such as
 English, Chinese or Thai, keeps its spaces, indentation and zero-width characters.
 
-| Rule                                 | Do this                                                       | Not this                       |
-| ------------------------------------ | ------------------------------------------------------------- | ------------------------------ |
-| Unicode form                         | Use **NFC**.                                                  | Decomposed or mixed forms.     |
-| Syllable separator                   | Use the tsheg **U+0F0B** `་`.                                 | The non-breaking tsheg U+0F0C. |
-| Inside a word                        | Join syllables with a single tsheg and no space: བཀྲ་ཤིས.     | བཀྲ་ ཤིས (kept), བཀྲ་་ཤིས.     |
-| Doubled tsheg                        | Write one tsheg.                                              | `་་`                           |
-| Before a shad                        | No tsheg and no space before the shad: ཡོད་རེད།               | ཡོད་རེད་།, ཡོད་རེད །           |
-| Shad after ང                         | Keep the tsheg after ང before a shad: ཡོང་།                   | ཡོང།                           |
-| Spaces                               | One space at most between Tibetan words or sentences.         | Runs of spaces or tabs.        |
-| Invisible characters                 | No zero-width space (U+200B) or similar mark in Tibetan text. | Hidden U+200B, U+FEFF, U+2060. |
-| Words in data files (`variants.tsv`) | No trailing tsheg and no shad: ཡོད་རེད.                       | ཡོད་རེད་, ཡོད་རེད།             |
+| Rule                                 | Do this                                                       | Not this                                                      |
+| ------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------- |
+| Unicode form                         | Use **NFC**.                                                  | Decomposed or mixed forms.                                    |
+| Syllable separator                   | Use the tsheg **U+0F0B** `་`.                                 | The non-breaking tsheg U+0F0C.                                |
+| Inside a word                        | Join syllables with a single tsheg and no space: བཀྲ་ཤིས.     | བཀྲ་ ཤིས (not repaired: read as a phrase boundary), བཀྲ་་ཤིས. |
+| Doubled tsheg                        | Write one tsheg.                                              | `་་`                                                          |
+| Before a shad                        | No tsheg and no space before the shad: ཡོད་རེད།               | ཡོད་རེད་།, ཡོད་རེད །                                          |
+| Shad after ང                         | Keep the tsheg after ང before a shad: ཡོང་།                   | ཡོང།                                                          |
+| Spaces                               | One space at most between Tibetan words or sentences.         | Runs of spaces or tabs.                                       |
+| Invisible characters                 | No zero-width space (U+200B) or similar mark in Tibetan text. | Hidden U+200B, U+FEFF, U+2060.                                |
+| Words in data files (`variants.tsv`) | No trailing tsheg and no shad: ཡོད་རེད.                       | ཡོད་རེད་, ཡོད་རེད།                                            |
 
 In detail, `normalize()` does the following to the text around Tibetan characters:
 
@@ -345,12 +345,10 @@ space is missing. This judgement was made by non-native maintainers, so these ro
 native review.
 
 Chat writers often type a space instead of a shad between short sentences, for example
-ཡ་ ཚན་རིག "OK, science". This used to be a weak spot, because `normalize()` removed a space after
-a tsheg and a variant could then match across the two words (ཡ་ཚན → ཡ་མཚན). It is resolved:
-`normalize()` now keeps "tsheg + space" (as one space) and never matches a variant across it,
-see §4. A row such as v0173 therefore still changes ཡ་ཚན་རིག but no longer ཡ་ ཚན་རིག. The
-`AMBIGUOUS:` flags on such rows stay, because the same words written without the space (or after
-a missing shad, ཡ་ཚན་རིག) are still corrupted.
+ཡ་ ཚན་རིག "OK, science". `normalize()` keeps "tsheg + space" (as one space) and never matches a
+variant across it, see §4. We still recommend a shad, not a space, as the sentence break. Rows
+such as v0173 stay flagged `AMBIGUOUS:` because the same two words written with a plain tsheg
+(ཡ་ཚན་རིག) would be corrupted if the row were applied.
 
 The normalizer matches whole syllables only, and it prefers the longest match. A longer, safer
 entry such as ག་འདྲ་དུག → ག་འདྲ་འདུག is therefore used even though the single syllable དུག is
