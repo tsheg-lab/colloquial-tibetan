@@ -76,13 +76,19 @@ function rangesToClassBody(ranges: readonly Range[]): string {
 /** Regex class body (no brackets) for one syllable character; shared with the normalizer. */
 export const SYLLABLE_CHARS = rangesToClassBody(SYLLABLE_RANGES);
 
-function classify(text: string, i: number): TokenType {
-  const code = text.charCodeAt(i);
+/** Token type of each code point U+0F00-U+0FFF, indexed by the low byte. Gaps are "other". */
+const TIBETAN_TYPES: readonly TokenType[] = Array.from({ length: 256 }, (_, low): TokenType => {
+  const code = 0x0f00 + low;
   if (inRanges(code, SYLLABLE_RANGES)) return "syllable";
   if (inRanges(code, TSHEG_RANGES)) return "tsheg";
   if (inRanges(code, PUNCT_RANGES)) return "punct";
-  if (SPACE.test(text.charAt(i))) return "space";
   return "other";
+});
+
+function classify(text: string, i: number): TokenType {
+  const code = text.charCodeAt(i);
+  if (code >> 8 === 0x0f) return TIBETAN_TYPES[code & 0xff] as TokenType;
+  return SPACE.test(text.charAt(i)) ? "space" : "other";
 }
 
 /**

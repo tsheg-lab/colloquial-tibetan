@@ -1,4 +1,13 @@
-import { createNormalizer, appliedRows, findChains, variantKey, MAX_PASSES } from "./normalize.js";
+import {
+  MAX_PASSES,
+  appliedRows,
+  createNormalizer,
+  findChains,
+  rowFlags,
+  variantKey,
+  type NormalizerOptions,
+} from "./normalize.js";
+import { joinSyllables, splitSyllables } from "./syllables.js";
 import { STATUSES, type LexiconEntry, type SourceInfo, type VariantRow } from "./types.js";
 
 export interface ValidationIssue {
@@ -24,14 +33,25 @@ const MACHINE_SOURCE = /^ct-(draft|g2p)/;
 
 const TIBETAN = /[ༀ-࿿]/;
 
+/** Id of a variant row: "v" and four digits. */
+const VARIANT_ID = /^v\d{4}$/;
+/** Id of a lexicon entry: lowercase dialect-like prefix, hyphen, six digits. */
+const LEXICON_ID = /^[a-z]+-\d{6}$/;
+/** Category names: lowercase words joined by hyphens (digits allowed after the first letter). */
+const KIND = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+
 function checkCommon(
   file: string,
   id: string,
+  idPattern: RegExp,
   row: { source: string; license: string; status: string; dialect: string },
   sources: Map<string, SourceInfo>,
   issues: ValidationIssue[],
 ): void {
   if (!id) issues.push(err(file, id, "missing id"));
+  else if (!idPattern.test(id)) {
+    issues.push(err(file, id, `id "${id}" does not match ${idPattern}`));
+  }
   if (!row.dialect) issues.push(err(file, id, "missing dialect"));
   if (!(STATUSES as readonly string[]).includes(row.status)) {
     issues.push(err(file, id, `invalid status "${row.status}"`));
@@ -81,8 +101,15 @@ function checkTibetan(
 const CELL_BLANK = /[\s\u200B-\u200D\u2060\uFEFF]/;
 /** Trailing tsheg (U+0F0B, U+0F0C) or any shad-like mark (U+0F0D-U+0F12). */
 const TRAILING_SEPARATOR = /[\u0F0B-\u0F12]$/;
+/** A shad-like mark (U+0F0D-U+0F12) that is not the last character. */
+const INNER_SHAD = /[\u0F0D-\u0F12](?!$)/;
+const LATIN_OR_DIGIT = /[\p{Script=Latin}0-9]/u;
 
-/** Cells of the variant table are bare syllable sequences: no whitespace, no trailing tsheg/shad. */
+/**
+ * Cells of the variant table are bare syllable sequences: syllables joined by single tshegs, with
+ * no leading or trailing tsheg, no shad, no U+0F0C, no Latin letters or digits, and no
+ * whitespace or zero-width characters.
+ */
 function checkCellShape(
   file: string,
   id: string,
@@ -90,12 +117,18 @@ function checkCellShape(
   value: string,
   issues: ValidationIssue[],
 ): void {
-  if (CELL_BLANK.test(value)) {
-    issues.push(err(file, id, `${field} "${value}" contains whitespace or a zero-width character`));
+  const bad = (what: string): void => {
+    issues.push(err(file, id, `${field} "${value}" ${what}`));
+  };
+  if (CELL_BLANK.test(value)) bad("contains whitespace or a zero-width character");
+  if (/^[\u0F0B\u0F0C]/.test(value)) bad("starts with a tsheg");
+  if (TRAILING_SEPARATOR.test(value)) bad("ends in a tsheg or shad");
+  if (/[\u0F0B\u0F0C]{2}/.test(value)) bad("contains a double tsheg");
+  if (INNER_SHAD.test(value)) bad("contains a shad; cells hold syllables only");
+  if (value.includes("\u0F0C")) {
+    bad("contains the non-breaking tsheg U+0F0C; use the ordinary tsheg U+0F0B");
   }
-  if (TRAILING_SEPARATOR.test(value)) {
-    issues.push(err(file, id, `${field} "${value}" ends in a tsheg or shad`));
-  }
+  if (LATIN_OR_DIGIT.test(value)) bad("contains Latin letters or digits");
 }
 
 export function validateSources(rows: SourceInfo[]): ValidationIssue[] {

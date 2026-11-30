@@ -5,9 +5,17 @@
  *   whitespace near Tibetan). Idempotent. See its comment for the exact rules.
  * - `createNormalizer`: `normalizeUnicode` plus replacement of variant spellings by the standard
  *   spelling, using rows of the variant table (data/orthography/variants.tsv), repeated until
- *   the text stops changing (idempotent as well).
+ *   the text stops changing (idempotent as well). If the replacements cycle, the result is the
+ *   lexicographically smallest state of the cycle and a warning is reported, which keeps
+ *   `normalize` idempotent even for a table that is not safe.
  * - `rowFlags`: the AMBIGUOUS:/DISPUTED: note prefixes, which make a row opt-in.
  * - `findChains`: table validation helper for rows whose standard would be rewritten again.
+ *
+ * Opt-in rows (`includeAmbiguous` / `includeDisputed`) are for SUGGESTIONS ONLY. Rows flagged
+ * AMBIGUOUS: or DISPUTED: are skipped by default because they are known to rewrite correct text.
+ * A normalizer that includes them is not validated for idempotency or safety: `pnpm data:check`
+ * only prints a count of unsafe interactions for that row set (as a warning), its output can be
+ * wrong, and it must not be used to rewrite text without a human looking at each change.
  *
  * This file has no dependency on the bundled data; see `default.ts` for a ready-made `normalize`.
  */
@@ -46,6 +54,7 @@ const RE = {
   /** Runs of space/tab that touch a Tibetan character on at least one side. */
   blanksNearTibetan: /(?<=[ༀ-࿿])[ \t]+|[ \t]+(?=[ༀ-࿿])/g,
   tibetanChar: /[ༀ-࿿]/,
+  tibetanDigit: /[\u0F20-\u0F33]/,
   /** A character that can begin a syllable: U+0F00 or a base letter U+0F40-U+0F6C. */
   syllableStart: /[ༀཀ-ཬ]/,
   syllableChar: new RegExp(S),
@@ -66,6 +75,10 @@ function zeroWidthReplacer(run: string, offset: number, text: string): string {
   const prevTib = RE.tibetanChar.test(prev);
   const nextTib = RE.tibetanChar.test(next);
   if (!prevTib && !nextTib) return run;
+  // A ZWSP between two Tibetan digits separates two numbers; removing it would merge them.
+  if (run.includes("\u200B") && RE.tibetanDigit.test(prev) && RE.tibetanDigit.test(next)) {
+    return run;
+  }
   // A ZWJ/ZWNJ between Tibetan and an emoji may be part of an emoji sequence.
   if (!/\u200B|\u2060|\uFEFF/.test(run)) {
     if ((prevTib && RE.pictoAfter.test(after)) || (nextTib && RE.pictoBefore.test(before))) {
@@ -92,7 +105,8 @@ function zeroWidthReplacer(run: string, offset: number, text: string): string {
  *    Thai or Khmer, ZWJ in emoji, and a BOM before Latin text survive). If the run contains a
  *    ZWSP and sits between a Tibetan syllable character and a base letter (a missing tsheg, e.g.
  *    "ཀ" ZWSP "ཁ"), it becomes a tsheg U+0F0B instead of merging the syllables. A ZWJ/ZWNJ-only
- *    run between Tibetan and an emoji is kept.
+ *    run between Tibetan and an emoji is kept. A run containing a ZWSP between two Tibetan digits
+ *    (U+0F20-U+0F33) is kept as it is: removing it would merge "༡" and "༢" into the number "༡༢".
  * 2. Map deprecated U+0F77 and U+0F79 to their recommended canonical sequences, then apply NFC
  *    (to the whole text). NFC decomposes these composition exclusions and singletons, which is
  *    expected: U+0F43, 0F4D, 0F52, 0F57, 0F5C, 0F69, 0F73, 0F75, 0F76, 0F78, 0F81, 0F93, 0F9D,
@@ -125,6 +139,13 @@ export function normalizeUnicode(text: string): string {
 /** The most passes of the variant replacement that `normalize` applies (see `Normalizer`). */
 export const MAX_PASSES = 4;
 
+/**
+ * Passes after which the search for a repeating text is given up. Past `MAX_PASSES` passes the
+ * result is fixed, but the normalizer keeps looking for a cycle up to this many passes, because a
+ * cycle with a short lead-in would otherwise return a state that is not stable under `normalize`.
+ */
+const CYCLE_SEARCH_PASSES = 32;
+
 /** One replacement made by a normalizer. */
 export interface Change {
   from: string;
@@ -144,28 +165,57 @@ export interface Change {
 }
 
 export interface NormalizeReport {
-  /** The normalized text. It is a fixpoint: normalizing it again changes nothing, unless `warnings` says otherwise. */
+  /**
+   * The normalized text. It is a fixpoint: normalizing it again changes nothing. The exception
+   * is a text that did not settle (see `warnings`) and was cut off at `MAX_PASSES`.
+   */
   text: string;
-  /** All replacements of all passes, in pass order and then text order. */
+  /**
+   * All replacements of all passes, in pass order and then text order. If the text cycled, the
+   * replacements made until the repeat was noticed; `text` is then not the result of replaying
+   * them.
+   */
   changes: Change[];
   /** Number of passes that changed something (0 if the table matched nothing). */
   passes: number;
-  /** Set only if the text was still changing after `MAX_PASSES` passes; `text` is then not a fixpoint. */
+  /**
+   * Set if the text did not settle, which means the table is unsafe for this text:
+   * - a cycle (the text returned to an earlier state): `text` is the lexicographically smallest
+   *   (by UTF-16 code units) state of the cycle, so that normalizing it again returns it;
+   * - still changing after `MAX_PASSES` passes: `text` is the result of pass `MAX_PASSES`, which
+   *   is not a fixpoint.
+   */
   warnings: string[];
 }
 
 export interface NormalizerOptions {
   /** Only rows of this dialect are used. Default "lhasa". */
   dialect?: string;
-  /** Also use rows whose note starts with "AMBIGUOUS:". Default false. */
+  /**
+   * Also use rows whose note starts with "AMBIGUOUS:". Default false.
+   *
+   * For suggestions only: such rows rewrite correct text, and a normalizer that uses them is not
+   * validated for idempotency or safety (see the header of this file).
+   */
   includeAmbiguous?: boolean;
-  /** Also use rows whose note starts with "DISPUTED:". Default false. */
+  /**
+   * Also use rows whose note starts with "DISPUTED:". Default false.
+   *
+   * For suggestions only: the standard choice of these rows is open, and a normalizer that uses
+   * them is not validated for idempotency or safety (see the header of this file).
+   */
   includeDisputed?: boolean;
 }
 
 export interface Normalizer {
   normalize(text: string): string;
   normalizeWithReport(text: string): NormalizeReport;
+  /**
+   * `normalizeWithReport` for text that `normalizeUnicode` would leave unchanged, which skips the
+   * first clean-up. Meant for the data validator, which probes millions of strings made of
+   * normalized table cells. For any other text the result may differ from `normalizeWithReport`.
+   */
+  normalizeCleanWithReport(text: string): NormalizeReport;
 }
 
 const DEFAULT_DIALECT = "lhasa";
@@ -230,8 +280,11 @@ export function appliedRows(
  * rescanned within that pass, but the next pass scans it again (after `normalizeUnicode`), until
  * a pass changes nothing. This makes `normalize` idempotent even when a standard is the variant
  * of another row, or when a replacement creates a new match across a row boundary. At most
- * `MAX_PASSES` passes are applied; if the text would still change, the last result is returned
- * and `normalizeWithReport` adds a warning.
+ * `MAX_PASSES` passes are applied; if the text would still change, the result of the last pass is
+ * returned and `normalizeWithReport` adds a warning. Every intermediate text is remembered: if one
+ * comes back (rows that undo each other), the result is the lexicographically smallest text of
+ * the cycle, with a warning. Normalizing that text starts inside the same cycle and returns it
+ * again, so `normalize` stays idempotent for cycles of any length.
  *
  * Rows of another dialect are skipped, as are rows flagged "AMBIGUOUS:" or "DISPUTED:" in the
  * note (unless `includeAmbiguous` / `includeDisputed`) and rows whose variant equals their
@@ -285,32 +338,58 @@ export function createNormalizer(
   }
 
   function normalizeWithReport(input: string): NormalizeReport {
-    let text = normalizeUnicode(input);
+    return normalizeCleanWithReport(normalizeUnicode(input));
+  }
+
+  function normalizeCleanWithReport(start: string): NormalizeReport {
     const changes: Change[] = [];
     const warnings: string[] = [];
     let passes = 0;
-    if (index.size === 0) return { text, changes, passes, warnings };
-    for (let pass = 1; pass <= MAX_PASSES + 1; pass++) {
-      const result = scan(text, pass);
+    if (index.size === 0) return { text: start, changes, passes, warnings };
+    /** Texts after 0, 1, 2, ... passes. */
+    const states = [start];
+    let current = start;
+    /** Rows that changed text in the first pass past `MAX_PASSES`. */
+    let capRows: string[] | undefined;
+    let cycle: string[] | undefined;
+    for (let pass = 1; pass <= CYCLE_SEARCH_PASSES; pass++) {
+      const result = scan(current, pass);
       if (result.changes.length === 0) break;
-      if (pass > MAX_PASSES) {
-        warnings.push(
-          `text still changed after ${MAX_PASSES} passes (rows ${[
-            ...new Set(result.changes.map((c) => c.rowId)),
-          ].join(", ")}); result is not a fixpoint`,
-        );
+      if (pass <= MAX_PASSES) {
+        changes.push(...result.changes);
+        passes = pass;
+      } else if (pass === MAX_PASSES + 1) {
+        capRows = [...new Set(result.changes.map((c) => c.rowId))];
+      }
+      current = normalizeUnicode(result.text);
+      const seen = states.indexOf(current);
+      if (seen >= 0) {
+        cycle = states.slice(seen);
         break;
       }
-      changes.push(...result.changes);
-      passes = pass;
-      text = normalizeUnicode(result.text);
+      states.push(current);
     }
-    return { text, changes, passes, warnings };
+    if (cycle) {
+      const rows = [...new Set(changes.map((c) => c.rowId))];
+      const smallest = cycle.reduce((a, b) => (b < a ? b : a));
+      warnings.push(
+        `text cycles through ${cycle.length} state(s) (rows ${rows.join(", ")}); the result is the smallest of them`,
+      );
+      return { text: smallest, changes, passes, warnings };
+    }
+    if (capRows) {
+      warnings.push(
+        `text still changed after ${MAX_PASSES} passes (rows ${capRows.join(", ")}); result is not a fixpoint`,
+      );
+      return { text: states[MAX_PASSES] as string, changes, passes, warnings };
+    }
+    return { text: current, changes, passes, warnings };
   }
 
   return {
     normalize: (text) => normalizeWithReport(text).text,
     normalizeWithReport,
+    normalizeCleanWithReport,
   };
 }
 
