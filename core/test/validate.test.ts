@@ -28,6 +28,7 @@ function row(
     dialect: "lhasa",
     kind: "test",
     gloss_en: "",
+    gloss_zh: "",
     note: "",
     source: "ct-draft",
     license: "CC-BY-SA-4.0",
@@ -125,6 +126,49 @@ describe("validateVariants: row checks", () => {
       "error",
     ]);
     expect(validateLexicon("lexicon/x.jsonl", [{ ...entry, status: "auto" }], sources)).toEqual([]);
+  });
+});
+
+describe("gloss_zh", () => {
+  const entry: LexiconEntry = {
+    id: "lhasa-000001",
+    word: "ཀ",
+    dialect: "lhasa",
+    pronunciation: { thl: "ka", tones: ["H"] },
+    gloss_en: "",
+    source: "ct-draft",
+    license: "CC-BY-SA-4.0",
+    status: "auto",
+  };
+  const lexErrors = (gloss_zh: unknown): string[] =>
+    validateLexicon("lexicon/x.jsonl", [{ ...entry, gloss_zh } as LexiconEntry], sources).map(
+      (i) => i.message,
+    );
+  const varErrors = (gloss_zh: string): string[] =>
+    errors([row("v0001", "ཀ", "ཁ", { gloss_zh })]).map((i) => i.message);
+
+  it("is optional: empty or absent is fine in the table and the lexicon", () => {
+    expect(varErrors("")).toEqual([]);
+    expect(lexErrors("")).toEqual([]);
+    expect(validateLexicon("lexicon/x.jsonl", [entry], sources)).toEqual([]);
+  });
+
+  it("accepts a Chinese gloss", () => {
+    expect(varErrors("有；在（亲见）")).toEqual([]);
+    expect(lexErrors("水")).toEqual([]);
+  });
+
+  it("rejects text with no Chinese characters", () => {
+    expect(varErrors("there is")).toEqual(["gloss_zh contains no Chinese characters"]);
+    expect(lexErrors("shui")).toEqual(["gloss_zh contains no Chinese characters"]);
+  });
+
+  it("rejects non-NFC text, tabs and line breaks", () => {
+    // U+2F8D2 is a compatibility ideograph whose NFC form is another character.
+    expect(varErrors("\u{2F8D2}").join()).toMatch(/not NFC/);
+    expect(lexErrors("水\tx")).toEqual(["gloss_zh contains a tab or a line break"]);
+    expect(lexErrors("水\nx")).toEqual(["gloss_zh contains a tab or a line break"]);
+    expect(lexErrors(5)).toEqual(["gloss_zh must be a string"]);
   });
 });
 

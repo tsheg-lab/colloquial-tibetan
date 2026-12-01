@@ -40,10 +40,19 @@ The variant → standard mapping table. Tab-separated, one row per variant spell
 | `dialect`  | `lhasa` for v1. Leave room for `amdo`, `kham`.                |
 | `kind`     | Category of variation (see `data/orthography/CONVENTION.md`). |
 | `gloss_en` | Short English gloss (optional).                               |
+| `gloss_zh` | Short Simplified Chinese gloss (optional, may be empty).      |
 | `note`     | Free-text note, e.g. why the item is uncertain.               |
 | `source`   | Source id.                                                    |
 | `license`  | SPDX license id.                                              |
 | `status`   | See above.                                                    |
+
+The columns are in exactly this order: `id`, `variant`, `standard`, `dialect`, `kind`,
+`gloss_en`, `gloss_zh`, `note`, `source`, `license`, `status`. Every row has all eleven cells
+(an empty `gloss_zh` is an empty cell between two tabs). `gloss_zh` is for the Chinese reader of the
+extension; when it is not empty it must be NFC, on one line (no tab or line break) and contain
+at least one Chinese character (`pnpm data:check` rejects anything else). Like `gloss_en`, it may
+only be written by the project or come from an openly licensed source, never from a closed
+dictionary, and it takes the row's `source` and `status`.
 
 ## `data/lexicon/*.jsonl`
 
@@ -67,6 +76,10 @@ The pronunciation lexicon. One JSON object per line (`LexiconEntry` in `core/src
   This can differ from the number of written syllables (པདྨ is one written syllable, two spoken
   ones); `g2pWord` then warns that the per-syllable tones are approximate.
 - `gloss_en` may only come from an openly licensed source; otherwise it is `""`.
+- `gloss_zh` (optional, a string; leave it out if there is none) is the Simplified Chinese gloss,
+  with the same rules as `gloss_en` and the same checks as the `gloss_zh` column of the variant
+  table. The annotation import never writes it, and when it replaces an entry it keeps the
+  `gloss_zh` of the old one unchanged.
 - `note` (optional) says why the entry is in the lexicon, e.g. `irregular: rules give doje`.
   When the annotation import replaces an entry, the old note is kept: the new note is the
   reviewer's note (and, if the gloss came from another source, `gloss_en from source <id>`),

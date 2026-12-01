@@ -63,11 +63,25 @@ const FORBIDDEN = [
   [/new Function\s*\(/, "new Function()"],
   [/\bimportScripts\b/, "importScripts"],
 ];
+// The only web addresses that may appear in the bundles: the project's own repository link and
+// the Dharma Treasure link (a plain <a href>, never fetched; see src/dharma.ts).
+const ALLOWED_URLS = [
+  "https://github.com/tsheg-lab/colloquial-tibetan",
+  "https://dict.dharma-treasure.org/",
+];
 const code = walk(dist).filter((p) => /\.(js|html|css)$/.test(p));
 for (const p of code) {
   const text = readFileSync(p, "utf8");
   for (const [re, name] of FORBIDDEN)
     if (re.test(text)) fail(`${p.slice(dist.length + 1)} uses ${name}`);
+  if (!p.endsWith(".css")) {
+    for (const m of text.matchAll(/https?:\/\/[^\s"'`)<>\\]+/g)) {
+      if (!ALLOWED_URLS.some((u) => m[0].startsWith(u)))
+        fail(
+          `${p.slice(dist.length + 1)} contains an unexpected web address: ${m[0]} (the extension must not reach the network; add it to ALLOWED_URLS only if it is inert data, not a link or a request)`,
+        );
+    }
+  }
   if (p.endsWith(".html")) {
     for (const m of text.matchAll(/(?:src|href)="(https?:)?\/\/[^"]+"/g)) {
       if (!m[0].includes("github.com/tsheg-lab/colloquial-tibetan"))

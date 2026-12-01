@@ -325,6 +325,7 @@ function row(
     dialect: "lhasa",
     kind: "test",
     gloss_en: "",
+    gloss_zh: "",
     note: "",
     source: "test",
     license: "CC-BY-SA-4.0",

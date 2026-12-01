@@ -5,9 +5,12 @@ Select or hover Tibetan text on a web page and see:
 - the **normalized spelling** (colloquial variants mapped to the standard spelling, with the review
   status of each change),
 - the **Lhasa pronunciation** of each word (THL transcription, high/low tones),
-- the **meaning**, but only where openly licensed data in this repository has one. Today that is
-  the project's own draft glosses, labelled "draft gloss (unreviewed)". Otherwise the extension says
-  "No open dictionary entry yet". It never makes up a meaning.
+- the **meaning**, in English or Chinese (your choice), but only where openly licensed data in this
+  repository has one. Today that is the project's own draft glosses, labelled "draft gloss
+  (unreviewed)". Otherwise the extension says "No open dictionary entry yet". It never makes up a
+  meaning,
+- a small **"Dharma Treasure ↗"** link per word that opens that external website in a new tab (see
+  [Dharma Treasure](#dharma-treasure-an-external-link)).
 
 ![The popover on a sample page](../docs/images/extension.png)
 
@@ -21,7 +24,8 @@ SIL OFL 1.1, into that page only. The extension itself ships no font: on your ma
 > [../docs/STATUS.md](../docs/STATUS.md).
 
 It works **fully offline**: all data is bundled in the extension. It makes no network requests,
-loads no remote code, no web fonts and no analytics.
+loads no remote code, no web fonts and no analytics. (The one link to an external website is a plain
+link that only your click follows; see below.)
 
 ## Install (unpacked, from a build)
 
@@ -76,13 +80,49 @@ actually does.
   interrupt the page's own keyboard handling, text selection or copy shortcut. Either way a short
   summary ("Colloquial Tibetan: 3 words: khyerang, la, pecha. Machine-generated, not reviewed.") is
   announced through a polite live region.
-- **Toolbar popup**: switch the extension on or off, set the hover behaviour and key, and paste or
-  type Tibetan text to see the same result without a web page. The About section explains the data.
+- **Toolbar popup**: switch the extension on or off, set the hover behaviour and key, choose the
+  meaning language and whether the Dharma Treasure link is shown, and paste or type Tibetan text to
+  see the same result without a web page. The About section explains the data.
+- **Meaning language (English / 中文)**: one setting, which also sets the language of the whole
+  interface (popover and popup): a reader who wants Chinese meanings wants a Chinese interface, and
+  one setting is simpler than two. The default, "Automatic", follows the browser's UI language
+  (Chinese for `zh*`, English otherwise). The meaning is shown in the chosen language. If a word has
+  a meaning only in the other language, that one is shown with a small label in the reader's
+  language ("Chinese only" / "仅有英文"); with none in either language it says "No open dictionary entry yet". The honesty labels ("draft gloss
+  (unreviewed)", status, source) are shown in both languages. Warnings produced by the core library
+  stay in English. **The Chinese interface text is AI-drafted and has not been reviewed by a native
+  speaker** (the About section says so); corrections are welcome as pull requests to
+  `src/i18n.ts`. The Chinese glosses themselves are data (`gloss_zh` in `data/`, see
+  [../docs/DATA-FORMAT.md](../docs/DATA-FORMAT.md)) and are still being filled in, so for now most
+  words show the English gloss with the label.
 - Not supported in this version: selections and hover inside text boxes and editable fields
   (ignored), and **text inside iframes** (the content script runs in the top frame only,
   `all_frames: false`; an embedded page needs to be opened on its own).
 - Pages must be `http`/`https`. (To use it on `file://` pages, enable "Allow access to file URLs" for
   the extension on `chrome://extensions`.)
+
+## Dharma Treasure: an external link
+
+Under each word the popover has a small link, **"Dharma Treasure ↗"** (在法宝词典查看 ↗ in Chinese),
+to [Dharma Treasure](https://dict.dharma-treasure.org/), an online dictionary. Plainly:
+
+- Dharma Treasure is **an external website**. Its content is not openly licensed, so this project
+  **does not copy, bundle, fetch, scrape or show any of it**, and is **not affiliated** with it.
+- The link is a plain `<a href target="_blank" rel="noopener noreferrer">`. Your click is the
+  browser's own navigation: the extension makes no request, needs no host permission and keeps only
+  the `storage` permission. **The word is sent to that website only when you click the link.**
+  `noreferrer` keeps the address of the page you were reading from the site.
+- Clicking also copies the word to your clipboard (a harmless extra; if the browser refuses, nothing
+  happens) and shows a small "Word copied" toast. If the site's address for a word is ever not
+  known, the link opens the site's home page and the toast says "paste it into the search box".
+- You can switch the link off with "Show Dharma Treasure link" in the toolbar popup.
+- **Where the address lives:** `src/dharma.ts`, constant `DHARMA_TREASURE_SEARCH` (one template per
+  meaning language, `{word}` is replaced by the URL-encoded NFC word). It is
+  `https://dict.dharma-treasure.org/entry/23/{word}/{word}` for both, taken from one example URL
+  the owner sent; **what "23" means is not verified** (a dictionary id? an entry id?). To change
+  it, edit the two templates there (or set one to `null` for the home-page fallback). A template
+  must start with the site's origin; `scripts/check-dist.mjs` fails the build if any other web
+  address appears in the bundles.
 
 ## Privacy and permissions
 
@@ -99,14 +139,16 @@ treats it as permission to read and change the pages, and shows this warning whe
 The script _can_ therefore see every page you open (it runs inside it); it simply _does not_ look
 at anything except your selection or hover. That is a promise you can check, not only trust: the
 code is open, the bundle is built by `scripts/check-dist.mjs`, which fails if the bundle contains
-`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `eval` or similar, and the e2e test runs the
-extension with the network switched off and checks that no request is made. You can also limit it
+`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `eval` or similar (or any web address other
+than the project's repository and the Dharma Treasure link), and the e2e test runs the extension
+with the network switched off and checks that no request is made, and that clicking the Dharma
+Treasure link makes exactly one navigation, to that link, and nothing else. You can also limit it
 in Chrome: `chrome://extensions` > Details > **Site access** > "On click" or "On specific sites".
 
-| Permission                     | Why                                                                                                                     |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `storage`                      | Keeps your three settings (enabled, hover on/off, hover key) in `chrome.storage.sync`.                                  |
-| content script on `<all_urls>` | **Host access** (Chrome warns about it). Tibetan can be on any site. The script reacts only to your selection or hover. |
+| Permission                     | Why                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `storage`                      | Keeps your five settings (enabled, hover on/off, hover key, meaning language, Dharma Treasure link on/off) in `chrome.storage.sync`. |
+| content script on `<all_urls>` | **Host access** (Chrome warns about it). Tibetan can be on any site. The script reacts only to your selection or hover.              |
 
 There is no background page or service worker, and none of `tabs`, `activeTab`, `scripting`,
 `webRequest`, `cookies` or `history`. The popover lives in a closed Shadow DOM so the page cannot
@@ -151,7 +193,7 @@ build).
 
 ```bash
 pnpm --filter @colloquial-tibetan/extension typecheck
-pnpm --filter @colloquial-tibetan/extension test      # vitest: lookup, hover, placement, data, settings, manifest
+pnpm --filter @colloquial-tibetan/extension test      # vitest: lookup, hover, placement, data, settings, i18n, Dharma Treasure link, manifest
 pnpm --filter @colloquial-tibetan/extension build     # -> extension/dist (checked by scripts/check-dist.mjs)
 pnpm --filter @colloquial-tibetan/extension package   # -> extension/colloquial-tibetan-extension.zip (local file only)
 ```
@@ -167,6 +209,8 @@ src/hover.ts           pure logic: word under a caret offset (a window of the no
 src/textrun.ts         DOM: gathers the neighbouring inline text nodes for hover
 src/anchor.ts          pure logic: which visible rect of a selection to point at
 src/settings.ts        settings in chrome.storage (sync, falling back to local, then defaults)
+src/i18n.ts            English and Simplified Chinese texts (typed catalog; Chinese is AI-drafted)
+src/dharma.ts          the Dharma Treasure link: URL template constant and builder (no fetch)
 src/render.ts          DOM rendering of a result (shared by the popover and the popup)
 src/popover.ts         closed-shadow-root popover: placement, focus, live region
 src/content.ts         content script entry (bundled as one classic IIFE: dist/content.js)
@@ -193,7 +237,9 @@ locally, switches the browser **offline**, and checks selection, hover, dismissi
 exclusion, popover placement (triple-click on a long paragraph, Ctrl+A at the top, middle and bottom
 of a long page, selections at every edge and corner of the viewport: the card must be completely
 inside the viewport), keyboard focus and announcements, hover over split markup and over a
-158,000-character text node, the toolbar popup and all hover-key settings. Because the popover is in
+158,000-character text node, the toolbar popup, all hover-key settings, the meaning language (English and Chinese), and the
+Dharma Treasure link (its address, `target` and `rel`; one click opens one tab and makes one request,
+answered by a stub so the real site is never contacted). Because the popover is in
 a closed shadow root, the test reads it through the Chrome DevTools Protocol, so it tests the
 production build, not a special test build. It also tries a real Tibetan page
 (`https://bo.wikipedia.org/wiki/ལྷ་ས`) and, if it loads, repeats the selection test on it offline;

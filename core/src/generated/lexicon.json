@@ -15,7 +15,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give doje; name element and ritual object; ར is sounded before the stack, which the rules drop; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give doje; name element and ritual object; ར is sounded before the stack, which the rules drop; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "金刚；金刚杵"
  },
  {
   "id": "lhasa-000002",
@@ -33,7 +34,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give gaden; a nasal is heard before the ལྡ stack; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give gaden; a nasal is heard before the ལྡ stack; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "喜乐；甘丹（寺）；兜率天"
  },
  {
   "id": "lhasa-000003",
@@ -51,7 +53,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give data; a nasal is heard before the ལྟ stack; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give data; a nasal is heard before the ལྟ stack; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "现在"
  },
  {
   "id": "lhasa-000004",
@@ -69,7 +72,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give no reading (cannot analyse the syllable); Sanskrit padma written as one syllable with a stack, read as two spoken syllables; the rules cannot parse it; tones: register by root letter; Sanskrit syllables follow the same rule (unprefixed མ is low); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give no reading (cannot analyse the syllable); Sanskrit padma written as one syllable with a stack, read as two spoken syllables; the rules cannot parse it; tones: register by root letter; Sanskrit syllables follow the same rule (unprefixed མ is low); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "莲花"
  },
  {
   "id": "lhasa-000005",
@@ -89,7 +93,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give jungne; Sanskrit padma; 4 spoken syllables for 3 written, tones approximate; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give jungne; Sanskrit padma; 4 spoken syllables for 3 written, tones approximate; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "莲花生（大师）"
  },
  {
   "id": "lhasa-000006",
@@ -107,7 +112,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give gyamtso; the conventional reading has no m; the nasalization rule adds one before the prefix མ; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give gyamtso; the conventional reading has no m; the nasalization rule adds one before the prefix མ; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "海洋；嘉措（人名用字）"
  },
  {
   "id": "lhasa-000007",
@@ -125,7 +131,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give sanggye; spoken without the g of the second syllable (conventional THL spelling sangye); tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give sanggye; spoken without the g of the second syllable (conventional THL spelling sangye); tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "佛；佛陀"
  },
  {
   "id": "lhasa-000008",
@@ -142,7 +149,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "rules agree; kept as a reference entry: Sanskrit syllable; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "rules agree; kept as a reference entry: Sanskrit syllable; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "唵（咒语音节）"
  },
  {
   "id": "lhasa-000009",
@@ -159,7 +167,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give hum; Sanskrit ཧཱུྃ; read hung (anusvara as ng), the rules give m; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give hum; Sanskrit ཧཱུྃ; read hung (anusvara as ng), the rules give m; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "吽（咒语音节）"
  },
  {
   "id": "lhasa-000010",
@@ -177,7 +186,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "rules agree; kept as a reference entry: Sanskrit ཎ; reference entry for the mantra, rules flag it as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "rules agree; kept as a reference entry: Sanskrit ཎ; reference entry for the mantra, rules flag it as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "宝珠；摩尼"
  },
  {
   "id": "lhasa-000011",
@@ -199,7 +209,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give ommanihum; mantra: 5 written syllables, 6 spoken; recited tones are approximate; tones: register by root letter; Sanskrit syllables follow the same rule (unprefixed མ is low); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give ommanihum; mantra: 5 written syllables, 6 spoken; recited tones are approximate; tones: register by root letter; Sanskrit syllables follow the same rule (unprefixed མ is low); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "唵嘛呢叭咪吽（六字真言）"
  },
  {
   "id": "lhasa-000012",
@@ -217,7 +228,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give dza; Sanskrit vajra as read in mantras (benza guru ...); tones approximate; tones: register by root letter; both roots (བ, ཛ) are voiced, so both syllables are low; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give dza; Sanskrit vajra as read in mantras (benza guru ...); tones approximate; tones: register by root letter; both roots (བ, ཛ) are voiced, so both syllables are low; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "金刚（梵语）"
  },
  {
   "id": "lhasa-000013",
@@ -235,7 +247,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "rules agree; kept as a reference entry: loan word (Mongolian dalai); rules flag the long ཱ as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "rules agree; kept as a reference entry: loan word (Mongolian dalai); rules flag the long ཱ as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "达赖（如“达赖喇嘛”）"
  },
  {
   "id": "lhasa-000014",
@@ -255,7 +268,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "rules agree; kept as a reference entry: loan word; rules flag the long ཱ as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "rules agree; kept as a reference entry: loan word; rules flag the long ཱ as Sanskrit; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "达赖喇嘛"
  },
  {
   "id": "lhasa-000015",
@@ -273,7 +287,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give yinji; དབྱ is read as a vowel (no y) in this word; UNSURE: some speakers keep the y (yinji); the spelling choice ཨིན་ཇི vs དབྱིན་ཇི is DISPUTED in the variant table; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give yinji; དབྱ is read as a vowel (no y) in this word; UNSURE: some speakers keep the y (yinji); the spelling choice ཨིན་ཇི vs དབྱིན་ཇི is DISPUTED in the variant table; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "英语；外国人"
  },
  {
   "id": "lhasa-000017",
@@ -291,7 +306,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give ngachu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give ngachu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "五十"
  },
  {
   "id": "lhasa-000018",
@@ -309,7 +325,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give zhichu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give zhichu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "四十"
  },
  {
   "id": "lhasa-000019",
@@ -327,7 +344,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give guchu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give guchu; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "九十"
  },
  {
   "id": "lhasa-000020",
@@ -345,7 +363,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chusum; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter; AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chusum; the written prefix of the next syllable is heard as the final of the open syllable before it; tones: register by root letter; AI-drafted, not checked by a native speaker",
+  "gloss_zh": "十三"
  },
  {
   "id": "lhasa-000021",
@@ -363,7 +382,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chuzhi; the written prefix of the next syllable is heard as the final of the open syllable before it; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chuzhi; the written prefix of the next syllable is heard as the final of the open syllable before it; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "十四"
  },
  {
   "id": "lhasa-000022",
@@ -381,7 +401,8 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chudün; the written prefix of the next syllable is heard as the final of the open syllable before it; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chudün; the written prefix of the next syllable is heard as the final of the open syllable before it; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "十七"
  },
  {
   "id": "lhasa-000023",
@@ -399,6 +420,7 @@
   "source": "ct-draft",
   "license": "CC-BY-SA-4.0",
   "status": "needs-native-review",
-  "note": "irregular: rules give chogye; the prefix བ of བརྒྱད is heard as the final of བཅོ; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker"
+  "note": "irregular: rules give chogye; the prefix བ of བརྒྱད is heard as the final of བཅོ; UNSURE, check with a speaker; tones: register by root letter (voiced roots stay low even with a prefix or superscript); AI-drafted, not checked by a native speaker",
+  "gloss_zh": "十八"
  }
 ]

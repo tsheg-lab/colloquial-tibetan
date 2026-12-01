@@ -19,17 +19,25 @@ Select Tibetan text on any page (or hold a key, Alt by default, and point at a w
 
 - the normalized spelling, with the colloquial variants it changed and the review status of each change;
 - the Lhasa pronunciation of each word in THL transcription, with high/low tones;
-- a meaning, only where openly licensed data exists. Where there is none, it says so. It never invents one.
+- a meaning in English or Chinese (your choice), only where openly licensed data exists. Where there is none, it says so. It never invents one;
+- a small link to the external website Dharma Treasure, which you can switch off.
 
 Honest about its data: this is an early draft. The spelling table and pronunciations are machine-assisted
 and not yet verified by native speakers, and every result is labelled that way. The maintainers are not
 native speakers. Native speakers are very welcome to review the data in the open annotation tool.
 
 Private and offline: everything runs on your device from data bundled in the extension. No accounts,
-no tracking, no network requests, no remote code. The extension does not read or send page content;
+no tracking, no network requests by the extension, no remote code. The extension does not read or send page content;
 the only text it looks at is the text you select or point at, and that stays on your device and is
 never stored. Because it has to work on any site, Chrome will show the warning "Read and change all
 your data on all websites"; you can limit it under the extension's "Site access" settings.
+
+About the Dharma Treasure link: Dharma Treasure (https://dict.dharma-treasure.org/) is an external
+website. This extension does not copy or show its content and is not affiliated with it. The link
+sends the word to that website only when you click it.
+
+The Chinese interface text is AI-drafted and has not been reviewed by a native speaker.
+
 Open source (MIT code, CC BY-SA 4.0 data): https://github.com/tsheg-lab/colloquial-tibetan
 
 ## Category
@@ -38,7 +46,7 @@ Education (or "Accessibility"/"Productivity"; owner's choice)
 
 ## Language
 
-English
+English and Simplified Chinese (the Chinese interface is AI-drafted, not yet reviewed by a native speaker).
 
 ## Single purpose (required)
 
@@ -47,7 +55,7 @@ the user selects or hovers on a web page.
 
 ## Permission justifications (required)
 
-- **storage**: saves three user settings (enabled, hover on/off, hover key).
+- **storage**: saves five user settings (enabled, hover on/off, hover key, meaning language, show the Dharma Treasure link).
 - **Host access: content script on all URLs (`<all_urls>`)**. In Manifest V3 a content script that
   matches `<all_urls>` is host access: it can read and change every page, and Chrome shows "Read and
   change all your data on all websites". Do not describe it to reviewers as "no host permissions".
@@ -62,8 +70,21 @@ the user selects or hovers on a web page.
   > hovered text, locally in the page, with data bundled in the extension, and shows the result in
   > a popover. The text is never stored or sent: the extension contains no network code (this is
   > enforced by the build), has no background page, and works offline. The only stored data is
-  > three user settings in chrome.storage. Users can restrict the extension to specific sites with
+  > five user settings in chrome.storage. Users can restrict the extension to specific sites with
   > Chrome's "Site access" setting.
+
+## The external link (for the reviewer and the owner)
+
+The popover contains a plain `<a href="https://dict.dharma-treasure.org/..." target="_blank"
+rel="noopener noreferrer">` per word, with the label "Dharma Treasure ↗" (or in Chinese). It is a
+link, not a request: the extension never fetches, bundles or shows anything from that website
+(its content is not openly licensed), makes no network call, needs no host permission and keeps only
+the `storage` permission. The address of the site's result page for a word is a template in
+`src/dharma.ts`; the format comes from one example URL the owner sent and has not been verified. The card states next to the
+link that it is an external website, that the project does not copy or show its content, is not
+affiliated with it, and that the word is sent only when the user clicks. The owner should decide
+whether to keep the link before publishing (it can be switched off by the user and removed by
+deleting the setting's default).
 
 ## Privacy practices tab (answers)
 

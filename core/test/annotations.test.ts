@@ -1519,6 +1519,7 @@ describe("#4: Tibetan marks U+0F35, U+0F37 and U+0F39 in words", () => {
       dialect: "lhasa",
       kind: "phonetic-respelling",
       gloss_en: "",
+      gloss_zh: "",
       note: "",
       source: "ct-g2p",
       license: "CC-BY-SA-4.0",
@@ -1705,6 +1706,7 @@ describe("#6: lone UTF-16 surrogates", () => {
       dialect: "lhasa",
       kind: "phonetic-respelling",
       gloss_en: "",
+      gloss_zh: "",
       note: LONE,
       source: "ct-g2p",
       license: "CC-BY-SA-4.0",
@@ -1761,6 +1763,13 @@ describe("#7: a previous note is kept when an entry is replaced", () => {
     expect(entries[0]?.note).toBe(
       "ok; gloss_en from source ct-draft | previous: irregular: rules give doje",
     );
+  });
+
+  it("keeps an existing gloss_zh when the entry is replaced, and adds none otherwise", () => {
+    const withZh = merge(verify("ok"), [seed("n", { gloss_zh: "金刚杵" })]);
+    expect(withZh.entries[0]?.gloss_zh).toBe("金刚杵");
+    const without = merge(verify("ok"), [seed("n")]);
+    expect(without.entries[0]).not.toHaveProperty("gloss_zh");
   });
 
   it("a non-verified annotation that replaces an auto entry keeps its note too", () => {

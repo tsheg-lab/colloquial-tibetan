@@ -9,56 +9,67 @@
     <div class="ct-root" id="app">
       <header class="p-head">
         <h1>Colloquial Tibetan</h1>
-        <p class="p-sub">Lhasa colloquial Tibetan · works offline</p>
+        <p class="p-sub" data-i18n="popup.sub">Lhasa colloquial Tibetan · works offline</p>
       </header>
 
       <section class="p-sec" aria-labelledby="h-settings">
-        <h2 id="h-settings" class="ct-h">Settings</h2>
+        <h2 id="h-settings" class="ct-h" data-i18n="settings.heading">Settings</h2>
         <label class="p-row"
-          ><input type="checkbox" id="enabled" /> <span>Enabled on web pages</span></label
+          ><input type="checkbox" id="enabled" />
+          <span data-i18n="settings.enabled">Enabled on web pages</span></label
         >
         <label class="p-row"
           ><input type="checkbox" id="hover" />
-          <span>Show pronunciation when hovering Tibetan text</span></label
+          <span data-i18n="settings.hover"
+            >Show pronunciation when hovering Tibetan text</span
+          ></label
         >
         <label class="p-row p-indent"
-          ><span>Hover needs</span>
+          ><span data-i18n="settings.hoverNeeds">Hover needs</span>
           <select id="modifier">
-            <option value="alt">hold Alt / Option</option>
-            <option value="shift">hold Shift</option>
-            <option value="ctrl">hold Ctrl</option>
-            <option value="none">no key (hover only)</option>
+            <option value="alt" data-i18n="settings.mod.alt">hold Alt / Option</option>
+            <option value="shift" data-i18n="settings.mod.shift">hold Shift</option>
+            <option value="ctrl" data-i18n="settings.mod.ctrl">hold Ctrl</option>
+            <option value="none" data-i18n="settings.mod.none">no key (hover only)</option>
           </select></label
+        >
+        <label class="p-row"
+          ><span data-i18n="settings.language">Meaning language (also the interface language)</span>
+          <span class="ct-muted" aria-hidden="true">/ 语言</span>
+          <select id="language">
+            <option value="auto" data-i18n="settings.lang.auto">
+              Automatic (browser language)
+            </option>
+            <option value="en" data-i18n="settings.lang.en">English</option>
+            <option value="zh" data-i18n="settings.lang.zh">中文</option>
+          </select></label
+        >
+        <label class="p-row"
+          ><input type="checkbox" id="dharma" />
+          <span data-i18n="settings.dharma">Show Dharma Treasure link</span></label
         >
         <p class="ct-muted" id="save-note" role="status"></p>
       </section>
 
       <section class="p-sec" aria-labelledby="h-try">
-        <h2 id="h-try" class="ct-h">Try it</h2>
-        <label for="try" class="ct-muted">Paste or type Tibetan text:</label>
+        <h2 id="h-try" class="ct-h" data-i18n="try.heading">Try it</h2>
+        <label for="try" class="ct-muted" data-i18n="try.label">Paste or type Tibetan text:</label>
         <textarea id="try" rows="3" spellcheck="false" lang="bo"></textarea>
-        <button type="button" id="example" class="p-btn">Insert an example</button>
+        <button type="button" id="example" class="p-btn" data-i18n="try.example">
+          Insert an example
+        </button>
         <div id="out" aria-live="polite"></div>
       </section>
 
       <details class="p-sec" id="about">
-        <summary>About, data and licenses</summary>
+        <summary data-i18n="about.summary">About, data and licenses</summary>
+        <p data-i18n-rich="about.draft"></p>
+        <p data-i18n="about.meanings"></p>
+        <p data-i18n="about.dharma"></p>
+        <p data-i18n="about.offline"></p>
+        <p data-i18n="about.zh"></p>
         <p>
-          This is an early, <strong>draft</strong> tool. The spelling table and the pronunciations
-          are machine-assisted and <strong>not yet verified by native speakers</strong>. The
-          maintainers are not native speakers and claim no linguistic authority. Pronunciation is
-          the Lhasa dialect in THL simplified phonetic transcription with high/low register tones.
-        </p>
-        <p>
-          Meanings are shown only where the bundled open data has one. Today these are the project's
-          own draft glosses (unreviewed); most words have none, and the extension then says so.
-        </p>
-        <p>
-          Everything runs on your device from data bundled in the extension. It sends nothing
-          anywhere and collects nothing; the only thing stored is your settings above.
-        </p>
-        <p>
-          Code: MIT. Data (spelling table, lexicon): CC BY-SA 4.0. Source and issue tracker:
+          <span data-i18n="about.license"></span>
           <a href="https://github.com/tsheg-lab/colloquial-tibetan" target="_blank" rel="noreferrer"
             >github.com/tsheg-lab/colloquial-tibetan</a
           >.

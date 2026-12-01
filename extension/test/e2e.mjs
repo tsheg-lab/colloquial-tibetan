@@ -78,6 +78,19 @@ const reviewOf = (word) =>
 const allGlossedInLexicon = (words) =>
   words.every((w) => (lexEntry(w)?.gloss_en ?? "").trim() !== "");
 
+/** The URL the Dharma Treasure link must have for `word` (see src/dharma.ts; the owner's example). */
+const dtUrl = (word) =>
+  `https://dict.dharma-treasure.org/entry/23/${encodeURIComponent(word)}/${encodeURIComponent(word)}`;
+const DT_HOST = "dict.dharma-treasure.org";
+/** The bundled Chinese gloss of a word (lexicon entry first, then a variant-table row), or "". */
+const bundledVariants = JSON.parse(
+  readFileSync(join(here, "..", "..", "core", "src", "generated", "variants.json"), "utf8"),
+);
+const glossZhOf = (word) =>
+  (lexEntry(word)?.gloss_zh ?? "").trim() ||
+  (bundledVariants.find((v) => v.standard === word && (v.gloss_zh ?? "").trim() !== "")?.gloss_zh ??
+    "");
+
 let failures = 0;
 function check(name, ok, detail = "") {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !detail ? "" : `\n      ${detail}`}`);
@@ -116,6 +129,24 @@ const context = await chromium.launchPersistentContext(userDataDir, {
   ...(proxy ? { proxy: { server: proxy, bypass: "127.0.0.1,localhost" } } : {}),
 });
 
+// Every request the browser makes, in the whole context (pages, popup, extension). The Dharma Treasure
+// site is answered by a stub here, so the test never reaches the real site: what matters is that
+// the extension makes no request to it by itself, and that the link navigates there only on a click.
+const allRequests = [];
+context.on("request", (r) =>
+  allRequests.push({ url: r.url(), nav: r.isNavigationRequest(), type: r.resourceType() }),
+);
+const dtHits = [];
+await context.route(`https://${DT_HOST}/**`, (route) => {
+  dtHits.push(route.request().url());
+  return route.fulfill({
+    status: 200,
+    contentType: "text/html; charset=utf-8",
+    body: "<!doctype html><title>stub</title><p>stub of the external site</p>",
+  });
+});
+const isLocalUrl = (u) => /^(http:\/\/127\.0\.0\.1|chrome-extension:|data:|blob:|about:)/.test(u);
+
 /** Text, class names and attributes of the popover. It has a closed shadow root, so ask CDP. */
 async function popoverState(page) {
   const cdp = await context.newCDPSession(page);
@@ -135,13 +166,23 @@ async function popoverState(page) {
     };
     const host = find(root);
     if (!host)
-      return { open: false, text: "", classes: new Set(), dialog: null, mode: null, nodeId: null };
+      return {
+        open: false,
+        text: "",
+        classes: new Set(),
+        dialog: null,
+        mode: null,
+        nodeId: null,
+        links: [],
+      };
     const text = [];
     const classes = new Set();
     let dialog = null;
     let popNode = null;
+    const anchorNodes = [];
     const walk = (n) => {
       if (n.nodeType === 3) text.push(n.nodeValue);
+      if (n.nodeName === "A") anchorNodes.push(n);
       const a = n.attributes ?? [];
       for (let i = 0; i < a.length; i += 2) {
         if (a[i] === "class") a[i + 1].split(/\s+/).forEach((c) => classes.add(c));
@@ -169,8 +210,28 @@ async function popoverState(page) {
         // not laid out
       }
     }
+    const links = [];
+    for (const n of anchorNodes) {
+      const attrs = {};
+      for (let i = 0; i < (n.attributes ?? []).length; i += 2)
+        attrs[n.attributes[i]] = n.attributes[i + 1];
+      let center = null;
+      try {
+        const { model } = await cdp.send("DOM.getBoxModel", { nodeId: n.nodeId });
+        const xs = model.border.filter((_, i) => i % 2 === 0);
+        const ys = model.border.filter((_, i) => i % 2 === 1);
+        center = {
+          x: (Math.min(...xs) + Math.max(...xs)) / 2,
+          y: (Math.min(...ys) + Math.max(...ys)) / 2,
+        };
+      } catch {
+        // not laid out
+      }
+      links.push({ ...attrs, center });
+    }
     const mode = (host.shadowRoots ?? [])[0]?.shadowRootType ?? null;
     return {
+      links,
       open: popNode !== null,
       text: text.join(" ").replace(/\s+/g, " "),
       classes,
@@ -317,6 +378,37 @@ try {
     s.text,
   );
   check("footer licence line", s.text.includes("Data CC BY-SA 4.0 · colloquial-tibetan"));
+  {
+    const dt = s.links.filter((l) => /\bct-dt-link\b/.test(l.class ?? ""));
+    const want = dtUrl("ཡོད་རེད");
+    const one = dt.find((l) => l.href === want);
+    check(
+      "each word has a Dharma Treasure link (href = the site's result URL for the word)",
+      dt.length === 2 && one !== undefined,
+      JSON.stringify(dt.map((l) => l.href)),
+    );
+    check(
+      "the link opens a new tab with rel=noopener noreferrer",
+      one?.target === "_blank" &&
+        /noopener/.test(one?.rel ?? "") &&
+        /noreferrer/.test(one?.rel ?? ""),
+      JSON.stringify(one),
+    );
+    check(
+      "the link says what it is, and the card says it is an external site, not copied, not affiliated",
+      s.text.includes("Dharma Treasure ↗") &&
+        /external website/.test(s.text) &&
+        /does not copy or show its content/.test(s.text) &&
+        /not affiliated/.test(s.text) &&
+        /only when you click it/.test(s.text),
+      s.text,
+    );
+    check(
+      "no request to the Dharma Treasure site was made by showing the popover",
+      dtHits.length === 0 && !allRequests.some((r) => r.url.includes(DT_HOST)),
+      dtHits.join(", "),
+    );
+  }
   check("popover is inside the viewport", inView(s.box), boxStr(s));
 
   // 2. Esc dismisses.
@@ -1051,6 +1143,164 @@ try {
   check("disabled extension shows nothing", !(await popoverState(page)).open);
   await pop.locator("#enabled").check();
   await pop.locator("#modifier").selectOption("alt");
+
+  // ---- the Dharma Treasure link and the meaning language ------------------------------------
+  check(
+    "popup defaults: language follows the browser (auto), Dharma Treasure link on",
+    (await pop.locator("#language").inputValue()) === "auto" &&
+      (await pop.locator("#dharma").isChecked()),
+  );
+  check(
+    "popup offers auto, English and Chinese",
+    JSON.stringify(
+      await pop.locator("#language option").evaluateAll((os) => os.map((o) => o.value)),
+    ) === JSON.stringify(["auto", "en", "zh"]),
+  );
+  check(
+    "the browser here is English, so the page shows the English interface by default",
+    (await page.evaluate(() => navigator.language)).startsWith("en") &&
+      (await pop.evaluate(() => document.documentElement.lang)) === "en",
+  );
+
+  // Clicking the link is the only thing that reaches the site: one user-initiated navigation.
+  await page.bringToFront();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.mouse.click(870, 650);
+  await dragSelect(page, phrase2);
+  s = await waitPopover(page, (st) => st.links.some((l) => (l.class ?? "").includes("ct-dt-link")));
+  // The first word's link: it is in the visible part of the (scrollable) card.
+  const clickWord = "དཔེ་ཆ";
+  const wantUrl = dtUrl(clickWord);
+  const link = s.links.find((l) => l.href === wantUrl);
+  check("the link to click is shown with a position", !!link?.center, JSON.stringify(s.links));
+  const hitsBefore = dtHits.length;
+  const requestsBefore = allRequests.length;
+  const newTab = context.waitForEvent("page", { timeout: 8000 }).catch(() => null);
+  if (link?.center) await page.mouse.click(link.center.x, link.center.y);
+  const dtPage = await newTab;
+  check("clicking the link opens a new tab", dtPage !== null);
+  if (dtPage) {
+    await dtPage.waitForLoadState("domcontentloaded").catch(() => {});
+    check("... on the exact result URL for the word", dtPage.url() === wantUrl, dtPage.url());
+    check(
+      "... which is the only request to that site, made by the click",
+      dtHits.length === hitsBefore + 1 && dtHits[hitsBefore] === wantUrl,
+      dtHits.join(", "),
+    );
+    const outside = allRequests
+      .slice(requestsBefore)
+      .filter((r) => !isLocalUrl(r.url))
+      .map((r) => `${r.type} ${r.url}`);
+    check(
+      "... and nothing else left the machine (no request except that navigation)",
+      outside.length === 1 && outside[0] === `document ${wantUrl}`,
+      outside.join(" | "),
+    );
+    await dtPage.close();
+  }
+  await page.bringToFront();
+  s = await waitPopover(page, (st) => /Word copied to the clipboard/.test(st.text), 3000);
+  check(
+    "the click shows a small 'word copied' toast",
+    /Word copied to the clipboard/.test(s.text),
+    s.text,
+  );
+  const clipText = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+  check("... and the word is on the clipboard", clipText === clickWord, clipText);
+  check(
+    "no request to the Dharma Treasure site happened before the click",
+    !allRequests.slice(0, requestsBefore).some((r) => r.url.includes(DT_HOST)),
+  );
+  await page.keyboard.press("Escape");
+  await sleep(100);
+
+  // Meaning language: Chinese (the setting reaches the open page without a reload).
+  await pop.locator("#language").selectOption("zh");
+  await sleep(500);
+  const storedZh = await pop.evaluate(() => chrome.storage.sync.get(null));
+  check(
+    "the meaning language is saved in chrome.storage.sync",
+    storedZh.meaningLang === "zh",
+    JSON.stringify(storedZh),
+  );
+  check(
+    "the popup switches to Chinese, with the AI-drafted note in About",
+    (await pop.locator("#h-settings").innerText()) === "设置" &&
+      (await pop.evaluate(() => document.documentElement.lang)) === "zh-Hans" &&
+      (await pop.locator("#about").evaluate((e) => e.textContent)).includes(
+        "中文界面文字由 AI 草拟",
+      ),
+  );
+  await page.bringToFront();
+  await page.mouse.click(870, 650);
+  await dragSelect(page, phrase2);
+  s = await waitPopover(page, (st) => /规范拼写/.test(st.text));
+  const zhGloss = glossZhOf("ཡོད་རེད");
+  check(
+    "Chinese: interface and honesty labels are in Chinese",
+    s.open &&
+      s.text.includes("读音（拉萨话）与释义") &&
+      s.text.includes("机器生成，未经审核") &&
+      s.text.includes("草稿释义（未审核）") &&
+      s.text.includes("在法宝词典查看 ↗") &&
+      s.dialog?.label.includes("拉萨口语藏语") &&
+      !s.text.includes("Pronunciation (Lhasa)"),
+    s.text,
+  );
+  check(
+    "Chinese: the gloss changes to the Chinese one, or falls back to English with a label",
+    zhGloss ? s.text.includes(zhGloss) : s.text.includes("仅有英文") && /there is/.test(s.text),
+    s.text,
+  );
+  check(
+    "Chinese: the link goes to the same result URL and the note says external, not copied",
+    s.links.some((l) => l.href === wantUrl && l.target === "_blank") &&
+      /外部网站/.test(s.text) &&
+      /不复制、不显示其内容/.test(s.text) &&
+      /没有任何关联/.test(s.text),
+    s.text,
+  );
+  await page.keyboard.press("Escape");
+
+  // Back to English: the gloss text is the English one again.
+  await pop.locator("#language").selectOption("en");
+  await sleep(500);
+  await page.bringToFront();
+  await page.mouse.click(870, 650);
+  await dragSelect(page, phrase2);
+  s = await waitPopover(page, (st) => /Normalized spelling/.test(st.text));
+  check(
+    "English: English interface, English gloss, no fallback label",
+    s.open &&
+      s.text.includes("Pronunciation (Lhasa) and meaning") &&
+      s.text.includes("draft gloss (unreviewed)") &&
+      !s.text.includes("仅有") &&
+      !/规范拼写/.test(s.text),
+    s.text,
+  );
+  await page.keyboard.press("Escape");
+
+  // "Show Dharma Treasure link" off: no link and no note.
+  await pop.locator("#dharma").uncheck();
+  await sleep(500);
+  await page.bringToFront();
+  await page.mouse.click(870, 650);
+  await dragSelect(page, phrase2);
+  s = await waitPopover(page, (st) => /Normalized spelling/.test(st.text));
+  check(
+    "with the link switched off the popover has no link and no mention of the site",
+    s.open && s.links.length === 0 && !/Dharma Treasure/.test(s.text),
+    s.text,
+  );
+  await page.keyboard.press("Escape");
+  await pop.locator("#dharma").check();
+  await pop.locator("#language").selectOption("auto");
+  await sleep(400);
+  check(
+    "the extension itself made no other request to the site (only the one click)",
+    dtHits.length === hitsBefore + 1,
+    dtHits.join(", "),
+  );
   await pop.close();
 
   // ---- optional: a real Tibetan page --------------------------------------------------------

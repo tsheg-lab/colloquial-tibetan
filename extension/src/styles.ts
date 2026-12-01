@@ -73,6 +73,13 @@ export const RESULT_CSS = `
 .ct-gloss-label { color: var(--ct-muted); font-style: italic; }
 .ct-gloss-src { color: var(--ct-muted); font-size: 12px; }
 .ct-none { color: var(--ct-muted); font-style: italic; }
+.ct-gloss-lang { margin-left: 2px; }
+.ct-dt { margin-top: 3px; font-size: 12px; color: var(--ct-muted); }
+.ct-dt-link { color: var(--ct-accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
+.ct-dt-link:focus-visible { outline: 2px solid var(--ct-accent); outline-offset: 1px; border-radius: 2px; }
+.ct-toast { color: var(--ct-fg); background: var(--ct-soft); border: 1px solid var(--ct-border); border-radius: 4px; padding: 0 6px; }
+.ct-toast:empty { display: none; }
+.ct-dt-note { margin: 6px 0 0; color: var(--ct-muted); font-size: 11px; }
 .ct-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ct-border); color: var(--ct-muted); font-size: 11px; }
 `;
 

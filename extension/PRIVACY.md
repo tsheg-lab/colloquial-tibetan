@@ -28,7 +28,8 @@ it _could_ read it. This is what it actually does:
   popover is shown, and is gone when the popover closes or the page is closed.
 - The extension makes **no network requests** of any kind: the code contains no network calls
   (the build fails if it does), it loads no remote code, fonts, images, analytics or advertising,
-  and it works with the network switched off.
+  and it works with the network switched off. The one exception is not a request by the extension:
+  the optional "Dharma Treasure" link, below, which your own click follows.
 - It has no background page or service worker and does not run when you are not on a page.
 
 You can limit where it runs in Chrome: `chrome://extensions`, the extension's Details, **Site
@@ -36,20 +37,37 @@ access**: "On click" or "On specific sites".
 
 ## What it stores
 
-Only your three settings, using the browser's `chrome.storage.sync` (if you are signed in to Chrome
+Only your five settings, using the browser's `chrome.storage.sync` (if you are signed in to Chrome
 with sync on, Chrome may copy them between your devices). Only if `sync` is not available (it throws
 an error) does the extension use `chrome.storage.local` instead, which stays on this device. The
-three settings are:
+five settings are:
 
 - whether the extension is enabled,
 - whether hover mode is on,
-- which key hover needs (Alt, Shift, Ctrl or none).
+- which key hover needs (Alt, Shift, Ctrl or none),
+- the meaning language (automatic, English or Chinese), which also sets the interface language,
+- whether the "Dharma Treasure" link is shown.
 
-No identifier, no text and no page address is stored.
+No identifier, no text and no page address is stored. The popover's "word copied" action puts the
+word you clicked on the clipboard and keeps nothing.
+
+## The Dharma Treasure link
+
+The popover shows, under each word, a link "Dharma Treasure ↗" to the external website
+https://dict.dharma-treasure.org/ (you can switch it off in the popup).
+
+- Dharma Treasure is an external website. This project **does not copy or show its content** and is
+  **not affiliated** with it. The extension never fetches, stores or displays anything from it.
+- The link is a plain link that opens in a new tab with `rel="noopener noreferrer"` (the site does not
+  learn which page you came from). **The word is sent to that website only when you click the link**,
+  as part of the address that opens. Until you click, nothing is sent. The extension does not know
+  what the site does with it: see that website's own terms and privacy policy.
+- Clicking also copies the word to your clipboard on your device (if the browser allows it).
+- The extension needs no extra permission for this and keeps only the `storage` permission.
 
 ## Permissions
 
-- `storage`: for the three settings above.
+- `storage`: for the five settings above.
 - Content script on all web addresses (`<all_urls>`): host access, needed because Tibetan text can
   be on any site; used only for your own selection or hover, as described above.
 

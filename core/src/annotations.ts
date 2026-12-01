@@ -1318,6 +1318,8 @@ export function annotationsToLexicon(
           ...(keepIpa ? { ipa: previous?.pronunciation.ipa as string } : {}),
         },
         gloss_en: previous?.gloss_en ?? "",
+        // The import never writes a Chinese gloss, but keeps one that the entry already has.
+        ...(previous?.gloss_zh !== undefined ? { gloss_zh: previous.gloss_zh } : {}),
         source: sourceId,
         license: ANNOTATION_LICENSE,
         status,

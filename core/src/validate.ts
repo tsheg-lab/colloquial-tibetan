@@ -105,6 +105,27 @@ function checkTibetan(
   if (!TIBETAN.test(value)) issues.push(err(file, id, `${field} contains no Tibetan`));
 }
 
+/** At least one Chinese (Han) character. */
+const HAN = /\p{Script=Han}/u;
+
+/**
+ * `gloss_zh` is optional: empty (or absent) is fine. When it has text it must be NFC, a single
+ * line (no tab, newline or carriage return) and contain Chinese characters, so an English
+ * sentence or a pasted pinyin string cannot end up in the Chinese column.
+ */
+function checkGlossZh(file: string, id: string, value: unknown, issues: ValidationIssue[]): void {
+  if (value === undefined || value === "") return;
+  if (typeof value !== "string") {
+    issues.push(err(file, id, "gloss_zh must be a string"));
+    return;
+  }
+  if (value.normalize("NFC") !== value) issues.push(err(file, id, "gloss_zh is not NFC"));
+  if (/[\t\n\r]/.test(value)) {
+    issues.push(err(file, id, "gloss_zh contains a tab or a line break"));
+  }
+  if (!HAN.test(value)) issues.push(err(file, id, "gloss_zh contains no Chinese characters"));
+}
+
 /** Whitespace or zero-width characters anywhere in a table cell. */
 const CELL_BLANK = /[\s\u200B-\u200D\u2060\uFEFF]/;
 /** Trailing tsheg (U+0F0B, U+0F0C) or any shad-like mark (U+0F0D-U+0F12). */
@@ -415,6 +436,7 @@ export function validateVariants(
     }
     checkCommon(file, r.id, VARIANT_ID, r, srcMap, issues);
     checkWellFormed(file, r.id, r, issues);
+    checkGlossZh(file, r.id, r.gloss_zh, issues);
     if (!KIND.test(r.kind)) {
       issues.push(
         err(
@@ -481,6 +503,7 @@ export function validateLexicon(
     ids.add(e.id);
     checkCommon(file, e.id, LEXICON_ID, e, srcMap, issues);
     checkWellFormed(file, e.id, e, issues);
+    checkGlossZh(file, e.id, e.gloss_zh, issues);
     checkTibetan(file, e.id, "word", e.word, issues);
     checkCellShape(file, e.id, "word", e.word, issues);
     if (!e.pronunciation || typeof e.pronunciation.thl !== "string" || !e.pronunciation.thl) {

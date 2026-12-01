@@ -7,6 +7,7 @@ import {
   LABEL_VERIFIED_GLOSS,
   MAX_SYLLABLES,
   capTibetan,
+  chooseGloss,
   createLookupEngine,
   getEngine,
   licenseLabel,
@@ -26,6 +27,7 @@ function row(
     dialect: "lhasa",
     kind: "auxiliary",
     gloss_en: "",
+    gloss_zh: "",
     note: "",
     source: "ct-draft",
     license: "CC-BY-SA-4.0",
@@ -190,7 +192,7 @@ describe("lookup: lexicon entries and honesty labels", () => {
   });
 
   it("labels a native-verified lexicon gloss as verified, with its source", () => {
-    const g = e.lookup("ཆུ་བོ").words[0]?.gloss;
+    const g = e.lookup("ཆུ་བོ").words[0]?.glosses.en;
     expect(g).toMatchObject({
       text: "river",
       label: LABEL_VERIFIED_GLOSS,
@@ -242,7 +244,7 @@ describe("lookup: a lexicon entry overrides the rules (whatever the data says)",
 
 describe("lookup: gloss honesty", () => {
   it("shows the variant-table gloss as an unreviewed draft", () => {
-    const g = small.lookup("ཡོད་རེད").words[0]?.gloss;
+    const g = small.lookup("ཡོད་རེད").words[0]?.glosses.en;
     expect(g).toMatchObject({
       text: "there is (factual)",
       label: LABEL_DRAFT_GLOSS,
@@ -255,12 +257,12 @@ describe("lookup: gloss honesty", () => {
   });
 
   it("finds the gloss for a variant through its normalized standard", () => {
-    expect(small.lookup("ཡོ་རེ").words[0]?.gloss?.text).toBe("there is (factual)");
+    expect(small.lookup("ཡོ་རེ").words[0]?.glosses.en?.text).toBe("there is (factual)");
   });
 
   it("has no gloss when no bundled row has one (never invents a meaning)", () => {
-    expect(small.lookup("ཐུགས་རྗེ་ཆེ").words[0]?.gloss).toBeUndefined();
-    expect(rulesEngine().lookup("ཆུ་བོ").words[0]?.gloss).toBeUndefined();
+    expect(small.lookup("ཐུགས་རྗེ་ཆེ").words[0]?.glosses.en).toBeUndefined();
+    expect(rulesEngine().lookup("ཆུ་བོ").words[0]?.glosses.en).toBeUndefined();
   });
 
   it("ignores empty or blank glosses", () => {
@@ -269,7 +271,7 @@ describe("lookup: gloss honesty", () => {
       lexicon: [entry({ id: "l", word: "ཀ་ཁ་ག", gloss_en: "" })],
       sources: SRC,
     });
-    expect(e.lookup("ཀ་ཁ་ག").words[0]?.gloss).toBeUndefined();
+    expect(e.lookup("ཀ་ཁ་ག").words[0]?.glosses.en).toBeUndefined();
   });
 
   it("prefers the most reliable row when several rows share a standard", () => {
@@ -293,7 +295,7 @@ describe("lookup: gloss honesty", () => {
       lexicon: [],
       sources: SRC,
     });
-    expect(e.lookup("ཡོད་རེད").words[0]?.gloss?.text).toBe("better one");
+    expect(e.lookup("ཡོད་རེད").words[0]?.glosses.en?.text).toBe("better one");
   });
 
   it("uses no gloss from other dialects", () => {
@@ -304,16 +306,17 @@ describe("lookup: gloss honesty", () => {
       lexicon: [],
       sources: SRC,
     });
-    expect(e.lookup("ཡོད་རེད").words[0]?.gloss).toBeUndefined();
+    expect(e.lookup("ཡོད་རེད").words[0]?.glosses.en).toBeUndefined();
   });
 
   it("every bundled gloss is an unreviewed draft unless its row is native-verified", () => {
     const r = getEngine().lookup("ཡོ་རེ ཡིན་པ་རེ དེ་རིང");
     for (const w of r.words) {
-      if (w.gloss)
-        expect(w.gloss.label).toBe(w.gloss.verified ? LABEL_VERIFIED_GLOSS : LABEL_DRAFT_GLOSS);
+      for (const g of Object.values(w.glosses)) {
+        expect(g.label).toBe(g.verified ? LABEL_VERIFIED_GLOSS : LABEL_DRAFT_GLOSS);
+      }
     }
-    expect(r.words.some((w) => w.gloss)).toBe(true);
+    expect(r.words.some((w) => w.glosses.en)).toBe(true);
   });
 });
 
@@ -362,5 +365,77 @@ describe("lookup: labels", () => {
     expect(licenseLabel("CC-BY-SA-4.0")).toBe("CC BY-SA 4.0");
     expect(licenseLabel("X-1")).toBe("X-1");
     expect(statusLabel("needs-native-review")).toBe("needs native review");
+  });
+});
+
+describe("lookup: Chinese glosses and the language fallback", () => {
+  const zhRows: VariantRow[] = [
+    row({
+      id: "z1",
+      variant: "ཡོ་རེ",
+      standard: "ཡོད་རེད",
+      gloss_en: "there is (factual)",
+      gloss_zh: "有；在（陈述事实）",
+    }),
+    row({ id: "z2", variant: "ཡིན་པ་རེ", standard: "ཡིན་པ་རེད", gloss_en: "is (factual)" }),
+    row({ id: "z3", variant: "དེ་རིང་ཡིན", standard: "དེ་རིང", gloss_zh: "今天" }),
+    row({ id: "z4", variant: "ཐུགས་རྗེ་ཆེ", standard: "ཐུགས་རྗེ་ཆེ" }),
+  ];
+  const engine = createLookupEngine({ variants: zhRows, lexicon: [], sources: SRC });
+
+  it("keeps a gloss per language, each with its language", () => {
+    const w = engine.lookup("ཡོད་རེད").words[0];
+    expect(w?.glosses.en).toMatchObject({ text: "there is (factual)", lang: "en" });
+    expect(w?.glosses.zh).toMatchObject({
+      text: "有；在（陈述事实）",
+      lang: "zh",
+      label: LABEL_DRAFT_GLOSS,
+      status: "auto",
+    });
+  });
+
+  it("a word with only one language has only that gloss; none means none", () => {
+    expect(Object.keys(engine.lookup("ཡིན་པ་རེད").words[0]?.glosses ?? {})).toEqual(["en"]);
+    expect(Object.keys(engine.lookup("དེ་རིང").words[0]?.glosses ?? {})).toEqual(["zh"]);
+    expect(engine.lookup("ཐུགས་རྗེ་ཆེ").words[0]?.glosses).toEqual({});
+  });
+
+  it("a lexicon gloss_zh wins over the table, per language", () => {
+    const e = createLookupEngine({
+      variants: zhRows,
+      lexicon: [
+        entry({
+          id: "l1",
+          word: "ཡོད་རེད",
+          gloss_zh: "有",
+          status: "native-verified",
+          source: "rev",
+        }),
+      ],
+      sources: SRC,
+    });
+    const w = e.lookup("ཡོད་རེད").words[0];
+    expect(w?.glosses.zh).toMatchObject({ text: "有", verified: true, origin: "lexicon" });
+    expect(w?.glosses.en).toMatchObject({ origin: "variant-table", text: "there is (factual)" });
+  });
+
+  it("chooseGloss: the reader's language first, else the other one, flagged as a fallback", () => {
+    const both = engine.lookup("ཡོད་རེད").words[0]?.glosses ?? {};
+    expect(chooseGloss(both, "zh")).toMatchObject({ fallback: false, gloss: { lang: "zh" } });
+    expect(chooseGloss(both, "en")).toMatchObject({ fallback: false, gloss: { lang: "en" } });
+    const onlyEn = engine.lookup("ཡིན་པ་རེད").words[0]?.glosses ?? {};
+    expect(chooseGloss(onlyEn, "zh")).toMatchObject({ fallback: true, gloss: { lang: "en" } });
+    expect(chooseGloss(onlyEn, "en")).toMatchObject({ fallback: false, gloss: { lang: "en" } });
+    const onlyZh = engine.lookup("དེ་རིང").words[0]?.glosses ?? {};
+    expect(chooseGloss(onlyZh, "en")).toMatchObject({ fallback: true, gloss: { lang: "zh" } });
+    expect(chooseGloss({}, "zh")).toBeUndefined();
+    expect(chooseGloss({}, "en")).toBeUndefined();
+  });
+
+  it("tolerates rows without a gloss_zh field (older data)", () => {
+    const old = { ...zhRows[0] } as Partial<VariantRow>;
+    delete old.gloss_zh;
+    const e = createLookupEngine({ variants: [old as VariantRow], lexicon: [], sources: SRC });
+    expect(e.lookup("ཡོད་རེད").words[0]?.glosses.zh).toBeUndefined();
   });
 });

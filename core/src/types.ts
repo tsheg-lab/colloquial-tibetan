@@ -26,7 +26,13 @@ export interface VariantRow {
   dialect: Dialect;
   /** Category of variation, see docs/DATA-FORMAT.md. */
   kind: string;
+  /** Short English gloss, only from openly licensed sources; empty string if none. */
   gloss_en: string;
+  /**
+   * Short Chinese (Simplified) gloss; empty string if none. Same rules as `gloss_en`: only from
+   * openly licensed sources or written for this project, never copied from a closed dictionary.
+   */
+  gloss_zh: string;
   note: string;
   /** Id of an entry in data/sources.tsv. */
   source: string;
@@ -80,6 +86,8 @@ export interface LexiconEntry {
   pronunciation: Pronunciation;
   /** English gloss, only from openly licensed sources; empty string if none. */
   gloss_en: string;
+  /** Chinese (Simplified) gloss, same rules as `gloss_en`. Optional: absent means none. */
+  gloss_zh?: string;
   source: string;
   license: string;
   status: Status;
