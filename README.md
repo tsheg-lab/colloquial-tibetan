@@ -4,17 +4,17 @@ Free, open tools for reading and pronouncing **Lhasa colloquial Tibetan** (à½£à¾
 
 People write spoken Lhasa Tibetan in many different ways, and the way a word sounds is often far
 from the way it is spelled. This project helps with both problems. It suggests one standard
-spelling for each colloquial word, it proposes a pronunciation for any Tibetan word, and it asks
+spelling for common colloquial words, it proposes a pronunciation for any Tibetan word, and it asks
 native speakers to check and correct those pronunciations so that everyone can reuse the result.
 
-> **Please read this first.** Everything in this repository is an early draft. The spellings and
-> pronunciations were written with the help of AI, and no native speaker has checked them yet.
+> **Please read this first.** Everything in this repository is an early draft. The spellings,
+> pronunciations and short meanings were drafted with the help of AI, and no native speaker has checked them yet.
 > The maintainers are not native speakers and do not claim any authority over the language. Each
 > row of data says how far it has been checked (see [How the data is labelled](#how-the-data-is-labelled)).
 
 ## What is here
 
-There are three tools, and they all share one small library.
+The project has three parts, and they share one small library.
 
 1. A spelling convention. A short guide for learners, [CONVENTION.md](data/orthography/CONVENTION.md),
    explains which spelling the project uses for colloquial words and why. A table of about 400
@@ -23,8 +23,9 @@ There are three tools, and they all share one small library.
    pronunciation the computer guessed, marks the guess right or wrong, and corrects it. The
    answers become an open pronunciation dictionary.
 3. A Chrome extension. When you select Tibetan text on any web page, it shows the standard
-   spelling, the Lhasa pronunciation and, where an open dictionary entry exists, a meaning. It
-   works offline and collects nothing.
+   spelling and the Lhasa pronunciation. For some words it also shows a short meaning, which is
+   a draft written by this project and clearly labelled as unreviewed. It works offline and
+   collects nothing.
 
 | The annotator                                             | The Chrome extension                                          |
 | --------------------------------------------------------- | ------------------------------------------------------------- |
@@ -37,11 +38,12 @@ This is the most valuable way to help, and it takes about 20 minutes for 50 word
 1. Open the annotator at https://tsheg-lab.github.io/colloquial-tibetan/. If that link does
    not work yet, open [annotator/annotator.html](annotator/annotator.html) on GitHub, click
    "Download raw file", and double-click the downloaded file. It runs in your browser, offline,
-   and needs no account.
+   and needs no account. (Sending us your answers at the end needs a GitHub account.)
 2. In Settings, choose a nickname. If you are a native speaker, tick the box that says so and use
    your GitHub username as the nickname, so the maintainers can confirm it is you.
-3. Look at each word. Press `1` if the pronunciation is right, or `2` if it is wrong and then
-   type the correct one.
+3. On the Words page, click "Add the built-in list" and then "Start reviewing". For each word,
+   click Right (or press `1`) if the pronunciation is right. Otherwise click Wrong (or press `2`)
+   and type the correct one.
 4. On the Export page, tick "My annotations are released under CC BY-SA 4.0." and download the
    file.
 5. Send the file to us through a [Lexicon contribution issue](https://github.com/tsheg-lab/colloquial-tibetan/issues/new/choose) or a pull
@@ -54,11 +56,11 @@ We never ask for your real name, where you live, or any contact details.
 The extension is not in the Chrome Web Store yet, so you install it by hand.
 
 1. Get the built extension. Either download the `extension-dist` file from the latest
-   [CI run on main](https://github.com/tsheg-lab/colloquial-tibetan/actions/workflows/ci.yml) (this needs a GitHub login) and unzip it, or
+   [CI run on main](https://github.com/tsheg-lab/colloquial-tibetan/actions/workflows/ci.yml) (this needs a GitHub login, and the file is kept for 90 days) and unzip it, or
    build it yourself with `pnpm install && pnpm build`, which creates `extension/dist`.
 2. Open `chrome://extensions`, switch on Developer mode, click Load unpacked, and choose
    the folder.
-3. Select Tibetan text on any page. You can also hold Alt and point at a word.
+3. Select Tibetan text on any page. You can also hold Alt (Option on a Mac) and point at a word.
 
 The extension needs permission to run on every site, because it cannot know in advance where you
 will read Tibetan. It reads only the text you select or point at, processes it inside the page,
@@ -67,7 +69,8 @@ and never stores or sends it. The [extension README](extension/README.md) and
 
 ## Use the library in your own code
 
-The library is written in TypeScript and has no runtime dependencies.
+The library is written in TypeScript and has no runtime dependencies. It is not published on
+npm yet, so for now you can use it only from inside this repository.
 
 ```ts
 import { normalize, defaultPronouncer } from "@colloquial-tibetan/core/default";
@@ -93,9 +96,9 @@ came from, under which license, and how far it has been checked.
 | `native-verified`     | Checked by a native speaker through the annotator. Only a human can set this.                         |
 
 Today the spelling table has 397 rows (61 `auto`, 336 `needs-native-review`). Rows that could
-change correct text by mistake are marked `AMBIGUOUS:` or `DISPUTED:` and are not applied
-automatically, which leaves 232 rows in use. The pronunciation dictionary has 22 hand-drafted
-entries, all `needs-native-review`. The current numbers are always in
+change correct text by mistake are marked `AMBIGUOUS:`, and rows whose standard spelling is
+contested are marked `DISPUTED:`. Neither kind is applied automatically, which leaves 232 rows
+in use. The pronunciation dictionary has 22 AI-drafted entries, all `needs-native-review`. The current numbers are always in
 [docs/STATUS.md](docs/STATUS.md).
 
 ## Licenses

@@ -11,7 +11,7 @@ _Last updated: 2026-11-30_
 | Variant table             | 397 rows: 61 `auto`, 336 `needs-native-review`, 0 `native-verified`. 232 rows apply by default; 125 `AMBIGUOUS:` and 40 `DISPUTED:` rows do not. |
 | `normalize()`             | Done and tested, including cycle safety and a "tsheg + space" phrase boundary.                                                                   |
 | `segment()` / `g2p()`     | Done and tested. THL Simplified plus H/L register tone. The six required cases pass.                                                             |
-| Pronunciation lexicon     | 22 hand-drafted entries for irregular words, all `needs-native-review`. Grows through the annotator.                                             |
+| Pronunciation lexicon     | 22 AI-drafted entries for irregular words, all `needs-native-review`. Grows through the annotator.                                               |
 | Annotator                 | Done. One offline HTML file (`annotator/annotator.html`); a Pages workflow is ready.                                                             |
 | Chrome extension          | Done. Loads unpacked, works offline; not published.                                                                                              |
 
@@ -37,6 +37,6 @@ _Last updated: 2026-11-30_
 ## Waiting for the owner
 
 - Enable GitHub Pages and set `PAGES_ENABLED=true` (see `.github/workflows/pages.yml`).
-- Decide on the Chrome Web Store listing (drafts in `extension/STORE-LISTING.md` and `PRIVACY.md`).
+- Decide on the Chrome Web Store listing (drafts in `extension/STORE-LISTING.md` and `extension/PRIVACY.md`).
 - Send the outreach messages described in [OUTREACH.md](OUTREACH.md).
 - Delete the leftover `wip/*` backup branches; this environment cannot delete remote branches.
