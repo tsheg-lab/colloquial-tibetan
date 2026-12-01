@@ -9,8 +9,11 @@
  * Honesty rules the result carries:
  * - a word is "machine-generated, not reviewed" unless its lexicon entry is `native-verified`;
  * - a gloss is only shown when a bundled row has one, and is labelled "draft gloss (unreviewed)"
- *   unless that row is `native-verified`; otherwise `gloss` is undefined (the UI says
- *   "No open dictionary entry yet"). Nothing is ever invented.
+ *   unless its own status (`gloss_status`, else the row's `status`) is `native-verified`; the
+ *   pronunciation's review does not carry over. Otherwise there is none (the UI says "No open
+ *   dictionary entry yet"). Nothing is ever invented.
+ * - glosses are kept per language (`glosses.en`, `glosses.zh`); `chooseGloss` picks the one to show
+ *   for the reader's language, falling back to the other language (and saying so).
  */
 import {
   canonicalWord,
@@ -30,6 +33,7 @@ import {
   type VariantRow,
 } from "@colloquial-tibetan/core";
 import { loadBundledData } from "./data";
+import { LANGS, t, type Lang } from "./i18n";
 
 /** Longest selection handled, in Tibetan syllables. The rest is cut and the result says so. */
 export const MAX_SYLLABLES = 200;
@@ -39,12 +43,13 @@ const MAX_CHARS = 20000;
 /** The six words every G2P must get right (see the project spec). Always in the dictionary. */
 const TEST_WORDS: readonly string[] = ["བཀའ་འགྱུར", "དགེ་འདུན", "ཨ་མདོ", "ཆུ་བོ", "སྐད་ཆ", "ཆོས"];
 
-export const LABEL_UNREVIEWED = "machine-generated, not reviewed";
-export const LABEL_VERIFIED = "native-verified";
-export const LABEL_DRAFT_GLOSS = "draft gloss (unreviewed)";
-export const LABEL_VERIFIED_GLOSS = "gloss (native-verified)";
-export const LABEL_NO_GLOSS = "No open dictionary entry yet";
-export const FOOTER = "Data CC BY-SA 4.0 · colloquial-tibetan";
+// The English labels, from the catalog (src/i18n.ts), which is the one place the texts live.
+export const LABEL_UNREVIEWED = t("en", "review.unreviewed");
+export const LABEL_VERIFIED = t("en", "review.verified");
+export const LABEL_DRAFT_GLOSS = t("en", "gloss.draft");
+export const LABEL_VERIFIED_GLOSS = t("en", "gloss.verified");
+export const LABEL_NO_GLOSS = t("en", "gloss.none");
+export const FOOTER = t("en", "footer");
 
 export interface LookupData {
   variants: readonly VariantRow[];
@@ -67,7 +72,9 @@ export interface ChangeView {
 
 export interface GlossView {
   text: string;
-  /** "draft gloss (unreviewed)" unless native-verified. */
+  /** Language of `text`. */
+  lang: Lang;
+  /** English label: "draft gloss (unreviewed)" unless native-verified (the UI translates it). */
   label: string;
   status: Status;
   verified: boolean;
@@ -102,8 +109,32 @@ export interface WordView {
   /** In the segmentation dictionary (a known word) rather than a lone syllable. */
   known: boolean;
   warnings: string[];
-  /** Absent when no bundled open data has a meaning for this word. */
-  gloss?: GlossView;
+  /** The meanings bundled open data has for this word, by language; empty if none. */
+  glosses: Partial<Record<Lang, GlossView>>;
+}
+
+/** The gloss to show for a reader of `preferred`, and whether it is in the other language. */
+export interface ChosenGloss {
+  gloss: GlossView;
+  /** True when there is none in `preferred` and the gloss of the other language is shown. */
+  fallback: boolean;
+}
+
+/**
+ * Pick the gloss in the reader's language; if there is none, the one in the other language
+ * (`fallback: true`, so the UI can label it); if there is none at all, undefined.
+ */
+export function chooseGloss(
+  glosses: Partial<Record<Lang, GlossView>>,
+  preferred: Lang,
+): ChosenGloss | undefined {
+  const own = glosses[preferred];
+  if (own) return { gloss: own, fallback: false };
+  for (const lang of LANGS) {
+    const other = glosses[lang];
+    if (lang !== preferred && other) return { gloss: other, fallback: true };
+  }
+  return undefined;
 }
 
 export interface LookupResult {
@@ -204,6 +235,16 @@ export function capTibetan(
   return { text: s, totalSyllables: total, truncated };
 }
 
+/** The trimmed gloss of a table row in `lang` ("" if none; tolerates data built before gloss_zh). */
+function rowGloss(row: VariantRow, lang: Lang): string {
+  return ((lang === "zh" ? row.gloss_zh : row.gloss_en) ?? "").trim();
+}
+
+/** The trimmed gloss of a lexicon entry in `lang` ("" if none). */
+function entryGloss(entry: LexiconEntry, lang: Lang): string {
+  return ((lang === "zh" ? entry.gloss_zh : entry.gloss_en) ?? "").trim();
+}
+
 /** Build a lookup engine over `data`. Everything heavy is built on first use, once. */
 export function createLookupEngine(data: LookupData): LookupEngine {
   let normalizer: Normalizer | undefined;
@@ -211,7 +252,7 @@ export function createLookupEngine(data: LookupData): LookupEngine {
   let rawDict: Set<string> | undefined;
   let rawMax = 6;
   let rowsById: Map<string, VariantRow> | undefined;
-  let glossByWord: Map<string, VariantRow> | undefined;
+  const glossByWord: Record<Lang, Map<string, VariantRow>> = { en: new Map(), zh: new Map() };
   let lexIndex: ReadonlyMap<string, LexiconEntry> | undefined;
   const sourceNames = new Map(data.sources.map((s) => [s.id, s.name]));
 
@@ -226,7 +267,6 @@ export function createLookupEngine(data: LookupData): LookupEngine {
     const standards = new Set<string>(TEST_WORDS.map(canonicalWord));
     for (const e of data.lexicon) if (e.dialect === "lhasa") standards.add(canonicalWord(e.word));
     const variantWords = new Set<string>();
-    glossByWord = new Map();
     for (const row of lhasa()) {
       const std = canonicalWord(row.standard);
       if (std === "") continue;
@@ -235,27 +275,59 @@ export function createLookupEngine(data: LookupData): LookupEngine {
       // boundaries, so they are left out of segmentation, as in core's defaultDictionary().
       const v = canonicalWord(row.variant);
       if (v !== "" && !/^(AMBIGUOUS|DISPUTED):/.test(row.note)) variantWords.add(v);
-      if (row.gloss_en.trim() === "") continue;
-      const prev = glossByWord.get(std);
-      if (!prev || STATUS_RANK[row.status] < STATUS_RANK[prev.status]) glossByWord.set(std, row);
+      for (const lang of LANGS) {
+        if (rowGloss(row, lang) === "") continue;
+        const prev = glossByWord[lang].get(std);
+        if (!prev || STATUS_RANK[row.status] < STATUS_RANK[prev.status]) {
+          glossByWord[lang].set(std, row);
+        }
+      }
     }
     pronouncer = createPronouncer({ dict: standards, lexicon: data.lexicon });
     rawDict = new Set([...standards, ...variantWords]);
     for (const w of rawDict) rawMax = Math.max(rawMax, w.split("་").length);
   }
 
-  function glossFor(word: string): GlossView | undefined {
+  /** The gloss of `word` in `lang`: its lexicon entry's, else the best table row's. */
+  function glossFor(word: string, lang: Lang): GlossView | undefined {
     const entry = lexIndex?.get(word);
-    if (entry && entry.gloss_en.trim() !== "") {
-      return makeGloss(entry.gloss_en, entry.status, "lexicon", entry.source, entry.license);
+    if (entry && entryGloss(entry, lang) !== "") {
+      return makeGloss(
+        entryGloss(entry, lang),
+        lang,
+        // The gloss has its own provenance when the pronunciation was reviewed later.
+        entry.gloss_status ?? entry.status,
+        "lexicon",
+        entry.gloss_source ?? entry.source,
+        entry.gloss_license ?? entry.license,
+      );
     }
-    const row = glossByWord?.get(word);
-    if (row) return makeGloss(row.gloss_en, row.status, "variant-table", row.source, row.license);
+    const row = glossByWord[lang].get(word);
+    if (row) {
+      return makeGloss(
+        rowGloss(row, lang),
+        lang,
+        row.status,
+        "variant-table",
+        row.source,
+        row.license,
+      );
+    }
     return undefined;
+  }
+
+  function glossesFor(word: string): Partial<Record<Lang, GlossView>> {
+    const out: Partial<Record<Lang, GlossView>> = {};
+    for (const lang of LANGS) {
+      const g = glossFor(word, lang);
+      if (g) out[lang] = g;
+    }
+    return out;
   }
 
   function makeGloss(
     text: string,
+    lang: Lang,
     status: Status,
     origin: GlossView["origin"],
     source: string,
@@ -264,6 +336,7 @@ export function createLookupEngine(data: LookupData): LookupEngine {
     const verified = isVerified(status);
     return {
       text: text.trim(),
+      lang,
       label: verified ? LABEL_VERIFIED_GLOSS : LABEL_DRAFT_GLOSS,
       status,
       verified,
@@ -309,7 +382,6 @@ export function createLookupEngine(data: LookupData): LookupEngine {
       if (p.segment.type !== "word" || !p.g2p) continue;
       const g = p.g2p;
       const verified = g.method === "lexicon" && isVerified(g.status);
-      const gloss = glossFor(g.word);
       words.push({
         tibetan: g.word,
         thl: g.thl,
@@ -322,7 +394,7 @@ export function createLookupEngine(data: LookupData): LookupEngine {
         reviewLabel: verified ? LABEL_VERIFIED : LABEL_UNREVIEWED,
         known: p.segment.inDict,
         warnings: g.warnings,
-        ...(gloss ? { gloss } : {}),
+        glosses: glossesFor(g.word),
       });
     }
     return {

@@ -22,7 +22,8 @@
  * through a polite live region.
  */
 import type { LookupResult } from "./lookup";
-import { h, renderFooter, renderResult, summarize } from "./render";
+import { HTML_LANG, t } from "./i18n";
+import { DEFAULT_VIEW, h, renderFooter, renderResult, summarize, type ViewOptions } from "./render";
 import { POPOVER_CSS, RESULT_CSS, THEME_CSS } from "./styles";
 
 export const HOST_TAG = "colloquial-tibetan-popover";
@@ -120,6 +121,8 @@ export interface ShowOptions {
    * visible (the popover then closes).
    */
   reanchor?: () => AnchorRect | null;
+  /** Language of meanings and interface, and whether to show the Dharma Treasure link. */
+  view?: ViewOptions;
 }
 
 export class Popover {
@@ -174,23 +177,26 @@ export class Popover {
     const hadFocus = this.hasFocus();
     this.card?.remove();
 
+    const view = opts.view ?? DEFAULT_VIEW;
+    const lang = view.lang;
     const close = h(doc, "button", "ct-close", "×");
     close.type = "button";
-    close.setAttribute("aria-label", "Close");
+    close.setAttribute("aria-label", t(lang, "popover.close"));
     close.addEventListener("click", () => this.hide());
 
-    const body = h(doc, "div", "ct-body", renderResult(doc, result));
+    const body = h(doc, "div", "ct-body", renderResult(doc, result, view));
     const card = h(
       doc,
       "div",
       "ct-root ct-pop",
-      h(doc, "div", "ct-head", h(doc, "span", "ct-title", "Colloquial Tibetan"), close),
+      h(doc, "div", "ct-head", h(doc, "span", "ct-title", t(lang, "app.title")), close),
       body,
-      renderFooter(doc),
+      renderFooter(doc, lang),
     );
     card.setAttribute("popover", "manual");
     card.setAttribute("role", "dialog");
-    card.setAttribute("aria-label", "Colloquial Tibetan: spelling, pronunciation and meaning");
+    card.setAttribute("aria-label", t(lang, "popover.label"));
+    card.lang = HTML_LANG[lang];
     card.tabIndex = -1;
     card.style.visibility = "hidden";
     shadow.append(card);
@@ -206,7 +212,7 @@ export class Popover {
     if (body.scrollHeight > body.clientHeight + 1) {
       body.tabIndex = 0;
       body.setAttribute("role", "region");
-      body.setAttribute("aria-label", "Results (scrollable)");
+      body.setAttribute("aria-label", t(lang, "popover.scrollable"));
     }
     card.style.visibility = "visible";
 
@@ -215,7 +221,7 @@ export class Popover {
       if (!hadFocus && active && active !== this.host) this.returnTo = active;
       card.focus({ preventScroll: true });
     }
-    this.announce(summarize(result));
+    this.announce(summarize(result, lang));
   }
 
   private announce(text: string): void {

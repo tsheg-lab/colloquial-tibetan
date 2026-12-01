@@ -1308,6 +1308,11 @@ export function annotationsToLexicon(
           : `${PREVIOUS_NOTE_LABEL}${before}`
         : joined;
       const keepIpa = previous?.pronunciation.ipa && previous.pronunciation.thl === pron.thl;
+      // A kept gloss keeps its own provenance: reviewing the pronunciation does not review the
+      // gloss (reviewers do not see glosses), so it is never promoted to native-verified.
+      const hasGloss = Boolean(previous?.gloss_en?.trim() || previous?.gloss_zh?.trim());
+      let glossStatus: Status = previous?.gloss_status ?? previous?.status ?? "needs-native-review";
+      if (glossStatus === "native-verified") glossStatus = "needs-native-review";
       return {
         id,
         word: item.word,
@@ -1318,6 +1323,15 @@ export function annotationsToLexicon(
           ...(keepIpa ? { ipa: previous?.pronunciation.ipa as string } : {}),
         },
         gloss_en: previous?.gloss_en ?? "",
+        // The import never writes a Chinese gloss, but keeps one that the entry already has.
+        ...(previous?.gloss_zh !== undefined ? { gloss_zh: previous.gloss_zh } : {}),
+        ...(previous && hasGloss
+          ? {
+              gloss_source: previous.gloss_source ?? previous.source,
+              gloss_license: previous.gloss_license ?? previous.license,
+              gloss_status: glossStatus,
+            }
+          : {}),
         source: sourceId,
         license: ANNOTATION_LICENSE,
         status,

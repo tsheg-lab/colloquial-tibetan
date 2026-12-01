@@ -378,8 +378,8 @@ marked `AMBIGUOUS:`, so that the default table has no such cycles.
 Native speakers, teachers and careful learners are very welcome to improve the table.
 
 1. Edit [`data/orthography/variants.tsv`](variants.tsv). It is a tab-separated file with the
-   columns `id`, `variant`, `standard`, `dialect`, `kind`, `gloss_en`, `note`, `source`,
-   `license` and `status`.
+   columns `id`, `variant`, `standard`, `dialect`, `kind`, `gloss_en`, `gloss_zh` (optional Chinese gloss), `note`,
+   `source`, `license` and `status`.
 2. To add a row, give it the next free id (`v0404`, `v0405`, …). Never reuse or renumber an
    existing id.
 3. To disagree with a standard spelling, change the row and explain your reasoning in `note`, or

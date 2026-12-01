@@ -47,6 +47,12 @@ describe("summarize (screen-reader text)", () => {
     const some = engineWithLexicon([verified("ཆོས", "cho")]);
     expect(summarize(some.lookup("ཆུ་ཆོས"))).toMatch(/Machine-generated, not reviewed\.$/);
   });
+  it("is also available in Chinese", () => {
+    const r = rulesEngine().lookup("ཆུ་བོ་དང་ཆོས");
+    expect(summarize(r, "zh")).toMatch(/^拉萨口语藏语：共 \d 个词：.*。机器生成，未经审核。$/);
+    expect(summarize(rulesEngine().lookup("abc"), "zh")).toBe("拉萨口语藏语：未找到藏文。");
+    expect(summarize(rulesEngine().lookup("ཆུ"), "en")).toMatch(/: 1 word: /);
+  });
   it("says so when there is no Tibetan", () => {
     expect(
       summarize(createLookupEngine({ variants: [], lexicon: [], sources: [] }).lookup("abc")),

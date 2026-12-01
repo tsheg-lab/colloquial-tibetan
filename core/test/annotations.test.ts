@@ -1519,6 +1519,7 @@ describe("#4: Tibetan marks U+0F35, U+0F37 and U+0F39 in words", () => {
       dialect: "lhasa",
       kind: "phonetic-respelling",
       gloss_en: "",
+      gloss_zh: "",
       note: "",
       source: "ct-g2p",
       license: "CC-BY-SA-4.0",
@@ -1705,6 +1706,7 @@ describe("#6: lone UTF-16 surrogates", () => {
       dialect: "lhasa",
       kind: "phonetic-respelling",
       gloss_en: "",
+      gloss_zh: "",
       note: LONE,
       source: "ct-g2p",
       license: "CC-BY-SA-4.0",
@@ -1761,6 +1763,82 @@ describe("#7: a previous note is kept when an entry is replaced", () => {
     expect(entries[0]?.note).toBe(
       "ok; gloss_en from source ct-draft | previous: irregular: rules give doje",
     );
+  });
+
+  it("keeps an existing gloss_zh when the entry is replaced, and adds none otherwise", () => {
+    const withZh = merge(verify("ok"), [seed("n", { gloss_zh: "金刚杵" })]);
+    expect(withZh.entries[0]?.gloss_zh).toBe("金刚杵");
+    const without = merge(verify("ok"), [seed("n")]);
+    expect(without.entries[0]).not.toHaveProperty("gloss_zh");
+  });
+
+  describe("gloss provenance", () => {
+    const draft = (extra: Partial<LexiconEntry> = {}): LexiconEntry =>
+      seed("irregular: rules give doje", {
+        source: "ct-draft",
+        status: "needs-native-review",
+        gloss_en: "vajra",
+        gloss_zh: "金刚；金刚杵",
+        ...extra,
+      });
+
+    it("verifying the pronunciation leaves the gloss a draft with its own source", () => {
+      const { entries, report } = merge(verify("ok"), [draft()]);
+      const e = entries[0] as LexiconEntry;
+      expect(e.status).toBe("native-verified");
+      expect(e.source).toBe("ct-annotation");
+      expect(e.gloss_en).toBe("vajra");
+      expect(e.gloss_zh).toBe("金刚；金刚杵");
+      expect(e.gloss_source).toBe("ct-draft");
+      expect(e.gloss_license).toBe("CC-BY-SA-4.0");
+      expect(e.gloss_status).toBe("needs-native-review");
+      expect(report.issues).toEqual([]);
+    });
+
+    it("a non-verified annotation over an auto entry also keeps the gloss provenance", () => {
+      const { entries, report } = merge(
+        file([item("རྡོ་རྗེ", { proposed: { thl: "dorje", tones: ["H", "L"] } })], {
+          native_speaker: false,
+        }),
+        [draft({ status: "auto", pronunciation: { thl: "doje", tones: ["H", "L"] } })],
+      );
+      const e = entries[0] as LexiconEntry;
+      expect(e.status).toBe("needs-native-review");
+      expect(e.gloss_source).toBe("ct-draft");
+      expect(e.gloss_status).toBe("auto");
+      expect(report.issues).toEqual([]);
+    });
+
+    it("an earlier gloss_* is carried over unchanged, never promoted", () => {
+      const { entries } = merge(verify("ok"), [
+        draft({
+          gloss_source: "other",
+          gloss_license: "CC-BY-SA-4.0",
+          gloss_status: "needs-native-review",
+        }),
+      ]);
+      expect(entries[0]).toMatchObject({
+        gloss_source: "other",
+        gloss_license: "CC-BY-SA-4.0",
+        gloss_status: "needs-native-review",
+      });
+    });
+
+    it("never sets gloss_status to native-verified", () => {
+      // A (malformed) entry whose own status is native-verified cannot be replaced, but a
+      // previous gloss_status of native-verified is never copied into a new entry.
+      const { entries } = merge(verify("ok"), [draft({ gloss_status: "native-verified" })]);
+      expect(entries[0]?.gloss_status).toBe("needs-native-review");
+    });
+
+    it("omits the gloss_* fields when the previous entry had no gloss, and for new entries", () => {
+      const none = merge(verify("ok"), [seed("n")]).entries[0] as LexiconEntry;
+      expect(none).not.toHaveProperty("gloss_source");
+      expect(none).not.toHaveProperty("gloss_license");
+      expect(none).not.toHaveProperty("gloss_status");
+      const added = merge(verify("ok"), []).entries[0] as LexiconEntry;
+      expect(added).not.toHaveProperty("gloss_status");
+    });
   });
 
   it("a non-verified annotation that replaces an auto entry keeps its note too", () => {

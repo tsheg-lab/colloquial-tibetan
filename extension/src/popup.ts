@@ -1,7 +1,15 @@
 /** Toolbar popup: settings and a text box that shows the same result as the page popover. */
+import { HTML_LANG, parseRich, t, type Lang, type MessageKey } from "./i18n";
 import { getEngine } from "./lookup";
 import { renderFooter, renderResult } from "./render";
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, sanitize, type Settings } from "./settings";
+import {
+  DEFAULT_SETTINGS,
+  activeLang,
+  loadSettings,
+  saveSettings,
+  sanitize,
+  type Settings,
+} from "./settings";
 import { RESULT_CSS, THEME_CSS } from "./styles";
 
 const EXAMPLE = "ཁོང་ཡོ་རེ། དེ་རིང་གནམ་གཤིས་ཡག་པོ་འདུག";
@@ -32,28 +40,64 @@ function el<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
 }
 
+/** The language of the popup, set from the settings (see `applyLanguage`). */
+let lang: Lang = "en";
+let dharmaLink = DEFAULT_SETTINGS.showDharmaLink;
+
 function renderTry(): void {
   const text = el<HTMLTextAreaElement>("try").value;
   const out = el<HTMLDivElement>("out");
   out.replaceChildren();
   if (text.trim() === "") return;
-  out.append(renderResult(document, getEngine().lookup(text)));
+  out.append(renderResult(document, getEngine().lookup(text), { lang, dharmaLink }));
+}
+
+/** Put every `data-i18n` / `data-i18n-rich` text of the page into `lang`. */
+function applyLanguage(next: Lang): void {
+  lang = next;
+  document.documentElement.lang = HTML_LANG[lang];
+  for (const node of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
+    node.textContent = t(lang, node.dataset.i18n as MessageKey);
+  }
+  for (const node of document.querySelectorAll<HTMLElement>("[data-i18n-rich]")) {
+    node.replaceChildren(
+      ...parseRich(t(lang, node.dataset.i18nRich as MessageKey)).map((part) => {
+        if (part.tag === null) return document.createTextNode(part.text);
+        const b = document.createElement("strong");
+        b.textContent = part.text;
+        return b;
+      }),
+    );
+  }
+  // The "/ 语言" hint helps a reader who cannot read the English label; in Chinese it is redundant.
+  el("lang-alt").hidden = lang === "zh";
+  const foot = el("foot");
+  foot.replaceChildren(renderFooter(document, lang));
 }
 
 async function main(): Promise<void> {
   addStyles();
-  el("foot").append(renderFooter(document));
 
   let settings: Settings = { ...DEFAULT_SETTINGS };
   const enabled = el<HTMLInputElement>("enabled");
   const hover = el<HTMLInputElement>("hover");
   const modifier = el<HTMLSelectElement>("modifier");
+  const language = el<HTMLSelectElement>("language");
+  const dharma = el<HTMLInputElement>("dharma");
   const note = el<HTMLParagraphElement>("save-note");
 
   const show = (): void => {
     enabled.checked = settings.enabled;
     hover.checked = settings.hover;
     modifier.value = settings.hoverModifier;
+    language.value = settings.meaningLang;
+    dharma.checked = settings.showDharmaLink;
+    dharmaLink = settings.showDharmaLink;
+    const before = lang;
+    applyLanguage(activeLang(settings));
+    // The select's own option texts changed with the language; keep the choice.
+    language.value = settings.meaningLang;
+    if (before !== lang) renderTry();
     hover.disabled = !settings.enabled;
     modifier.disabled = !settings.enabled || !settings.hover;
   };
@@ -62,15 +106,19 @@ async function main(): Promise<void> {
       enabled: enabled.checked,
       hover: hover.checked,
       hoverModifier: modifier.value,
+      meaningLang: language.value,
+      showDharmaLink: dharma.checked,
     });
     show();
     const ok = await saveSettings(settings);
-    note.textContent = ok ? "" : "Could not save settings; they apply to this popup only.";
+    note.textContent = ok ? "" : t(lang, "settings.saveFailed");
+    if (!ok) return;
+    renderTry();
   };
 
   settings = await loadSettings();
   show();
-  for (const control of [enabled, hover, modifier]) {
+  for (const control of [enabled, hover, modifier, language, dharma]) {
     control.addEventListener("change", () => void persist());
   }
 

@@ -3,6 +3,8 @@
  * defaults if storage is unavailable, e.g. after the extension was reloaded under an open page).
  * `sanitize` is pure and unit-tested.
  */
+import { browserUiLanguage, isLangSetting, resolveLang, type Lang, type LangSetting } from "./i18n";
+
 export type HoverModifier = "alt" | "shift" | "ctrl" | "none";
 
 export const HOVER_MODIFIERS: readonly HoverModifier[] = ["alt", "shift", "ctrl", "none"];
@@ -17,13 +19,27 @@ export interface Settings {
    * are alternatives (Alt can move focus to the menu bar on Windows); "none" needs no key.
    */
   hoverModifier: HoverModifier;
+  /**
+   * "Meaning language", also the interface language: "en", "zh", or "auto" (follow the browser's UI
+   * language: zh* gives Chinese, anything else English).
+   */
+  meaningLang: LangSetting;
+  /** Show the "Dharma Treasure" link (an external website; a plain link, never fetched) per word. */
+  showDharmaLink: boolean;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
   enabled: true,
   hover: true,
   hoverModifier: "alt",
+  meaningLang: "auto",
+  showDharmaLink: true,
 };
+
+/** The language (meanings and interface) the settings select, right now. */
+export function activeLang(s: Pick<Settings, "meaningLang">, uiLanguage?: string): Lang {
+  return resolveLang(s.meaningLang, uiLanguage ?? browserUiLanguage());
+}
 
 /** Turn whatever is in storage into valid settings; unknown or invalid fields get the default. */
 export function sanitize(raw: unknown): Settings {
@@ -34,6 +50,9 @@ export function sanitize(raw: unknown): Settings {
     hoverModifier: HOVER_MODIFIERS.includes(r.hoverModifier as HoverModifier)
       ? (r.hoverModifier as HoverModifier)
       : DEFAULT_SETTINGS.hoverModifier,
+    meaningLang: isLangSetting(r.meaningLang) ? r.meaningLang : DEFAULT_SETTINGS.meaningLang,
+    showDharmaLink:
+      typeof r.showDharmaLink === "boolean" ? r.showDharmaLink : DEFAULT_SETTINGS.showDharmaLink,
   };
 }
 

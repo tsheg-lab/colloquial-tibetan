@@ -8,7 +8,14 @@ import { pickAnchor, type Box } from "./anchor";
 import { wordAcross } from "./hover";
 import { getEngine, MAX_SYLLABLES } from "./lookup";
 import { Popover } from "./popover";
-import { DEFAULT_SETTINGS, loadSettings, onSettingsChanged, type Settings } from "./settings";
+import {
+  DEFAULT_SETTINGS,
+  activeLang,
+  loadSettings,
+  onSettingsChanged,
+  type Settings,
+} from "./settings";
+import type { ViewOptions } from "./render";
 import { gatherRun } from "./textrun";
 import { hasTibetan } from "@colloquial-tibetan/core";
 
@@ -39,6 +46,11 @@ function viewport(): { width: number; height: number } {
     width: d.clientWidth || window.innerWidth,
     height: d.clientHeight || window.innerHeight,
   };
+}
+
+/** Language and link choice of the reader, read when the popover opens. */
+function view(): ViewOptions {
+  return { lang: activeLang(settings), dharmaLink: settings.showDharmaLink };
 }
 
 function hide(): void {
@@ -72,6 +84,7 @@ function handleSelection(origin: "mouse" | "keyboard", point?: { x: number; y: n
   popover.show(document, result, {
     anchor,
     focus: origin === "keyboard",
+    view: view(),
     reanchor: () => selectionAnchor(),
   });
   setGroup("open", true);
@@ -180,6 +193,7 @@ function hoverAt(x: number, y: number): void {
   hoverKey = key;
   popover.show(document, result, {
     anchor: { left: over.left, top: over.top, right: over.right, bottom: over.bottom },
+    view: view(),
     reanchor: () => pickAnchor(range.getClientRects(), viewport()),
   });
   setGroup("open", true);
