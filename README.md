@@ -39,7 +39,7 @@ This is the most valuable way to help, and it takes about 20 minutes for 50 word
    not work yet, open [annotator/annotator.html](annotator/annotator.html) on GitHub, click
    "Download raw file", and double-click the downloaded file. It runs in your browser, offline,
    and needs no account. (Sending us your answers at the end needs a GitHub account.)
-2. In Settings, choose a nickname. If you are a native speaker, tick the box that says so and use
+2. In Settings, fill in Reviewer handle (a nickname is fine). If you are a native speaker, tick the box that says so and use
    your GitHub username as the nickname, so the maintainers can confirm it is you.
 3. On the Words page, click "Add the built-in list" and then "Start reviewing". For each word,
    click Right (or press `1`) if the pronunciation is right. Otherwise click Wrong (or press `2`)
@@ -56,7 +56,7 @@ We never ask for your real name, where you live, or any contact details.
 The extension is not in the Chrome Web Store yet, so you install it by hand.
 
 1. Get the built extension. Either download the `extension-dist` file from the latest
-   [CI run on main](https://github.com/tsheg-lab/colloquial-tibetan/actions/workflows/ci.yml) (this needs a GitHub login, and the file is kept for 90 days) and unzip it, or
+   [CI run on main](https://github.com/tsheg-lab/colloquial-tibetan/actions/workflows/ci.yml) (this needs a GitHub login, and the file is usually kept for 90 days) and unzip it, or
    build it yourself with `pnpm install && pnpm build`, which creates `extension/dist`.
 2. Open `chrome://extensions`, switch on Developer mode, click Load unpacked, and choose
    the folder.
