@@ -295,9 +295,10 @@ const en = {
     "The accent you choose below decides whether your answers count as verified for the Lhasa lexicon: only a native speaker with a handle and a Lhasa or Lhasa-based accent can mark an entry <em>native-verified</em>. Reviews from other people, or with another accent, are still useful and are kept as <em>needs-native-review</em>. No other personal data is collected.",
   "settings.varietyLabel": "My accent / variety",
   "settings.varietyNone": "Not given",
-  "settings.varietyHint": "We only ask about your accent, never where you live.",
+  "settings.varietyHint":
+    "Your accent is published with your annotations and your handle. We never ask for your address or where you live now.",
   "settings.varietyRule":
-    "Only Lhasa speakers' answers count as verified for now; other accents are saved for future dialect support.",
+    "Only answers from Lhasa and Lhasa-based (diaspora) speakers count as verified for now; other accents are saved for future dialect support.",
   "settings.verifyYes": "With a valid handle, your answers can count as native-verified.",
   "accent.missing":
     "You ticked native speaker but chose no accent. Your answers will be saved as needs-native-review until you choose an accent in Settings.",
@@ -557,9 +558,9 @@ const zh: Catalog = {
     "你选择的口音决定你的回答能否算作拉萨话词典的“已验证”：只有母语者、留有昵称、且口音为拉萨话或以拉萨话为基础的审阅，才能把条目标为 <em>native-verified</em>（母语者已验证）。其他人或其他口音的审阅同样有用，会保存为 <em>needs-native-review</em>（待母语者审核）。我们不收集其他个人信息。",
   "settings.varietyLabel": "我的口音 / 方言",
   "settings.varietyNone": "不填写",
-  "settings.varietyHint": "我们只问你的口音，从不问你住在哪里。",
+  "settings.varietyHint": "你的口音会和标注、昵称一起公开。我们从不询问你的住址或现居地。",
   "settings.varietyRule":
-    "目前只有拉萨话说话人的回答才算“已验证”；其他口音会保存下来，供以后支持其他方言时使用。",
+    "目前只有拉萨话及以拉萨话为基础的标准藏语（海外）说话人的回答才算“已验证”；其他口音会保存下来，供以后支持其他方言时使用。",
   "settings.verifyYes": "只要昵称有效，你的回答就可以算作 native-verified（母语者已验证）。",
   "accent.missing":
     "你已勾选母语者，但还没有选择口音。选择口音之前，你的回答会保存为 needs-native-review（待母语者审核）。请在“设置”里选择。",
@@ -812,7 +813,8 @@ const bo: Catalog = {
     "འོག་ཏུ་ཁྱེད་ཀྱིས་འདེམས་པའི་ཁ་སྐད་ཀྱིས་ཁྱེད་ཀྱི་ལན་ལྷ་སའི་ཚིག་མཛོད་ཀྱི་སྐབས་སུ་བདེན་དཔྱད་བྱས་པར་འགྲོ་མིན་གཏན་འཁེལ་བྱེད། མ་སྐད་པ་དང་མིང་ཡོད་པ་ལྷ་སའམ་ལྷ་སའི་ཁ་སྐད་ལ་གཞིགས་པའི་ཁ་སྐད་པའི་ཞིབ་བཤེར་ཁོ་ནས་ཚིག་ཐོ་ <em>native-verified</em> དུ་བཀོད་ཐུབ། མི་གཞན་ནམ་ཁ་སྐད་གཞན་པའི་ཞིབ་བཤེར་ཡང་ཕན་ཐོགས་ཡོད་པས། <em>needs-native-review</em> ཏུ་ཉར། སྒེར་གྱི་གནས་ཚུལ་གཞན་མི་བསྡུ།",
   "settings.varietyLabel": "ངའི་ཁ་སྐད། / ཁ་སྐད་རིགས།",
   "settings.varietyNone": "མ་བཀོད།",
-  "settings.varietyHint": "ང་ཚོས་ཁྱེད་ཀྱི་ཁ་སྐད་ཁོ་ན་འདྲི། ཁྱེད་གནས་སའི་ས་ཁུལ་ནམ་ཡང་མི་འདྲི།",
+  "settings.varietyHint":
+    "ཁྱེད་ཀྱི་ཁ་སྐད་དེ་མཆན་དང་མིང་དང་མཉམ་དུ་ཁྱབ་བསྒྲགས་བྱེད། ང་ཚོས་ཁྱེད་ཀྱི་སྡོད་གནས་ནམ་ཡང་མི་འདྲི།",
   "settings.varietyRule":
     "ད་ལྟ་ལྷ་སའི་ཁ་སྐད་པའི་ལན་ཁོ་ན་བདེན་དཔྱད་བྱས་པར་འགྲོ། ཁ་སྐད་གཞན་རྣམས་ཕྱིས་སུ་ཁ་སྐད་གཞན་ལ་རྒྱབ་སྐྱོར་བྱེད་པའི་ཆེད་དུ་ཉར་ཚགས་བྱེད།",
   "settings.verifyYes": "མིང་འགྲིག་ན། ཁྱེད་ཀྱི་ལན་ native-verified དུ་འགྲོ་ཐུབ།",
