@@ -58,6 +58,26 @@ if (!existsSync(join(dist, "manifest.json"))) {
   process.exit(2);
 }
 
+// -- the bundled lexicon ----------------------------------------------------------------------
+// A merged contribution (`pnpm lexicon:import`) may add or correct a pronunciation, verify an
+// entry or give it a gloss. This test therefore never hard-codes what the data says: it reads the
+// bundled lexicon the extension was built from and expects exactly that, and for a word without an
+// entry it expects the rule output (code, not data).
+const bundledLexicon = JSON.parse(
+  readFileSync(join(here, "..", "..", "core", "src", "generated", "lexicon.json"), "utf8"),
+);
+const lexEntry = (word) => bundledLexicon.find((e) => e.word === word);
+/** THL the card must show for `word`: its lexicon entry if there is one, else the rule output. */
+const thlOf = (word, byRules) => lexEntry(word)?.pronunciation.thl ?? byRules;
+/** Review label the card must show for `word`. */
+const reviewOf = (word) =>
+  lexEntry(word)?.status === "native-verified"
+    ? "native-verified"
+    : "machine-generated, not reviewed";
+/** Does every word of `words` have a non-empty gloss in the lexicon itself? */
+const allGlossedInLexicon = (words) =>
+  words.every((w) => (lexEntry(w)?.gloss_en ?? "").trim() !== "");
+
 let failures = 0;
 function check(name, ok, detail = "") {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !detail ? "" : `\n      ${detail}`}`);
@@ -277,15 +297,23 @@ try {
     s.classes.has("ct-b-auto") && /\bauto\b/.test(s.text),
     s.text,
   );
-  check("THL pronunciation is shown", /dpe/.test(s.text) || /yö/.test(s.text), s.text);
+  check(
+    "THL pronunciation is shown (the lexicon entry's if there is one)",
+    s.classes.has("ct-thl") && s.text.includes(thlOf("ཡོད་རེད", "yöre")),
+    s.text,
+  );
   check("tone chips are shown", s.classes.has("ct-chip-H") || s.classes.has("ct-chip-L"));
   check(
-    "'machine-generated, not reviewed' label",
-    s.text.includes("machine-generated, not reviewed"),
+    "each word carries its review label (machine-generated unless its lexicon entry is verified)",
+    s.text.includes(reviewOf("དཔེ་ཆ")) && s.text.includes(reviewOf("ཡོད་རེད")),
+    s.text,
   );
+  // Only a gloss from the variant table is a draft; a lexicon gloss carries the entry's status.
   check(
-    "draft gloss is labelled unreviewed",
-    s.text.includes("draft gloss (unreviewed)") && s.text.includes("there is"),
+    "gloss is labelled by where it comes from",
+    lexEntry("ཡོད་རེད")?.gloss_en
+      ? s.text.includes("gloss (native-verified)") || s.text.includes("draft gloss (unreviewed)")
+      : s.text.includes("draft gloss (unreviewed)") && s.text.includes("there is"),
     s.text,
   );
   check("footer licence line", s.text.includes("Data CC BY-SA 4.0 · colloquial-tibetan"));
@@ -338,7 +366,7 @@ try {
   await page.keyboard.up("Alt");
   check(
     "hover with Alt shows the word",
-    s.open && s.text.includes("ཡོད་རེད") && /yöre/.test(s.text),
+    s.open && s.text.includes("ཡོད་རེད") && s.text.includes(thlOf("ཡོད་རེད", "yöre")),
     s.text,
   );
   check("hover shows only the word under the pointer", !s.text.includes("དཔེ་ཆ"), s.text);
@@ -375,12 +403,16 @@ try {
   s = await waitPopover(page);
   check(
     "selection with several words lists each word",
-    s.open && /chuwo/.test(s.text) && /chö/.test(s.text) && /kecha/.test(s.text),
+    s.open &&
+      s.text.includes(thlOf("ཆུ་བོ", "chuwo")) &&
+      s.text.includes(thlOf("ཆོས", "chö")) &&
+      s.text.includes(thlOf("སྐད་ཆ", "kecha")),
     s.text,
   );
   check(
     "words without bundled data say so (no invented meaning)",
-    s.text.includes("No open dictionary entry yet"),
+    s.text.includes("No open dictionary entry yet") ||
+      allGlossedInLexicon(["ཆུ་བོ", "དང", "ཆོས", "ཀྱི", "སྐད་ཆ"]),
     s.text,
   );
   await page.keyboard.press("Escape");
@@ -535,7 +567,7 @@ try {
   );
   await scrollTo(0);
   await dragSelect(page, phrase);
-  s = await waitPopover(page, (st) => /Machine-generated/.test(st.text));
+  s = await waitPopover(page, (st) => /Colloquial Tibetan: \d+ words?/.test(st.text));
   check(
     "mouse selection opens the popover without taking focus",
     s.open && (await activeTag()) !== "COLLOQUIAL-TIBETAN-POPOVER",
@@ -621,8 +653,8 @@ try {
     await page.mouse.move(cx2, cy2);
     s = await waitPopover(page, (st) => /ཡོ/.test(st.text), 3000);
     check(
-      `hover on ${what} of <b>ཡོ</b>་རེ shows the whole word (ཡོད་རེད, yöre)`,
-      s.open && s.text.includes("ཡོད་རེད") && /yöre/.test(s.text),
+      `hover on ${what} of <b>ཡོ</b>་རེ shows the whole word (ཡོད་རེད and its pronunciation)`,
+      s.open && s.text.includes("ཡོད་རེད") && s.text.includes(thlOf("ཡོད་རེད", "yöre")),
       s.text.slice(0, 300),
     );
     await page.keyboard.up("Alt");
@@ -644,7 +676,7 @@ try {
     s = await waitPopover(page, () => true, 3000);
     check(
       "hover does not merge text across a block boundary (only ཡོ is shown)",
-      s.open && !s.text.includes("ཡོད་རེད") && /\byo\b/.test(s.text),
+      s.open && !s.text.includes("ཡོད་རེད") && s.text.includes(thlOf("ཡོ", "yo")),
       `open=${s.open} rect=${JSON.stringify(r)} scrollY=${await page.evaluate(() => window.scrollY)} ${s.text.slice(0, 300)}`,
     );
   }
@@ -696,7 +728,7 @@ try {
   await page.keyboard.up("Alt");
   check(
     "hover in the middle of a 158k-character text node shows the word ཆུ་བོ",
-    s.open && /chuwo/.test(s.text) && inView(s.box),
+    s.open && s.text.includes(thlOf("ཆུ་བོ", "chuwo")) && inView(s.box),
     `open=${s.open} rect=${JSON.stringify(hugeRect)} box=${boxStr(s)} ${s.text.slice(0, 200)}`,
   );
   await page.keyboard.press("Escape");
@@ -928,16 +960,18 @@ try {
   );
   await pop.locator("#try").fill("ཁོང་ཡོ་རེ");
   await pop
-    .waitForFunction(() => document.getElementById("out")?.textContent?.includes("yöre"), null, {
-      timeout: 3000,
-    })
+    .waitForFunction(
+      (thl) => document.getElementById("out")?.textContent?.includes(thl),
+      thlOf("ཡོད་རེད", "yöre"),
+      { timeout: 3000 },
+    )
     .catch(() => {});
   const out = (await pop.locator("#out").innerText()).replace(/\s+/g, " ");
   check(
     "popup text box shows normalized spelling, THL and honesty labels offline",
     out.includes("ཡོད་རེད") &&
-      out.includes("yöre") &&
-      out.includes("machine-generated, not reviewed"),
+      out.includes(thlOf("ཡོད་རེད", "yöre")) &&
+      out.includes(reviewOf("ཡོད་རེད")),
     out,
   );
   check(
@@ -972,7 +1006,7 @@ try {
   s = await waitPopover(page);
   check(
     "hover without Alt works after switching the modifier to none",
-    s.open && s.text.includes("yöre"),
+    s.open && s.text.includes(thlOf("ཡོད་རེད", "yöre")),
     s.text,
   );
   await page.keyboard.press("Escape");
@@ -1001,7 +1035,7 @@ try {
   await page.keyboard.up("Shift");
   check(
     "... and holding Shift shows the word",
-    s.open && s.text.includes("yöre"),
+    s.open && s.text.includes(thlOf("ཡོད་རེད", "yöre")),
     s.text.slice(0, 200),
   );
   await page.keyboard.press("Escape");

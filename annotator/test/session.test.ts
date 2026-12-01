@@ -8,8 +8,8 @@ import {
   annotationsToLexicon,
   pronunciationProblem,
 } from "@colloquial-tibetan/core";
-import { sources } from "@colloquial-tibetan/core/data";
-import { normalize } from "@colloquial-tibetan/core/default";
+import { lexicon, sources } from "@colloquial-tibetan/core/data";
+import { defaultPronouncer, normalize } from "@colloquial-tibetan/core/default";
 import { proposalFor } from "../src/proposal";
 import { builtinWords, wordsFromText } from "../src/words";
 import {
@@ -393,9 +393,26 @@ describe("reviveSession: word keys", () => {
 });
 
 describe("proposalFor", () => {
+  // The proposal comes from the bundled lexicon over the rules. The lexicon grows with every
+  // merged contribution, so nothing here may assert an exact pronunciation of a bundled word:
+  // the rules (no lexicon) are asserted directly, the proposal only structurally.
   it("returns the G2P result and caches it", () => {
-    expect(proposalFor("བཀའ་འགྱུར").thl).toBe("kangyur");
+    expect(g2pWord("བཀའ་འགྱུར").thl).toBe("kangyur");
     expect(proposalFor("བཀའ་འགྱུར")).toBe(proposalFor("བཀའ་འགྱུར"));
-    expect(proposalFor("ཆོས").thl).toBe(g2pWord("ཆོས").thl);
+    expect(proposalFor("བཀའ་འགྱུར")).toEqual(defaultPronouncer().g2p("བཀའ་འགྱུར"));
+  });
+
+  it("uses the lexicon entry if the word has one, the rules otherwise", () => {
+    for (const word of ["བཀའ་འགྱུར", "ཆོས", "ཡོད་རེད", "ཀ་ཁ་ག་ང་ཅ"]) {
+      const entry = lexicon.find((e) => e.word === word);
+      const p = proposalFor(word);
+      if (entry) {
+        expect(p.method, word).toBe("lexicon");
+        expect(p.thl, word).toBe(entry.pronunciation.thl);
+        expect(p.tones, word).toEqual(entry.pronunciation.tones);
+      } else {
+        expect(p, word).toEqual(g2pWord(word));
+      }
+    }
   });
 });
