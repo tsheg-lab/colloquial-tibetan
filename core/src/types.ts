@@ -47,6 +47,30 @@ export interface Pronunciation {
   ipa?: string;
 }
 
+/**
+ * The accent / variety a reviewer declares about themselves (a self-declaration, never checked,
+ * and never a place: no birthplace or residence is asked for). Ids are stable; labels live in the
+ * annotator.
+ */
+export const REVIEWER_VARIETIES = [
+  "lhasa",
+  "lhasa-diaspora",
+  "tsang",
+  "other-u-tsang",
+  "kham",
+  "amdo",
+  "other",
+] as const;
+
+export type ReviewerVariety = (typeof REVIEWER_VARIETIES)[number];
+
+/**
+ * Varieties whose speakers can make an entry of the Lhasa lexicon `native-verified`. Everyone
+ * else's judgments are kept as `needs-native-review`, with the variety recorded, for future
+ * dialect support.
+ */
+export const VERIFYING_VARIETIES: readonly ReviewerVariety[] = ["lhasa", "lhasa-diaspora"];
+
 /** One entry of the pronunciation lexicon (data/lexicon/*.jsonl, one JSON object per line). */
 export interface LexiconEntry {
   id: string;
@@ -63,6 +87,8 @@ export interface LexiconEntry {
   reviewer?: string;
   /** ISO date of the review. */
   reviewed_at?: string;
+  /** Accent the reviewer declared (see `REVIEWER_VARIETIES`); only set by the annotation import. */
+  reviewer_variety?: ReviewerVariety;
   note?: string;
 }
 

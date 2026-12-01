@@ -9,8 +9,12 @@ The whole flow, with nothing to install:
 1. **Annotator.** Download `annotator/annotator.html` from the repository ("Download raw file" on
    GitHub) and double-click it. Review words, correct the pronunciations that are wrong. In
    Settings, enter a handle (use your GitHub username if you are a native speaker, so
-   maintainers can check it) and tick "I am a native speaker of Lhasa Tibetan" only if that is
-   true. Notes are published with the lexicon: no personal information.
+   maintainers can check it) and tick "I am a native speaker of Tibetan" only if that is
+   true, and choose the accent you speak (never where you live): the accent setting decides
+   whether your answers count as verified for the Lhasa lexicon. For now only Lhasa and
+   Lhasa-based speakers' answers can, other accents are kept for future dialect support. A
+   native speaker who chooses no accent gets a warning, and the answers are saved as
+   needs-native-review. Notes are published with the lexicon: no personal information.
 2. **Export.** On the Export screen tick the consent line "My annotations are released under
    CC BY-SA 4.0." (the buttons stay disabled until you do), then export JSON or CSV. Do not edit
    the file by hand.
@@ -19,7 +23,7 @@ The whole flow, with nothing to install:
    GitHub issue. By submitting you agree that your annotations are released under CC BY-SA 4.0.
 4. **Maintainers import it** with `pnpm lexicon:import <file>` (try `--dry-run` first), after
    checking that the reviewer handle of a native-speaker claim matches the GitHub author of the
-   PR or issue. Only a native speaker's review with a handle makes an entry `native-verified`.
+   PR or issue. Only a native speaker's review with a handle and a Lhasa or Lhasa-based accent makes an entry `native-verified`.
 
 ## 2. Improve the orthography table
 

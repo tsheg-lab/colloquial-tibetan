@@ -8,7 +8,14 @@ import {
   type NormalizerOptions,
 } from "./normalize.js";
 import { joinSyllables, splitSyllables } from "./syllables.js";
-import { STATUSES, type LexiconEntry, type SourceInfo, type VariantRow } from "./types.js";
+import {
+  REVIEWER_VARIETIES,
+  STATUSES,
+  VERIFYING_VARIETIES,
+  type LexiconEntry,
+  type SourceInfo,
+  type VariantRow,
+} from "./types.js";
 
 export interface ValidationIssue {
   file: string;
@@ -451,6 +458,36 @@ export function validateLexicon(
     }
     if (e.status === "native-verified" && (!e.reviewer || !e.reviewed_at)) {
       issues.push(err(file, e.id, "native-verified entries need reviewer and reviewed_at"));
+    }
+    if (e.reviewer_variety !== undefined) {
+      if (!(REVIEWER_VARIETIES as readonly string[]).includes(e.reviewer_variety)) {
+        issues.push(
+          err(
+            file,
+            e.id,
+            `invalid reviewer_variety "${String(e.reviewer_variety)}" (one of: ${REVIEWER_VARIETIES.join(", ")})`,
+          ),
+        );
+      }
+    }
+    if (
+      e.status === "native-verified" &&
+      (e.reviewer_variety === undefined ||
+        (REVIEWER_VARIETIES as readonly string[]).includes(e.reviewer_variety)) &&
+      !(VERIFYING_VARIETIES as readonly string[]).includes(e.reviewer_variety as string)
+    ) {
+      issues.push(
+        err(
+          file,
+          e.id,
+          e.reviewer_variety === undefined
+            ? `native-verified entries need a reviewer_variety of ${VERIFYING_VARIETIES.join(" or ")}`
+            : `native-verified entries need a reviewer_variety of ${VERIFYING_VARIETIES.join(" or ")}, not "${String(e.reviewer_variety)}"`,
+        ),
+      );
+    }
+    if ("reviewer_variety_note" in e) {
+      issues.push(err(file, e.id, "reviewer_variety_note was removed (privacy): delete the field"));
     }
   }
   return issues;

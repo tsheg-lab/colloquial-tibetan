@@ -30,10 +30,6 @@ export const EXTRA_WORDS: readonly string[] = [
   "ཆོས",
 ];
 
-/** Label shown next to the built-in list. Keep it honest: it is not a frequency list. */
-export const BUILTIN_LABEL =
-  "Words from the draft orthography table: the standard spellings in data/orthography/variants.tsv (machine-assisted, not native-verified), plus six test words. This is not a list of common words.";
-
 /** Upper bound for a single paste or file, to keep the page responsive. */
 export const MAX_INPUT_LINES = 20000;
 

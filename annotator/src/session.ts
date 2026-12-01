@@ -8,6 +8,8 @@ import {
   ANNOTATION_LICENSE,
   ANNOTATION_VERSION,
   CONSENT_LINE,
+  REVIEWER_VARIETIES,
+  VERIFYING_VARIETIES,
   handleProblem,
   noteProblem,
   pronunciationProblem,
@@ -17,6 +19,7 @@ import {
   type AnnotationFile,
   type AnnotationItem,
   type AnnotationPronunciation,
+  type ReviewerVariety,
   type Tone,
   type Verdict,
 } from "@colloquial-tibetan/core";
@@ -46,6 +49,8 @@ export interface Session {
   /** Reviewer handle as typed (sanitized on export). */
   reviewer: string;
   nativeSpeaker: boolean;
+  /** Accent the reviewer declared (one of `REVIEWER_VARIETIES`), "" if not given. Never a place. */
+  variety: ReviewerVariety | "";
 }
 
 export function emptySession(): Session {
@@ -56,6 +61,7 @@ export function emptySession(): Session {
     index: 0,
     reviewer: "",
     nativeSpeaker: false,
+    variety: "",
   };
 }
 
@@ -120,6 +126,11 @@ export function reviveSession(raw: unknown): Session | null {
     index: Math.max(0, Math.min(index, Math.max(0, words.length - 1))),
     reviewer: typeof raw.reviewer === "string" ? raw.reviewer.slice(0, 100) : "",
     nativeSpeaker: raw.nativeSpeaker === true,
+    variety:
+      typeof raw.variety === "string" &&
+      (REVIEWER_VARIETIES as readonly string[]).includes(raw.variety)
+        ? (raw.variety as ReviewerVariety)
+        : "",
   };
 }
 
@@ -221,6 +232,29 @@ export function exportProblem(session: Session): string | null {
   return handle ? `Fix the reviewer handle in Settings: ${handle}.` : null;
 }
 
+/**
+ * True if the reviewer ticked "native speaker" but chose no accent: the answers are then saved as
+ * needs-native-review, because only a Lhasa or Lhasa-based accent can verify (see `canVerify`).
+ */
+export function missingAccent(session: Pick<Session, "nativeSpeaker" | "variety">): boolean {
+  return session.nativeSpeaker && session.variety === "";
+}
+
+/**
+ * True if this reviewer's answers can become native-verified: native speaker, valid handle, and
+ * a Lhasa or Lhasa-based accent (see `annotationsToLexicon`).
+ */
+export function canVerify(
+  session: Pick<Session, "nativeSpeaker" | "reviewer" | "variety">,
+): boolean {
+  return (
+    session.nativeSpeaker &&
+    sanitizeHandle(session.reviewer) !== "" &&
+    session.variety !== "" &&
+    VERIFYING_VARIETIES.includes(session.variety)
+  );
+}
+
 /** Notes are published with the lexicon: no email addresses or phone numbers. */
 export function checkNote(note: string): string | null {
   const problem = noteProblem(note);
@@ -309,6 +343,7 @@ export function buildExport(
     dialect: "lhasa",
     reviewer: sanitizeHandle(session.reviewer),
     native_speaker: session.nativeSpeaker,
+    reviewer_variety: session.variety,
     exported_at: now.toISOString(),
     tool,
     items,

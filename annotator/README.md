@@ -38,6 +38,50 @@ or `core/` (the build is deterministic: same sources, same file).
 The page uses system fonts for Tibetan (Noto Serif Tibetan, Jomolhari, Microsoft Himalaya,
 Kailasa). If you only see boxes, install one of them.
 
+## Languages
+
+The interface is available in **English**, **Simplified Chinese (中文)** and **Tibetan (བོད་ཡིག)**.
+Use the switcher at the top right of the header (EN / 中文 / བོད་). The page starts in the language
+you chose last time (saved in this browser), otherwise in the first of your browser's languages
+that it has (`zh*` is Chinese, `bo*` is Tibetan), otherwise in English. Only Simplified Chinese is
+provided: `zh-TW`, `zh-HK` and `zh-Hant` also get the Simplified interface (a Traditional
+translation is welcome as a contribution). Switching is instant and
+keeps your review: nothing is reloaded. The keyboard shortcuts are the same in all languages.
+Machine-facing things are never translated: THL text, file formats, CSV headers, JSON keys and
+the status values (`seed`, `auto`, `needs-native-review`, `native-verified`), which are shown with
+a translated label next to the raw value.
+
+**The consent line stays English.** "My annotations are released under CC BY-SA 4.0." is always
+shown, word for word, next to the consent checkbox, whatever the language; in Chinese and Tibetan
+its translation is shown under it. The exported file always carries the exact English line.
+
+| Chinese (中文)                                                   | Tibetan (བོད་ཡིག)                                                |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| ![The review screen in Chinese](../docs/images/annotator-zh.png) | ![The review screen in Tibetan](../docs/images/annotator-bo.png) |
+
+## Translations
+
+All texts are in one file, [`src/i18n.ts`](src/i18n.ts): a typed catalog with `en` (the source),
+`zh` and `bo`. The three languages must have exactly the same keys (a missing key fails
+`pnpm typecheck`) and the same `{placeholders}` and `<tags>` (checked by
+`pnpm --filter @colloquial-tibetan/annotator test`).
+
+**How to correct a translation:** edit the string in `annotator/src/i18n.ts` (keep the key, the
+`{placeholders}` and the `<b>`, `<em>`, `<code>`, `<kbd>`, `<link>` tags), run
+`pnpm annotator:release` and open a pull request, or open an issue naming the key and the better
+text. Tibetan text must be Unicode NFC (a test checks it).
+
+**The Tibetan is AI-drafted and has not been reviewed by a native speaker.** It was written by
+an AI that is not a native speaker, so expect wrong or unnatural terms (for example for
+_syllable_, _tone_, _accent_ and the words for the review steps). While Tibetan is selected, the
+page says so at the top, in Tibetan and in English, and the About screen repeats it. Corrections
+from native speakers are very welcome, and the AI-draft notice can be removed from the page once
+a native speaker has reviewed the whole catalog.
+
+**The Chinese is AI-drafted too** (by a fluent writer, but still not reviewed by a native
+speaker): the About screen says so ("中文界面由 AI 起草，欢迎指正。"). Please report errors the
+same way.
+
 ## Review
 
 1. **Words.** Build a list from any of:
@@ -76,18 +120,32 @@ Kailasa). If you only see boxes, install one of them.
    notes with an email address or phone number.
 
 3. **Settings** (optional). A reviewer handle (a nickname or GitHub username; please leave out
-   your real name and email address) and the checkbox "I am a native speaker of Lhasa Tibetan".
+   your real name and email address) and the checkbox "I am a native speaker of Tibetan".
    If you are a native speaker, use your GitHub username (letters, digits and single hyphens):
    maintainers check that the handle matches the author of your pull request or issue. Handles
-   are plain ASCII; the app asks you to fix anything else before it exports. Nothing else about you is collected.
-   **Clear session** deletes everything saved in the browser, after a confirmation.
+   are plain ASCII; the app asks you to fix anything else before it exports. Nothing else about
+   you is collected. **Clear session** deletes everything saved in the browser, after a
+   confirmation (the chosen interface language is kept).
+
+   **My accent / variety** (optional): Lhasa, Lhasa-based standard (diaspora), Tsang / Shigatse,
+   other Ü-Tsang, Kham, Amdo or Other. It is a self-declaration about how you speak, **never about
+   where you live**: no birthplace or residence is asked for, and there is no free-text field for
+   it (an earlier version had a short accent note; it was removed for privacy). **The accent
+   setting, not the checkbox, decides whether your answers count as verified for the Lhasa
+   lexicon:** only a native speaker with a handle who declares Lhasa or the Lhasa-based diaspora
+   standard can make an entry `native-verified`. Everyone else's answers, including those of
+   native speakers of other accents, are kept as `needs-native-review` together with the accent,
+   for future dialect support; the Settings screen says so in plain words next to the field. If
+   you tick the native-speaker checkbox and choose no accent, the Settings, Words and Export
+   screens show a warning: your answers are saved as `needs-native-review` until you choose an
+   accent.
 
 ## Export and contribute
 
 On the **Export** screen, tick **"My annotations are released under CC BY-SA 4.0."**; the export
 buttons stay disabled until you do. Then export JSON or CSV. The file contains the consent
-line, the license, your handle (if any) and whether you said you are a native speaker, and one
-item per word with a verdict.
+line, the license, your handle (if any), whether you said you are a native speaker, your accent
+(if any), and one item per word with a verdict.
 
 Send the file to the project:
 
@@ -96,8 +154,9 @@ Send the file to the project:
 
 Maintainers merge files with `pnpm lexicon:import <file>` (which also rebuilds
 `annotator/annotator.html`, because the app bundles the lexicon). An entry becomes `native-verified`
-only if the file comes from a native speaker with a handle and the verdict is right or a
-correction; everything else becomes `needs-native-review`. Existing native-verified entries are
+only if the file comes from a native speaker with a handle who declares the accent `lhasa` or
+`lhasa-diaspora`, and the verdict is right or a correction; everything else becomes
+`needs-native-review` (the declared accent is kept on the entry). Existing native-verified entries are
 never overwritten. See [docs/DATA-FORMAT.md](../docs/DATA-FORMAT.md) for the details.
 
 ### File format
@@ -111,6 +170,7 @@ never overwritten. See [docs/DATA-FORMAT.md](../docs/DATA-FORMAT.md) for the det
   "dialect": "lhasa",
   "reviewer": "<handle or empty>",
   "native_speaker": true,
+  "reviewer_variety": "lhasa",
   "exported_at": "2026-11-30T12:00:00.000Z",
   "tool": "annotator 0.1.0",
   "items": [
@@ -132,7 +192,7 @@ spelling. `verdict` is `right`, `wrong` or `skip`; `corrected` is only set for `
 
 Pasted text is normalized and cut into words; pieces that glue Latin letters or digits to Tibetan
 (`abcཆུ`) are left out, never turned into a different word. The CSV has a first comment line `# license: CC-BY-SA-4.0; consent: ...; reviewer: ...;
-native_speaker: ...` and then the columns
+native_speaker: ...; reviewer_variety: ...` and then the columns
 `word,input,proposed_thl,proposed_tones,verdict,corrected_thl,corrected_tones,note,reviewed_at`
 (tones as `HL`, standard CSV quoting). Fields that start with `=`, `+`, `-`, `@`, a tab or a
 carriage return get a leading apostrophe on export (OWASP CSV-injection guidance). Do not open
@@ -141,13 +201,17 @@ contributed CSV files in a spreadsheet; use `pnpm lexicon:import --dry-run`.
 ## Development
 
 ```bash
-pnpm --filter @colloquial-tibetan/annotator test        # vitest: word lists, session, export
+pnpm --filter @colloquial-tibetan/annotator test        # vitest: word lists, session, export, translations
 pnpm --filter @colloquial-tibetan/annotator typecheck
 ```
 
 - `src/words.ts` builds word lists; `src/session.ts` holds the session, autosave and export;
-  `src/proposal.ts` wraps the G2P; `src/main.ts` is the UI. Everything except `main.ts` is pure
-  and tested without a DOM.
+  `src/proposal.ts` wraps the G2P; `src/i18n.ts` is the message catalog (English, Chinese,
+  Tibetan), language detection and `{placeholder}` / plural / markup handling;
+  `src/problems.ts` translates the English problem and warning messages that `core` returns;
+  `src/main.ts` is the UI. Everything except `main.ts` is pure and tested without a DOM. Texts in
+  `index.html` carry `data-i18n` attributes and are filled from the catalog; never write visible
+  text into the HTML or the TypeScript directly.
 - The format, parser and lexicon merge are in `core/src/annotations.ts` and shared with the import
   script `scripts/import-annotations.ts`.
 - `vite.config.ts` uses `vite-plugin-singlefile` to inline script and CSS, and adds the
