@@ -93,6 +93,15 @@ same way.
 
    Lists add up; duplicates are skipped. The app shows the number of words.
 
+   Text with the Tibetan marks U+0F35, U+0F37 or U+0F39 is **left out, not cleaned**: the lexicon
+   does not accept these marks inside a word (`ཆུ་བོ༷` would become a second entry that looks
+   almost like `ཆུ་བོ`), and U+0F39 (tsa -phru) changes the letter it sits on, so removing it could
+   turn the text into a different word. A piece of text (between spaces and shads) with one of the
+   marks is skipped, also for its other syllables, and the message after adding the list says how
+   many pieces were left out. If you want such a word reviewed, type it without the mark.
+   Words saved in the browser by an earlier version that contain one of the marks are dropped
+   when the session is loaded.
+
 2. **Review.** One word at a time: the word, its normalized form if it differs from what you
    entered, and the proposal as THL with one chip per syllable showing its tone (**H** high,
    **L** low), plus the method, confidence and warnings.
@@ -123,7 +132,10 @@ same way.
    your real name and email address) and the checkbox "I am a native speaker of Tibetan".
    If you are a native speaker, use your GitHub username (letters, digits and single hyphens):
    maintainers check that the handle matches the author of your pull request or issue. Handles
-   are plain ASCII; the app asks you to fix anything else before it exports. Nothing else about
+   are plain ASCII, up to 64 characters, and written without a leading `@`; the app asks you to
+   fix anything else before it exports. The handle is exported exactly as you typed it (spaces at
+   the ends are cut), and the Settings and Export screens show that same text, which is also the
+   text the error messages quote. Nothing else about
    you is collected. **Clear session** deletes everything saved in the browser, after a
    confirmation (the chosen interface language is kept).
 
@@ -191,11 +203,15 @@ or shad; the import rejects anything else); `input` is added when the word came 
 spelling. `verdict` is `right`, `wrong` or `skip`; `corrected` is only set for `wrong`.
 
 Pasted text is normalized and cut into words; pieces that glue Latin letters or digits to Tibetan
-(`abcཆུ`) are left out, never turned into a different word. The CSV has a first comment line `# license: CC-BY-SA-4.0; consent: ...; reviewer: ...;
+(`abcཆུ`) or that contain the marks U+0F35, U+0F37 or U+0F39 are left out, never turned into a
+different word. The import also rejects lone UTF-16 surrogates, a leading `@` in the handle, a CSV
+`native_speaker` other than `true` or `false`, a CSV header that is not exactly the one below, a
+`version` other than the integer `1`, and timestamps in the future (10 minutes of clock skew). The CSV has a first comment line `# license: CC-BY-SA-4.0; consent: ...; reviewer: ...;
 native_speaker: ...; reviewer_variety: ...` and then the columns
 `word,input,proposed_thl,proposed_tones,verdict,corrected_thl,corrected_tones,note,reviewed_at`
 (tones as `HL`, standard CSV quoting). Fields that start with `=`, `+`, `-`, `@`, a tab or a
-carriage return get a leading apostrophe on export (OWASP CSV-injection guidance). Do not open
+carriage return, also after leading spaces, get a leading apostrophe on export (OWASP
+CSV-injection guidance). Do not open
 contributed CSV files in a spreadsheet; use `pnpm lexicon:import --dry-run`.
 
 ## Development

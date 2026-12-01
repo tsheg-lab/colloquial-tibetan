@@ -142,6 +142,11 @@ const en = {
     one: "{n} piece of text mixing Latin letters or digits with Tibetan left out",
     other: "{n} pieces of text mixing Latin letters or digits with Tibetan left out",
   },
+  "msg.marked": {
+    one: "{n} piece of text with the mark U+0F35, U+0F37 or U+0F39 left out (the lexicon does not accept these marks in words)",
+    other:
+      "{n} pieces of text with the mark U+0F35, U+0F37 or U+0F39 left out (the lexicon does not accept these marks in words)",
+  },
   "msg.ignoredLines": {
     one: "{n} line without Tibetan ignored",
     other: "{n} lines without Tibetan ignored",
@@ -286,10 +291,9 @@ const en = {
   "settings.handleLabel": "Reviewer handle",
   "settings.handlePlaceholder": "e.g. a GitHub username",
   "settings.handleHint":
-    "Optional. A nickname or GitHub username is enough; your real name and your email address are not needed, so please leave them out. If you are a native speaker, use the GitHub username you will send the file with (letters, digits and single hyphens): maintainers check that the handle matches the author of your pull request or issue. Handles may use plain ASCII characters only. The handle goes into the exported file, and into the lexicon if you are a native speaker.",
+    "Optional. A nickname or GitHub username is enough; your real name and your email address are not needed, so please leave them out. If you are a native speaker, use the GitHub username you will send the file with (letters, digits and single hyphens): maintainers check that the handle matches the author of your pull request or issue. Handles may use plain ASCII characters only, written without a leading @ (what you type, apart from spaces at the ends, is exactly what is exported and published). The handle goes into the exported file, and into the lexicon if you are a native speaker.",
   "settings.handleAnonymous": "No handle: your review will be anonymous.",
   "settings.handleExportedAs": "Will be exported as: {handle}",
-  "settings.handleNothing": "(nothing)",
   "settings.native": "I am a native speaker of Tibetan",
   "settings.nativeHint":
     "The accent you choose below decides whether your answers count as verified for the Lhasa lexicon: only a native speaker with a handle and a Lhasa or Lhasa-based accent can mark an entry <em>native-verified</em>. Reviews from other people, or with another accent, are still useful and are kept as <em>needs-native-review</em>. No other personal data is collected.",
@@ -345,10 +349,15 @@ const en = {
   "p.tooManyTones": "at most {n} tones",
   "p.tonesHL": "tones must be H or L",
   "p.noteControl": "{what} contains control characters",
+  "p.noteSurrogate":
+    "{what} contains a lone UTF-16 surrogate ({code}), which is not valid text; remove it",
   "p.noteEmail": "{what} contains an email address; notes are published, so remove it",
   "p.notePhone": "{what} contains a phone-number-like number; notes are published, so remove it",
   "p.handleChar":
     'handle contains a character that is not allowed ({char}); use only ASCII letters, digits, "-", "_" and "."',
+  "p.handleAt":
+    'handle {handle} must not start with "@"; write it without the "@" (the handle is published exactly as it is given)',
+  "p.handleLong": "handle {handle} must be at most 64 characters (it has {n})",
   "p.handleGithub":
     "a native speaker's handle must be a GitHub user name ({handle}): 1 to 39 letters, digits or single hyphens, not starting or ending with a hyphen",
   "p.handleSpaces":
@@ -428,6 +437,7 @@ const zh: Catalog = {
   "msg.added": "{what}：新增 {n} 个词",
   "msg.duplicates": "跳过 {n} 个重复词",
   "msg.mixed": "略去 {n} 段藏文与拉丁字母或数字混写的文本",
+  "msg.marked": "略去 {n} 段含有标记 U+0F35、U+0F37 或 U+0F39 的藏文（词典的词里不接受这些标记）",
   "msg.ignoredLines": "忽略 {n} 行不含藏文的内容",
   "msg.truncated": "文件在第 {n} 行处被截断",
   "msg.noWordsText": "文本中没有找到藏文词。",
@@ -549,10 +559,9 @@ const zh: Catalog = {
   "settings.handleLabel": "审阅者昵称",
   "settings.handlePlaceholder": "例如 GitHub 用户名",
   "settings.handleHint":
-    "可选。昵称或 GitHub 用户名就够了，不需要真实姓名和邮箱，请不要填。如果你是母语者，请用你提交文件时的 GitHub 用户名（字母、数字和单个连字符）：维护者会核对昵称是否与你的 pull request 或 issue 的作者一致。昵称只能用普通的 ASCII 字符。昵称会写进导出文件；如果你是母语者，也会写进词典。",
+    "可选。昵称或 GitHub 用户名就够了，不需要真实姓名和邮箱，请不要填。如果你是母语者，请用你提交文件时的 GitHub 用户名（字母、数字和单个连字符）：维护者会核对昵称是否与你的 pull request 或 issue 的作者一致。昵称只能用普通的 ASCII 字符，开头不要加“@”（你填的内容，除去两端的空格，会原样导出并公开）。昵称会写进导出文件；如果你是母语者，也会写进词典。",
   "settings.handleAnonymous": "没有昵称：你的审阅将是匿名的。",
   "settings.handleExportedAs": "导出时将写成：{handle}",
-  "settings.handleNothing": "（空）",
   "settings.native": "我的母语是藏语",
   "settings.nativeHint":
     "你选择的口音决定你的回答能否算作拉萨话词典的“已验证”：只有母语者、留有昵称、且口音为拉萨话或以拉萨话为基础的审阅，才能把条目标为 <em>native-verified</em>（母语者已验证）。其他人或其他口音的审阅同样有用，会保存为 <em>needs-native-review</em>（待母语者审核）。我们不收集其他个人信息。",
@@ -600,9 +609,12 @@ const zh: Catalog = {
   "p.tooManyTones": "最多 {n} 个声调",
   "p.tonesHL": "声调只能是 H 或 L",
   "p.noteControl": "{what}含有控制字符",
+  "p.noteSurrogate": "{what}含有孤立的 UTF-16 代理码位（{code}），这不是有效的文本；请删掉",
   "p.noteEmail": "{what}含有电子邮箱地址；备注会公开，请删掉",
   "p.notePhone": "{what}含有类似电话号码的数字；备注会公开，请删掉",
   "p.handleChar": "昵称含有不允许的字符（{char}）；只能用 ASCII 字母、数字、“-”、“_” 和 “.”",
+  "p.handleAt": "昵称 {handle} 不能以“@”开头；请去掉“@”（昵称会按你写的原样公开）",
+  "p.handleLong": "昵称 {handle} 最多 64 个字符（现有 {n} 个）",
   "p.handleGithub":
     "母语者的昵称必须是 GitHub 用户名（{handle}）：1 到 39 个字母、数字或单个连字符，不能以连字符开头或结尾",
   "p.handleSpaces": "昵称 {handle} 不能含有空格、引号、逗号、分号或尖括号",
@@ -677,6 +689,8 @@ const bo: Catalog = {
   "msg.added": "{what}། ཚིག་གསར་པ་ {n} བསྣན",
   "msg.duplicates": "བསྐྱར་ཟློས་ {n} བཏང་",
   "msg.mixed": "ལ་ཏིན་ཡིག་འབྲུའམ་ཨང་ཡིག་དང་བོད་ཡིག་འདྲེས་པའི་ཚིག་གྲུབ་ {n} བཏང་",
+  "msg.marked":
+    "རྟགས་ U+0F35 དང་ U+0F37 དང་ U+0F39 གང་རུང་ཡོད་པའི་ཚིག་གྲུབ་ {n} བཏང་ (ཚིག་མཛོད་ཀྱི་ཚིག་ནང་རྟགས་འདི་དག་མི་འཛིན།)",
   "msg.ignoredLines": "བོད་ཡིག་མེད་པའི་ཐིག་ {n} བཏང་",
   "msg.truncated": "ཡིག་ཆ་དེ་ཐིག་ {n} ལ་བཅད",
   "msg.noWordsText": "ཚིག་གྲུབ་ནང་བོད་ཡིག་གི་ཚིག་མ་རྙེད།",
@@ -804,10 +818,9 @@ const bo: Catalog = {
   "settings.handleLabel": "ཞིབ་བཤེར་བའི་མིང་།",
   "settings.handlePlaceholder": "དཔེར་ན། GitHub གི་མིང་།",
   "settings.handleHint":
-    "རང་འདོད་ཡིན། མཚན་བྱང་ངམ་ GitHub གི་མིང་ཡིན་ན་ཆོག ཁྱེད་ཀྱི་མིང་དངོས་དང་གློག་ཕྲིན་ཁ་བྱང་མི་དགོས་པས་མ་བྲིས། ཁྱེད་ཀྱི་མ་སྐད་བོད་སྐད་ཡིན་ན། ཡིག་ཆ་བསྐུར་སའི་ GitHub གི་མིང་བེད་སྤྱོད་གནང་། (ཡིག་འབྲུ་དང་ཨང་ཡིག ཐིག་ཆུང་རེ་ཁོ་ན།) སྲུང་སྐྱོང་པས་མིང་དེ་ pull request འམ་ issue འབྲི་མཁན་དང་མཐུན་མིན་ཚད་ལེན་བྱེད། མིང་ནི་ ASCII ཡིག་འབྲུ་རྒྱུན་ལྡན་ཁོ་ན་བེད་སྤྱོད་བྱེད་ཆོག མིང་དེ་ཕྱིར་འདྲེན་ཡིག་ཆའི་ནང་འཇུག་ཅིང་། ཁྱེད་མ་སྐད་པ་ཡིན་ན་ཚིག་མཛོད་ནང་ཡང་འཇུག།",
+    "རང་འདོད་ཡིན། མཚན་བྱང་ངམ་ GitHub གི་མིང་ཡིན་ན་ཆོག ཁྱེད་ཀྱི་མིང་དངོས་དང་གློག་ཕྲིན་ཁ་བྱང་མི་དགོས་པས་མ་བྲིས། ཁྱེད་ཀྱི་མ་སྐད་བོད་སྐད་ཡིན་ན། ཡིག་ཆ་བསྐུར་སའི་ GitHub གི་མིང་བེད་སྤྱོད་གནང་། (ཡིག་འབྲུ་དང་ཨང་ཡིག ཐིག་ཆུང་རེ་ཁོ་ན།) སྲུང་སྐྱོང་པས་མིང་དེ་ pull request འམ་ issue འབྲི་མཁན་དང་མཐུན་མིན་ཚད་ལེན་བྱེད། མིང་ནི་ ASCII ཡིག་འབྲུ་རྒྱུན་ལྡན་ཁོ་ན་བེད་སྤྱོད་བྱེད་ཆོག “@” ནས་མི་འགོ་འཛུགས། ཁྱེད་ཀྱིས་བྲིས་པ་(མཐའ་གཉིས་ཀྱི་མཚམས་སྟོང་མ་གཏོགས་)དེ་ཉིད་ཕྱིར་འདྲེན་དང་ཁྱབ་སྤེལ་བྱེད། མིང་དེ་ཕྱིར་འདྲེན་ཡིག་ཆའི་ནང་འཇུག་ཅིང་། ཁྱེད་མ་སྐད་པ་ཡིན་ན་ཚིག་མཛོད་ནང་ཡང་འཇུག།",
   "settings.handleAnonymous": "མིང་མེད། ཁྱེད་ཀྱི་ཞིབ་བཤེར་ནི་མིང་མེད་ཡིན།",
   "settings.handleExportedAs": "འདི་ལྟར་ཕྱིར་འདྲེན་བྱེད། {handle}",
-  "settings.handleNothing": "(ཅི་ཡང་མེད།)",
   "settings.native": "ངའི་མ་སྐད་ནི་བོད་སྐད་ཡིན།",
   "settings.nativeHint":
     "འོག་ཏུ་ཁྱེད་ཀྱིས་འདེམས་པའི་ཁ་སྐད་ཀྱིས་ཁྱེད་ཀྱི་ལན་ལྷ་སའི་ཚིག་མཛོད་ཀྱི་སྐབས་སུ་བདེན་དཔྱད་བྱས་པར་འགྲོ་མིན་གཏན་འཁེལ་བྱེད། མ་སྐད་པ་དང་མིང་ཡོད་པ་ལྷ་སའམ་ལྷ་སའི་ཁ་སྐད་ལ་གཞིགས་པའི་ཁ་སྐད་པའི་ཞིབ་བཤེར་ཁོ་ནས་ཚིག་ཐོ་ <em>native-verified</em> དུ་བཀོད་ཐུབ། མི་གཞན་ནམ་ཁ་སྐད་གཞན་པའི་ཞིབ་བཤེར་ཡང་ཕན་ཐོགས་ཡོད་པས། <em>needs-native-review</em> ཏུ་ཉར། སྒེར་གྱི་གནས་ཚུལ་གཞན་མི་བསྡུ།",
@@ -861,10 +874,15 @@ const bo: Catalog = {
   "p.tooManyTones": "གདངས་ {n} ལས་མ་བརྒལ",
   "p.tonesHL": "གདངས་ནི་ H འམ་ L ཡིན་དགོས",
   "p.noteControl": "{what} ནང་ཚོད་འཛིན་ཡིག་རྟགས་ཡོད",
+  "p.noteSurrogate":
+    "{what} ནང་ UTF-16 ཡིག་རྟགས་ཕྱེད་ཀ་གཅིག་པུ་ ({code}) ཡོད། འདི་ནི་ཡིག་རྐྱང་ཆོག་པ་མིན་པས་བསུབས་རོགས",
   "p.noteEmail": "{what} ནང་གློག་ཕྲིན་ཁ་བྱང་ཡོད། མཆན་དེ་ཁྱབ་སྤེལ་བྱེད་པས་བསུབས་རོགས",
   "p.notePhone": "{what} ནང་ཁ་པར་ཨང་ལྟ་བུའི་ཨང་གྲངས་ཡོད། མཆན་དེ་ཁྱབ་སྤེལ་བྱེད་པས་བསུབས་རོགས",
   "p.handleChar":
     "མིང་ནང་ཆོག་མེད་པའི་ཡིག་འབྲུ་ ({char}) ཡོད། ASCII ཡིག་འབྲུ། ཨང་ཡིག “-” “_” “.” ཁོ་ན་བེད་སྤྱོད་གནང་",
+  "p.handleAt":
+    "མིང་ {handle} ནི་ “@” ནས་མི་འགོ་འཛུགས། “@” མེད་པར་བྲིས་རོགས། (མིང་དེ་ཇི་བྲིས་བཞིན་ཁྱབ་སྤེལ་བྱེད།)",
+  "p.handleLong": "མིང་ {handle} ལ་ཡིག་འབྲུ་ 64 ལས་མི་མང་དགོས། (ད་ལྟ་ {n} ཡོད།)",
   "p.handleGithub":
     "མ་སྐད་པའི་མིང་ནི་ GitHub གི་མིང་ ({handle}) ཡིན་དགོས། ཡིག་འབྲུ་དང་ཨང་ཡིག ཐིག་ཆུང་རེ་ཁོ་ན་ 1 ནས་ 39 བར། ཐིག་ཆུང་གིས་མ་འགོ་མ་མཇུག",
   "p.handleSpaces": "མིང་ {handle} ནང་མཚམས་སྟོང་དང་། ཡིག་རྟགས་ , ; \" ' དང་ཟུར་རྟགས་མི་རུང་།",

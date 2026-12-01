@@ -7,7 +7,6 @@ import {
   REVIEWER_VARIETIES,
   VERIFYING_VARIETIES,
   pronunciationProblem,
-  sanitizeHandle,
   toCsv,
   toneCountWarning,
   toJson,
@@ -43,6 +42,7 @@ import {
   emptySession,
   exportFileName,
   exportProblem,
+  handleAsExported,
   loadSession,
   missingAccent,
   progress,
@@ -246,9 +246,16 @@ function setList(words: WordEntry[], message: () => string): void {
   announce(message());
 }
 
-/** Words that glue Latin letters or digits to Tibetan are never guessed at, only left out. */
-function mixedNote(mixed: number): string {
-  return mixed > 0 ? t("msg.mixed", { n: mixed }) : "";
+/**
+ * What was left out of a paste or file and why: text that glues Latin letters or digits to
+ * Tibetan is never guessed at, and text with the marks U+0F35, U+0F37 or U+0F39 is never
+ * changed (the lexicon does not accept these marks in words); both are only left out, and said.
+ */
+function leftOutNote(r: { mixed: number; marked: number }): string[] {
+  return [
+    r.mixed > 0 ? t("msg.mixed", { n: r.mixed }) : "",
+    r.marked > 0 ? t("msg.marked", { n: r.marked }) : "",
+  ].filter(Boolean);
 }
 
 /** `what` and `extra` are made when the message is shown, so a language switch re-translates it. */
@@ -287,18 +294,21 @@ function bindWords(): void {
   $("add-paste").addEventListener("click", () => {
     const text = ($("paste") as HTMLTextAreaElement).value;
     const includeUnknown = ($("include-unknown") as HTMLInputElement).checked;
-    const { words: found, mixed } = wordsFromTextReport(text, { includeUnknown });
+    const report = wordsFromTextReport(text, { includeUnknown });
+    const found = report.words;
     if (found.length === 0) {
       setList(session.words, () => {
-        const skipped = mixedNote(mixed);
-        return t("msg.noWordsText") + (skipped ? TYPOGRAPHY[lang].join + sentence([skipped]) : "");
+        const skipped = leftOutNote(report);
+        return (
+          t("msg.noWordsText") + (skipped.length ? TYPOGRAPHY[lang].join + sentence(skipped) : "")
+        );
       });
       return;
     }
     addIncoming(
       found,
       () => t("msg.textWhat", { n: found.length }),
-      () => mixedNote(mixed),
+      () => leftOutNote(report).join(TYPOGRAPHY[lang].sep),
     );
   });
   $("file").addEventListener("change", (e) => {
@@ -312,7 +322,7 @@ function bindWords(): void {
         const extra = (): string =>
           [
             r.ignored > 0 ? t("msg.ignoredLines", { n: r.ignored }) : "",
-            mixedNote(r.mixed),
+            ...leftOutNote(r),
             r.truncated ? t("msg.truncated", { n: MAX_INPUT_LINES }) : "",
           ]
             .filter(Boolean)
@@ -956,7 +966,8 @@ function exportReady(): boolean {
 
 function renderExport(): void {
   const p = progress(session);
-  const handle = sanitizeHandle(session.reviewer);
+  // The handle exactly as it will be exported and checked, the same text the error quotes.
+  const handle = handleAsExported(session);
   const lines = [
     t("export.sum.verdicts", {
       n: p.right + p.wrong + p.skipped,
@@ -1026,7 +1037,7 @@ function renderSettings(): void {
 }
 
 function updateHandlePreview(): void {
-  const clean = sanitizeHandle(session.reviewer);
+  const handle = handleAsExported(session);
   const problem = checkHandle(session);
   const input = $("handle");
   if (problem) input.setAttribute("aria-invalid", "true");
@@ -1034,11 +1045,9 @@ function updateHandlePreview(): void {
   $("handle-error").textContent = problem ? problemText(problem) + TYPOGRAPHY[lang].stop : "";
   $("handle-preview").textContent = problem
     ? ""
-    : session.reviewer.trim() === ""
+    : handle === ""
       ? t("settings.handleAnonymous")
-      : clean === session.reviewer.trim()
-        ? ""
-        : t("settings.handleExportedAs", { handle: clean || t("settings.handleNothing") });
+      : t("settings.handleExportedAs", { handle });
 }
 
 /** What the answers will count as, in plain words, for the accent chosen. */

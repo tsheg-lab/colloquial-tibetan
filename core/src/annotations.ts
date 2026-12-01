@@ -13,6 +13,7 @@
  */
 import { normalizeUnicode } from "./normalize.js";
 import { joinSyllables, splitSyllables } from "./syllables.js";
+import { escapeLoneSurrogates, forbiddenMarkProblem, loneSurrogate } from "./text.js";
 import { validateLexicon, type ValidationIssue } from "./validate.js";
 import {
   REVIEWER_VARIETIES,
@@ -87,7 +88,7 @@ export class AnnotationError extends Error {
   readonly issues: string[];
   constructor(issues: string[]) {
     // Issues often quote values from the file: make them safe to print in a terminal.
-    issues = issues.map((i) => escapeForDisplay(i, 400));
+    issues = [...new Set(issues.map((i) => escapeForDisplay(i, 400)))];
     const shown = issues.slice(0, 10);
     const more = issues.length > shown.length ? `; and ${issues.length - shown.length} more` : "";
     super(`invalid annotation file: ${shown.join("; ")}${more}`);
@@ -131,6 +132,11 @@ const ISO_DATE_RE =
 const FORMULA_START_RE = /^[=+\-@\t\r]/;
 /** What `escapeCsvField` escapes: the trigger characters, also behind apostrophes. */
 const NEEDS_ESCAPE_RE = /^'*[=+\-@\t\r]/;
+/**
+ * Blanks at the start of a field: whitespace and invisible characters. Some tools (and the import
+ * itself, which trims notes) drop them, so a formula behind them is still a formula.
+ */
+const LEADING_BLANK_RE = /^[\s\u00AD\u061C\u180E\u200B-\u200F\u2060\uFEFF]+/;
 
 /** Everything but printable ASCII without space, plus characters that break CSV or HTML. */
 const HANDLE_JUNK = /[^\x21-\x7E]|[;,"'<>]/g;
@@ -159,38 +165,58 @@ export function canonicalWord(word: string): string {
  */
 export function escapeForDisplay(value: string, max = 80): string {
   const cut = value.length > max ? value.slice(0, max) : value;
-  const text = cut.replace(
-    UNSAFE_CHAR_RE,
-    (c) => `\\u${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}`,
+  const text = escapeLoneSurrogates(
+    cut.replace(
+      UNSAFE_CHAR_RE,
+      (c) => `\\u${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}`,
+    ),
   );
   return value.length > max ? `${text}... (${value.length - max} more characters)` : text;
 }
 
+/** The longest handle the export writes. */
+export const MAX_HANDLE = 64;
+
+/** The handle as it will be published: only the spaces at both ends of the input are cut. */
+export function trimHandle(handle: string): string {
+  return handle.replace(/^ +| +$/g, "");
+}
+
 /**
- * Clean a reviewer handle: no leading "@", only printable ASCII without spaces, quotes, commas,
- * semicolons or angle brackets, at most 64 characters. Returns "" for nothing usable. This only
- * makes a string safe; `handleProblem` says whether the handle is acceptable as it was typed.
+ * Make a reviewer handle safe: only printable ASCII without spaces, quotes, commas, semicolons or
+ * angle brackets, at most 64 characters (`MAX_HANDLE`). Returns "" for nothing usable. A handle
+ * that `handleProblem` accepts comes back unchanged (apart from spaces at the ends), and in
+ * particular a leading "@" is kept: the handle is what is published, so `handleProblem` rejects
+ * it instead.
  */
 export function sanitizeHandle(handle: string): string {
-  return handle.replace(/^[ ]+/, "").replace(/^@+/, "").replace(HANDLE_JUNK, "").slice(0, 64);
+  return handle.replace(HANDLE_JUNK, "").slice(0, MAX_HANDLE);
 }
 
 /**
  * Explains why a handle is not acceptable as typed; null if it is (an empty handle is fine).
- * The handle is checked as given (ends trimmed, leading "@" removed), never silently repaired:
+ * The handle is checked exactly as it will be published (`trimHandle`: spaces at both ends are
+ * cut, nothing else is repaired), and every message quotes that same text:
  *
- * - in all cases: printable ASCII only. Control characters, bidi controls (U+202A-U+202E,
- *   U+2066-U+2069, U+200E/F) and any non-ASCII character are rejected, because the handle is
- *   what a maintainer compares with the GitHub author by eye;
+ * - in all cases: no leading "@" (write `bob`, not `@bob`), at most 64 characters, and printable
+ *   ASCII only. Control characters, bidi controls (U+202A-U+202E, U+2066-U+2069, U+200E/F), lone
+ *   surrogates and any non-ASCII character are rejected, because the handle is what a
+ *   maintainer compares with the GitHub author by eye;
  * - for a native speaker: a GitHub user name (letters, digits and single hyphens, 1 to 39
  *   characters, not starting or ending with a hyphen).
  */
 export function handleProblem(handle: string, nativeSpeaker = false): string | null {
-  const h = handle.replace(/^ +| +$/g, "").replace(/^@+/, "");
+  const h = trimHandle(handle);
   if (h === "") return null;
   const bad = HANDLE_BAD_CHAR.exec(h);
   if (bad) {
     return `handle contains a character that is not allowed (${escapeForDisplay(bad[0])}); use only ASCII letters, digits, "-", "_" and "."`;
+  }
+  if (h.startsWith("@")) {
+    return `handle ${escapeForDisplay(h)} must not start with "@"; write it without the "@" (the handle is published exactly as it is given)`;
+  }
+  if (h.length > MAX_HANDLE) {
+    return `handle ${escapeForDisplay(h)} must be at most ${MAX_HANDLE} characters (it has ${h.length})`;
   }
   if (nativeSpeaker) {
     if (!GITHUB_HANDLE_RE.test(h)) {
@@ -240,13 +266,16 @@ export function pronunciationProblem(p: AnnotationPronunciation): string | null 
 /**
  * Explains why `word` cannot be a lexicon key; null if it can. A word is pure Tibetan script
  * (no spaces, Latin letters or digits), in canonical form (NFC, one tsheg between syllables, no
- * trailing tsheg or shad) and, if `normalize` is given, already in standard spelling.
+ * trailing tsheg or shad) and, if `normalize` is given, already in standard spelling. The
+ * Tibetan marks U+0F35, U+0F37 and U+0F39 are rejected (see `forbiddenMarkProblem`).
  */
 export function wordProblem(word: string, normalize?: (text: string) => string): string | null {
   if (word === "") return "must be Tibetan text";
   if (!PURE_TIBETAN_RE.test(word)) {
     return "must be pure Tibetan script (no spaces, Latin letters, digits or other characters)";
   }
+  const mark = forbiddenMarkProblem(word);
+  if (mark) return mark;
   const canonical = canonicalWord(word);
   if (canonical === "") return "must contain Tibetan letters";
   if (canonical !== word) {
@@ -268,6 +297,8 @@ export function wordProblem(word: string, normalize?: (text: string) => string):
  * control characters. This is a heuristic: it cannot catch everything.
  */
 export function noteProblem(note: string): string | null {
+  const lone = loneSurrogate(note);
+  if (lone) return `contains a lone UTF-16 surrogate (${lone}), which is not valid text; remove it`;
   if (NOTE_BAD_CHAR_RE.test(note)) return "contains control characters";
   // NFKC turns full-width letters, digits and "@" into plain ones.
   const text = note.normalize("NFKC");
@@ -303,7 +334,18 @@ export function nativeClaimWarning(handle: string, variety?: string): string {
   return `This file claims native-speaker review by '${handle}'${accent}. Before committing, confirm the handle matches the GitHub author of the PR/issue.`;
 }
 
-/** Explains why `at` is not a valid, non-future ISO 8601 date or timestamp; null if it is. */
+/**
+ * How far ahead of the clock of the machine that reads a file a timestamp may be: 10 minutes, for
+ * clocks that differ a little. Anything later is "in the future".
+ */
+export const CLOCK_SKEW_MS = 10 * 60 * 1000;
+
+/**
+ * Explains why `at` is not a valid, non-future ISO 8601 date or timestamp; null if it is. A
+ * timestamp is compared as a full instant in UTC (a time zone offset is applied; one without any
+ * zone counts as UTC) and may be at most `CLOCK_SKEW_MS` after `now`. A plain date counts as the
+ * start of that day in UTC, so today's date is fine and tomorrow's is not.
+ */
 export function isoDateProblem(at: unknown, now: Date = new Date()): string | null {
   if (typeof at !== "string") return "must be an ISO 8601 date or timestamp";
   const m = ISO_DATE_RE.exec(at);
@@ -316,10 +358,11 @@ export function isoDateProblem(at: unknown, now: Date = new Date()): string | nu
   if (m[4] !== undefined && (Number(m[4]) > 23 || Number(m[5]) > 59 || Number(m[6] ?? 0) > 59)) {
     return "has an invalid time";
   }
-  const time = Date.parse(at);
+  // Date.parse reads a date-time without a zone as local time: say UTC instead.
+  const hasZone = /(?:Z|[+-]\d{2}:\d{2})$/.test(at);
+  const time = Date.parse(m[4] !== undefined && !hasZone ? `${at}Z` : at);
   if (Number.isNaN(time)) return "must be an ISO 8601 date or timestamp";
-  // One day of slack for time zones.
-  if (time > now.getTime() + 24 * 3600 * 1000) return "is in the future";
+  if (time > now.getTime() + CLOCK_SKEW_MS) return "is in the future";
   return null;
 }
 
@@ -337,12 +380,30 @@ function csvField(value: string): string {
  * apostrophes before such a character gets one more, so `unescapeCsvField` can undo it exactly.
  */
 export function escapeCsvField(value: string): string {
-  return NEEDS_ESCAPE_RE.test(value) ? `'${value}` : value;
+  return needsEscape(value) ? `'${value}` : value;
 }
 
 /** Inverse of `escapeCsvField`. */
 export function unescapeCsvField(value: string): string {
-  return NEEDS_ESCAPE_RE.test(value) && value.startsWith("'") ? value.slice(1) : value;
+  return value.startsWith("'") && needsEscape(value.slice(1)) ? value.slice(1) : value;
+}
+
+/**
+ * True if a spreadsheet could run the field as a formula: it starts with a trigger character
+ * (also behind apostrophes), or does so once the leading blanks are cut. ` =HYPERLINK(...)` is a
+ * formula for every tool that trims.
+ */
+function needsEscape(value: string): boolean {
+  if (NEEDS_ESCAPE_RE.test(value)) return true;
+  // Strip any mix of leading apostrophes and blanks ("' =x", "'\u200B=x") before looking for a
+  // trigger character, so that escaping on export and unescaping on import are exact inverses.
+  let rest = value;
+  for (;;) {
+    const next = rest.replace(LEADING_BLANK_RE, "").replace(/^'+/, "");
+    if (next === rest) break;
+    rest = next;
+  }
+  return /^[=+\-@\t\r]/.test(rest);
 }
 
 /** RFC 4180 style: fields with comma, quote or line break are quoted; rows end with LF. */
@@ -635,6 +696,57 @@ function checkItem(
   };
 }
 
+/** A value of the file quoted in a message: strings in quotes, anything else as JSON. */
+function describeValue(v: unknown): string {
+  if (typeof v === "string") return `"${escapeForDisplay(v)}"`;
+  try {
+    return escapeForDisplay(JSON.stringify(v) ?? String(v));
+  } catch {
+    return typeof v;
+  }
+}
+
+/** How deep `malformedTextIssues` looks: the format is an object, items, objects, arrays. */
+const MAX_TEXT_DEPTH = 6;
+
+/**
+ * Lone UTF-16 surrogates in any string of the file, keys included (`JSON.parse` produces them from
+ * escapes such as "\\ud800"). Every free-text field is covered (reviewer, tool, word, input,
+ * note, thl, ...) without listing them, so a field added later is checked too. Returns one issue
+ * per string, with its path ("items[3].note").
+ */
+function malformedTextIssues(raw: Raw): string[] {
+  const out: string[] = [];
+  const stack: { value: unknown; path: string; depth: number }[] = [
+    { value: raw, path: "", depth: 0 },
+  ];
+  while (stack.length > 0 && out.length < 50) {
+    const { value, path, depth } = stack.pop() as { value: unknown; path: string; depth: number };
+    if (typeof value === "string") {
+      const lone = loneSurrogate(value);
+      if (lone) {
+        out.push(
+          `${path || "the file"}: contains a lone UTF-16 surrogate (${lone}), which is not valid text; remove it`,
+        );
+      }
+    } else if (depth < MAX_TEXT_DEPTH && Array.isArray(value)) {
+      value.forEach((v, n) => stack.push({ value: v, path: `${path}[${n}]`, depth: depth + 1 }));
+    } else if (depth < MAX_TEXT_DEPTH && isObject(value)) {
+      for (const [k, v] of Object.entries(value)) {
+        const at = path === "" ? k : `${path}.${k}`;
+        const lone = loneSurrogate(k);
+        if (lone) {
+          out.push(
+            `${path || "the file"}: a key contains a lone UTF-16 surrogate (${lone}), which is not valid text`,
+          );
+        }
+        stack.push({ value: v, path: at, depth: depth + 1 });
+      }
+    }
+  }
+  return out.reverse();
+}
+
 /**
  * Check an already parsed export (from JSON, or built from CSV) and return it with cleaned
  * fields (NFC, sanitized handle). Throws `AnnotationError` listing all problems.
@@ -643,10 +755,15 @@ export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): A
   const issues: string[] = [];
   const now = opts.now ?? new Date();
   if (!isObject(raw)) throw new AnnotationError(["the file is not an annotation export"]);
+  issues.push(...malformedTextIssues(raw));
   if (raw.format !== ANNOTATION_FORMAT) {
     issues.push(`format must be "${ANNOTATION_FORMAT}"`);
   }
-  if (raw.version !== ANNOTATION_VERSION) issues.push(`version must be ${ANNOTATION_VERSION}`);
+  if (raw.version !== ANNOTATION_VERSION) {
+    issues.push(
+      `version must be the integer ${ANNOTATION_VERSION}${raw.version === undefined ? "" : ` (found ${describeValue(raw.version)})`}`,
+    );
+  }
   if (raw.license !== ANNOTATION_LICENSE) issues.push(`license must be "${ANNOTATION_LICENSE}"`);
   if (raw.consent !== CONSENT_LINE) {
     issues.push(`consent must be exactly: "${CONSENT_LINE}"`);
@@ -657,19 +774,26 @@ export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): A
   }
   let nativeSpeaker = false;
   if (raw.native_speaker !== undefined) {
-    if (typeof raw.native_speaker !== "boolean")
-      issues.push("native_speaker must be true or false");
-    else nativeSpeaker = raw.native_speaker;
+    if (typeof raw.native_speaker !== "boolean") {
+      issues.push(
+        `native_speaker must be exactly true or false (lowercase)${typeof raw.native_speaker === "string" ? `, found "${escapeForDisplay(raw.native_speaker)}"` : ""}`,
+      );
+    } else nativeSpeaker = raw.native_speaker;
   }
   let reviewer = "";
   if (raw.reviewer !== undefined && raw.reviewer !== null) {
     if (typeof raw.reviewer !== "string") issues.push("reviewer must be a string");
     else {
-      // The handle is never silently repaired: it is what the maintainer compares by eye with
-      // the GitHub author, so anything odd is rejected.
+      // The handle is never repaired (no "@" removed, no spaces cut): it is what the maintainer
+      // compares by eye with the GitHub author and what is published, so anything odd is
+      // rejected.
       const problem = handleProblem(raw.reviewer, nativeSpeaker);
       if (problem) issues.push(`reviewer: ${problem}`);
-      else if (EMAIL_RE.test(raw.reviewer)) {
+      else if (raw.reviewer !== trimHandle(raw.reviewer)) {
+        issues.push(
+          `reviewer: handle ${escapeForDisplay(raw.reviewer)} must not start or end with a space (it is published exactly as given)`,
+        );
+      } else if (EMAIL_RE.test(raw.reviewer)) {
         issues.push("reviewer must be a handle, not an email address");
       } else reviewer = sanitizeHandle(raw.reviewer);
     }
@@ -714,8 +838,12 @@ export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): A
   };
 }
 
-/** The metadata keys of the CSV comment line (`reviewer_variety_note` is read only to be rejected). */
+/**
+ * The metadata keys of the CSV comment line (`reviewer_variety_note` is read only to be rejected;
+ * `version` is optional and must be exactly "1").
+ */
 const META_KEYS = [
+  "version",
   "license",
   "consent",
   "dialect",
@@ -758,9 +886,19 @@ export function parseCsv(text: string, opts: ParseOptions = {}): AnnotationFile 
   }
   if (issues.length) throw new AnnotationError(issues);
   const rows = parseCsvRows(rest);
-  const header = rows[0]?.map((h) => h.trim().toLowerCase());
-  if (!header || CSV_COLUMNS.some((c, i) => header[i] !== c)) {
-    throw new AnnotationError([`CSV header must be: ${CSV_COLUMNS.join(",")}`]);
+  // The header is compared exactly: no trimming, no case folding, no extra or missing column.
+  const header = rows[0];
+  const wrong = header ? header.findIndex((h, i) => h !== CSV_COLUMNS[i]) : -1;
+  if (!header || wrong !== -1 || header.length !== CSV_COLUMNS.length) {
+    const at =
+      header && wrong !== -1
+        ? `; column ${wrong + 1} is "${escapeForDisplay(header[wrong] as string)}", expected "${CSV_COLUMNS[wrong] ?? "(nothing)"}"`
+        : header && header.length !== CSV_COLUMNS.length
+          ? `; found ${header.length} columns, expected ${CSV_COLUMNS.length}`
+          : "";
+    throw new AnnotationError([
+      `CSV header must be exactly: ${CSV_COLUMNS.join(",")} (same names, spelling, case and order, no spaces)${at}`,
+    ]);
   }
   const items: unknown[] = [];
   rows.slice(1).forEach((r, n) => {
@@ -769,13 +907,17 @@ export function parseCsv(text: string, opts: ParseOptions = {}): AnnotationFile 
       issues.push(`${where}: expected ${CSV_COLUMNS.length} columns, found ${r.length}`);
       return;
     }
-    // Spreadsheet formula guard: a field that starts with = + - @ tab or CR must carry the
-    // apostrophe the exporter adds. Only the note can hold such text; the apostrophe is removed.
+    // Spreadsheet formula guard, for every column: a field that starts with = + - @ tab or CR
+    // must carry the apostrophe the exporter adds. The check looks at the field as it will be
+    // used, after the leading blanks are cut, so " =HYPERLINK(...)" is caught as well. Only the
+    // note can hold such text; its apostrophe is removed.
     const f = (i: number): string => {
       const raw = r[i] ?? "";
-      if (FORMULA_START_RE.test(raw)) {
+      const trimmed = raw.replace(LEADING_BLANK_RE, "");
+      const start = FORMULA_START_RE.test(raw) ? raw.charAt(0) : trimmed.charAt(0);
+      if (FORMULA_START_RE.test(raw) || FORMULA_START_RE.test(trimmed)) {
         issues.push(
-          `${where}: column ${CSV_COLUMNS[i]} starts with "${raw.charAt(0) === "\t" ? "a tab" : raw.charAt(0) === "\r" ? "a carriage return" : raw.charAt(0)}", which spreadsheets can run as a formula; prefix such text with an apostrophe (')`,
+          `${where}: column ${CSV_COLUMNS[i]} starts with ${start === "\t" ? "a tab" : start === "\r" ? "a carriage return" : `"${start}"`}${raw === trimmed ? "" : " (after leading spaces)"}, which spreadsheets can run as a formula; prefix such text with an apostrophe (')`,
         );
         return "";
       }
@@ -806,12 +948,17 @@ export function parseCsv(text: string, opts: ParseOptions = {}): AnnotationFile 
     });
   });
   if (issues.length) throw new AnnotationError(issues);
+  // Exactly "true" or "false" (lowercase), as the exporter writes them; anything else is passed
+  // on as text, so that validateAnnotationFile rejects it.
   const nativeText = typeof meta.native_speaker === "string" ? meta.native_speaker : "false";
-  const native = nativeText.toLowerCase();
+  const native = nativeText;
+  // The comment line has no version key (the exporter does not write one); if a file brings it,
+  // it must be exactly "1".
+  const version = "version" in meta ? meta.version : ANNOTATION_VERSION;
   return validateAnnotationFile(
     {
       format: ANNOTATION_FORMAT,
-      version: ANNOTATION_VERSION,
+      version: version === "1" ? ANNOTATION_VERSION : version,
       license: meta.license,
       consent: meta.consent,
       dialect: meta.dialect,
@@ -891,6 +1038,56 @@ export function findDuplicateJsonKeys(text: string): string[] {
   return found;
 }
 
+/**
+ * The text of the value of a top-level key of a JSON object, exactly as written ("1", "1.0",
+ * "\"1\"", "true"), or null if the key is not there or its value is an object or array. Call it on
+ * text that `JSON.parse` accepts. `JSON.parse` turns `1.0` and `1e0` into the number 1, so
+ * only the text shows how the version was written.
+ */
+export function findTopLevelLiteral(text: string, wanted: string): string | null {
+  interface Frame {
+    isObject: boolean;
+    expectKey: boolean;
+    key: string;
+  }
+  const stack: Frame[] = [];
+  let i = 0;
+  while (i < text.length) {
+    const c = text.charAt(i);
+    const top = stack[stack.length - 1];
+    const valueOfTopLevel = stack.length === 1 && top?.isObject && !top.expectKey;
+    if (c === '"') {
+      let j = i + 1;
+      while (j < text.length && text.charAt(j) !== '"') j += text.charAt(j) === "\\" ? 2 : 1;
+      if (valueOfTopLevel && top.key === wanted) return text.slice(i, j + 1);
+      if (top?.isObject && top.expectKey) {
+        try {
+          top.key = JSON.parse(text.slice(i, j + 1)) as string;
+        } catch {
+          top.key = text.slice(i + 1, j);
+        }
+        top.expectKey = false;
+      }
+      i = j + 1;
+      continue;
+    }
+    if (c === "{") stack.push({ isObject: true, expectKey: true, key: "" });
+    else if (c === "[") stack.push({ isObject: false, expectKey: false, key: "" });
+    else if (c === "}" || c === "]") stack.pop();
+    else if (c === ",") {
+      if (top?.isObject) top.expectKey = true;
+    } else if (c !== ":" && !/\s/.test(c) && valueOfTopLevel) {
+      let j = i;
+      while (j < text.length && !/[\s,}\]]/.test(text.charAt(j))) j++;
+      if (top.key === wanted) return text.slice(i, j);
+      i = j;
+      continue;
+    }
+    i++;
+  }
+  return null;
+}
+
 /** Parse an annotation file: JSON if it starts with "{", else CSV. Validates everything. */
 export function parseAnnotationFile(text: string, opts: ParseOptions = {}): AnnotationFile {
   const t = text.replace(/^\uFEFF/, "");
@@ -903,6 +1100,13 @@ export function parseAnnotationFile(text: string, opts: ParseOptions = {}): Anno
     }
     const duplicates = findDuplicateJsonKeys(t);
     if (duplicates.length) throw new AnnotationError(duplicates);
+    // `1.0` and `1e0` parse as the number 1: the version must be written as the integer 1.
+    const written = findTopLevelLiteral(t, "version");
+    if (written !== null && /^-?\d/.test(written) && written !== String(ANNOTATION_VERSION)) {
+      throw new AnnotationError([
+        `version must be the integer ${ANNOTATION_VERSION} (found ${escapeForDisplay(written)})`,
+      ]);
+    }
     return validateAnnotationFile(raw, opts);
   }
   return parseCsv(t, opts);
@@ -931,6 +1135,11 @@ export interface ReportRow {
    */
   warning?: string;
 }
+
+/** Joins the new note and the note of a replaced entry: "<new note> | previous: <old note>". */
+export const PREVIOUS_NOTE_SEPARATOR = " | previous: ";
+/** Start of the note of a replaced entry when the new entry has no note of its own. */
+export const PREVIOUS_NOTE_LABEL = "previous: ";
 
 /** Warning for a pronunciation whose tone count differs from the written syllables; else null. */
 export function toneCountWarning(word: string, toneCount: number): string | null {
@@ -995,6 +1204,10 @@ function describe(e: LexiconEntry): string {
  * - A non-verified annotation only replaces an existing `auto` entry whose pronunciation it
  *   contradicts (result: needs-native-review). It never touches `seed`, `needs-native-review`
  *   or `native-verified` entries; if it disagrees with them, a conflict is reported.
+ *
+ * Whenever an existing entry is replaced, its note is kept: the new note is the reviewer's note
+ * (and the gloss provenance), then " | previous: <old note>" (just "previous: <old note>" if
+ * there is nothing else), so the reason why the entry exists is never lost.
  *
  * Within one file, later items see the result of earlier ones. The merged lexicon is validated
  * with `validateLexicon`; problems are listed in `report.issues`.
@@ -1085,6 +1298,15 @@ export function annotationsToLexicon(
       if (previous?.gloss_en && previous.source !== sourceId) {
         notes.push(`gloss_en from source ${previous.source}`);
       }
+      // The note of the entry that is replaced says why it exists ("irregular: rules give
+      // doje"): it is never dropped, it follows the new notes as "| previous: ...".
+      const before = (previous?.note ?? "").replace(/\s+/g, " ").trim();
+      const joined = notes.join("; ");
+      const merged = before
+        ? joined
+          ? `${joined}${PREVIOUS_NOTE_SEPARATOR}${before}`
+          : `${PREVIOUS_NOTE_LABEL}${before}`
+        : joined;
       const keepIpa = previous?.pronunciation.ipa && previous.pronunciation.thl === pron.thl;
       return {
         id,
@@ -1101,7 +1323,7 @@ export function annotationsToLexicon(
         status,
         ...(canVerify ? { reviewer: file.reviewer, reviewed_at: date } : {}),
         ...(file.reviewer_variety ? { reviewer_variety: file.reviewer_variety } : {}),
-        ...(notes.length ? { note: notes.join("; ") } : {}),
+        ...(merged ? { note: merged } : {}),
       };
     };
 
