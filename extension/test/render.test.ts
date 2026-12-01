@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createLookupEngine } from "../src/lookup";
+import type { LexiconEntry } from "@colloquial-tibetan/core";
+import { engineWithLexicon, rulesEngine } from "./rules-engine";
 import { confidenceClass, reviewClass, statusClass, summarize } from "../src/render";
-import { getEngine } from "../src/lookup";
 
 describe("badge styles: only native-verified looks verified", () => {
   it("uses the verified style for native-verified and for nothing else", () => {
@@ -23,10 +24,28 @@ describe("badge styles: only native-verified looks verified", () => {
 
 describe("summarize (screen-reader text)", () => {
   it("lists words and the review label", () => {
-    const r = getEngine().lookup("ཆུ་བོ་དང་ཆོས");
+    const r = rulesEngine().lookup("ཆུ་བོ་དང་ཆོས");
     const text = summarize(r);
     expect(text).toMatch(/^Colloquial Tibetan: \d words?:/);
     expect(text).toContain("Machine-generated, not reviewed.");
+  });
+  it("says Native-verified only when every word comes from a verified lexicon entry", () => {
+    const verified = (word: string, thl: string): LexiconEntry => ({
+      id: `lhasa-${String(word.length).padStart(6, "0")}`,
+      word,
+      dialect: "lhasa",
+      pronunciation: { thl, tones: ["H"] },
+      gloss_en: "",
+      source: "ct-annotation",
+      license: "CC-BY-SA-4.0",
+      status: "native-verified",
+      reviewer: "r",
+      reviewed_at: "2026-01-01",
+    });
+    const all = engineWithLexicon([verified("ཆུ", "chu"), verified("ཆོས", "cho")]);
+    expect(summarize(all.lookup("ཆུ་ཆོས"))).toMatch(/Native-verified\.$/);
+    const some = engineWithLexicon([verified("ཆོས", "cho")]);
+    expect(summarize(some.lookup("ཆུ་ཆོས"))).toMatch(/Machine-generated, not reviewed\.$/);
   });
   it("says so when there is no Tibetan", () => {
     expect(

@@ -12,6 +12,7 @@ import {
   licenseLabel,
   statusLabel,
 } from "../src/lookup";
+import { engineWithLexicon, rulesEngine } from "./rules-engine";
 
 const SRC: SourceInfo[] = [
   { id: "ct-draft", name: "draft", license: "CC-BY-SA-4.0", url: "", note: "" },
@@ -117,8 +118,10 @@ describe("lookup: normalization", () => {
 });
 
 describe("lookup: segmentation and pronunciation", () => {
-  it("segments into words and pronounces each (spec test words)", () => {
-    const e = getEngine();
+  // The rules alone (no lexicon): a native speaker's correction of a common word in the bundled
+  // lexicon must not turn these red, so the engine here is `rulesEngine()`, not `getEngine()`.
+  it("segments into words and pronounces each by the rules (spec test words)", () => {
+    const e = rulesEngine();
     const thl = (t: string): string | undefined => e.lookup(t).words[0]?.thl;
     expect(thl("བཀའ་འགྱུར")).toBe("kangyur");
     expect(thl("དགེ་འདུན")).toBe("gendün");
@@ -129,7 +132,7 @@ describe("lookup: segmentation and pronunciation", () => {
   });
 
   it("gives one tone per syllable as H or L", () => {
-    const w = getEngine().lookup("བཀའ་འགྱུར").words[0];
+    const w = rulesEngine().lookup("བཀའ་འགྱུར").words[0];
     expect(w?.tones).toEqual(["H", "L"]);
     expect(w?.syllables.map((s) => s.tibetan)).toEqual(["བཀའ", "འགྱུར"]);
   });
@@ -140,14 +143,14 @@ describe("lookup: segmentation and pronunciation", () => {
   });
 
   it("marks rule output as machine-generated, not reviewed", () => {
-    const w = getEngine().lookup("ཆུ་བོ").words[0];
+    const w = rulesEngine().lookup("ཆུ་བོ").words[0];
     expect(w?.method).toBe("rules");
     expect(w?.verified).toBe(false);
     expect(w?.reviewLabel).toBe(LABEL_UNREVIEWED);
   });
 
   it("skips shad, spaces and non-Tibetan text between words", () => {
-    const r = getEngine().lookup("ཆུ་བོ། ཆོས");
+    const r = rulesEngine().lookup("ཆུ་བོ། ཆོས");
     expect(r.words.map((w) => w.tibetan)).toEqual(["ཆུ་བོ", "ཆོས"]);
   });
 });
@@ -199,6 +202,44 @@ describe("lookup: lexicon entries and honesty labels", () => {
   });
 });
 
+describe("lookup: a lexicon entry overrides the rules (whatever the data says)", () => {
+  // Deliberately not the rule output, for words a contributor might correct.
+  const words = ["བཀའ་འགྱུར", "དགེ་འདུན", "ཨ་མདོ", "ཆུ་བོ", "སྐད་ཆ", "ཆོས", "ཡོད་རེད", "འདུག"];
+  const lex = words.map((word, i) =>
+    entry({
+      id: `o${i}`,
+      word,
+      pronunciation: { thl: `zz${i}`, tones: word.split("་").map(() => "H" as const) },
+      status: "native-verified",
+      source: "rev",
+    }),
+  );
+  const e = engineWithLexicon(lex);
+
+  it.each(words.map((w, i) => [w, i] as const))("%s: the entry wins over the rules", (word, i) => {
+    const byRules = rulesEngine().lookup(word).words[0];
+    const w = e.lookup(word).words[0];
+    expect(byRules?.method).toBe("rules");
+    expect(w?.method).toBe("lexicon");
+    expect(w?.thl).toBe(`zz${i}`);
+    expect(w?.thl).not.toBe(byRules?.thl);
+    expect(w?.tones).toEqual(lex[i]?.pronunciation.tones);
+    expect(w?.verified).toBe(true);
+    expect(w?.reviewLabel).toBe(LABEL_VERIFIED);
+  });
+
+  it("only the corrected word changes; its neighbours keep the rule output", () => {
+    const text = "ཆུ་བོ་དང་ཆོས";
+    const before = rulesEngine().lookup(text).words;
+    const after = e.lookup(text).words;
+    expect(after.map((w) => w.tibetan)).toEqual(before.map((w) => w.tibetan));
+    for (const [i, w] of after.entries()) {
+      if (words.includes(w.tibetan)) expect(w.method).toBe("lexicon");
+      else expect(w).toMatchObject({ method: "rules", thl: before[i]?.thl });
+    }
+  });
+});
+
 describe("lookup: gloss honesty", () => {
   it("shows the variant-table gloss as an unreviewed draft", () => {
     const g = small.lookup("ཡོད་རེད").words[0]?.gloss;
@@ -219,7 +260,7 @@ describe("lookup: gloss honesty", () => {
 
   it("has no gloss when no bundled row has one (never invents a meaning)", () => {
     expect(small.lookup("ཐུགས་རྗེ་ཆེ").words[0]?.gloss).toBeUndefined();
-    expect(getEngine().lookup("ཆུ་བོ").words[0]?.gloss).toBeUndefined();
+    expect(rulesEngine().lookup("ཆུ་བོ").words[0]?.gloss).toBeUndefined();
   });
 
   it("ignores empty or blank glosses", () => {

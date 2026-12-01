@@ -407,6 +407,9 @@ describe("reviveSession: word keys", () => {
 });
 
 describe("proposalFor", () => {
+  // The proposal comes from the bundled lexicon over the rules. The lexicon grows with every
+  // merged contribution, so nothing here may assert an exact pronunciation of a bundled word:
+  // the rules (no lexicon) are asserted directly, the proposal only structurally.
   it("returns the G2P result and caches it", () => {
     // What the pronouncer says depends on the bundled lexicon, which grows with every merged
     // contribution (a reviewer may well correct a test word), so no pronunciation is hard-coded.

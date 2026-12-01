@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { wordAcross, wordAt, type Piece } from "../src/hover";
-import { getEngine } from "../src/lookup";
+import { rulesEngine } from "./rules-engine";
 
-const seg = (run: string) => getEngine().segmentRaw(run);
+// Segmentation over the variant table only: the pronunciation lexicon grows with every merged
+// contribution, and hover behaviour must not depend on which words it holds.
+const seg = (run: string) => rulesEngine().segmentRaw(run);
 
 describe("wordAt", () => {
   const text = "hello ཁོང་ཡོ་རེ། ཆུ་བོ་ཆོས world";
