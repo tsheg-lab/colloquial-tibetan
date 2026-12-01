@@ -1228,7 +1228,7 @@ try {
     (await pop.locator("#h-settings").innerText()) === "设置" &&
       (await pop.evaluate(() => document.documentElement.lang)) === "zh-Hans" &&
       (await pop.locator("#about").evaluate((e) => e.textContent)).includes(
-        "中文界面文字由 AI 草拟",
+        "中文界面文字和中文释义均由 AI 草拟",
       ),
   );
   await page.bringToFront();
@@ -1242,14 +1242,14 @@ try {
       s.text.includes("读音（拉萨话）与释义") &&
       s.text.includes("机器生成，未经审核") &&
       s.text.includes("草稿释义（未审核）") &&
-      s.text.includes("在法宝词典查看 ↗") &&
+      s.text.includes("在 Dharma Treasure 词典查看 ↗") &&
       s.dialog?.label.includes("拉萨口语藏语") &&
       !s.text.includes("Pronunciation (Lhasa)"),
     s.text,
   );
   check(
-    "Chinese: the gloss changes to the Chinese one, or falls back to English with a label",
-    zhGloss ? s.text.includes(zhGloss) : s.text.includes("仅有英文") && /there is/.test(s.text),
+    "Chinese: the gloss changes to the bundled Chinese one, with no fallback label (the fallback itself is checked on a fixture below)",
+    zhGloss !== "" && s.text.includes(zhGloss) && !s.text.includes("仅有英文"),
     s.text,
   );
   check(
@@ -1302,6 +1302,130 @@ try {
     dtHits.join(", "),
   );
   await pop.close();
+
+  // ---- fixture data through the real render code ---------------------------------------------
+  // The bundled data has a gloss in both languages for every word, so the language fallback and
+  // the provenance labels cannot be seen on it. This bundles src/lookup.ts and src/render.ts (the
+  // code the extension ships) with a small fixture instead of the bundled data, in a plain page.
+  {
+    const viteRequire = createRequire(require.resolve("vite"));
+    const esbuild = viteRequire("esbuild");
+    const stubData = {
+      name: "stub-bundled-data",
+      setup(b) {
+        b.onResolve({ filter: /\/data$/ }, (a) =>
+          a.importer.endsWith("lookup.ts") ? { path: "stub", namespace: "stub" } : undefined,
+        );
+        b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({
+          contents: "export function loadBundledData(){return {variants:[],lexicon:[],sources:[]}}",
+          loader: "js",
+        }));
+      },
+    };
+    const srcDir = join(here, "..", "src").replace(/\\/g, "/");
+    const built = await esbuild.build({
+      stdin: {
+        contents: `
+          import { createLookupEngine } from "${srcDir}/lookup.ts";
+          import { renderResult } from "${srcDir}/render.ts";
+          window.__render = (data, text, lang) =>
+            renderResult(document, createLookupEngine(data).lookup(text), { lang, dharmaLink: false })
+              .innerText;`,
+        resolveDir: join(here, ".."),
+        loader: "ts",
+      },
+      bundle: true,
+      write: false,
+      format: "iife",
+      platform: "browser",
+      plugins: [stubData],
+      logLevel: "silent",
+    });
+    const fx = await context.newPage();
+    await fx.setContent("<!doctype html><meta charset=utf-8><body></body>");
+    await fx.addScriptTag({ content: built.outputFiles[0].text });
+    const src = [
+      { id: "ct-draft", name: "draft", license: "CC-BY-SA-4.0", url: "", note: "" },
+      { id: "ct-annotation", name: "annotation", license: "CC-BY-SA-4.0", url: "", note: "" },
+    ];
+    const vrow = (id, variant, standard, over) => ({
+      id,
+      variant,
+      standard,
+      dialect: "lhasa",
+      kind: "auxiliary",
+      gloss_en: "",
+      gloss_zh: "",
+      note: "",
+      source: "ct-draft",
+      license: "CC-BY-SA-4.0",
+      status: "needs-native-review",
+      ...over,
+    });
+    const data = {
+      sources: src,
+      variants: [
+        vrow("v0001", "ཡོ་རེ", "ཡོད་རེད", { gloss_en: "there is (factual)" }),
+        vrow("v0002", "དེ་རིང་ཡིན", "དེ་རིང", { gloss_zh: "今天" }),
+      ],
+      lexicon: [
+        {
+          id: "lhasa-000001",
+          word: "རྡོ་རྗེ",
+          dialect: "lhasa",
+          pronunciation: { thl: "dorje", tones: ["L", "L"] },
+          gloss_en: "vajra",
+          gloss_zh: "金刚；金刚杵",
+          gloss_source: "ct-draft",
+          gloss_license: "CC-BY-SA-4.0",
+          gloss_status: "needs-native-review",
+          source: "ct-annotation",
+          license: "CC-BY-SA-4.0",
+          status: "native-verified",
+          reviewer: "r",
+          reviewed_at: "2026-01-01",
+          reviewer_variety: "lhasa",
+        },
+      ],
+    };
+    const render = (text, lang) =>
+      fx.evaluate(([d, x, l]) => window.__render(d, x, l), [data, text, lang]);
+    const onlyEn = await render("ཡོད་རེད", "zh");
+    check(
+      "fixture: a word with only an English gloss, read in Chinese, shows it with the label 仅有英文",
+      onlyEn.includes("there is (factual)") &&
+        onlyEn.includes("仅有英文") &&
+        !onlyEn.includes("仅有中文"),
+      onlyEn,
+    );
+    const onlyZh = await render("དེ་རིང", "en");
+    check(
+      "fixture: a word with only a Chinese gloss, read in English, shows it with the label Chinese only",
+      onlyZh.includes("今天") &&
+        onlyZh.includes("Chinese only") &&
+        !onlyZh.includes("English only"),
+      onlyZh,
+    );
+    const own = await render("དེ་རིང", "zh");
+    check(
+      "fixture: the gloss in the reader's language has no fallback label",
+      own.includes("今天") && !/仅有/.test(own),
+      own,
+    );
+    for (const lang of ["en", "zh"]) {
+      const text = await render("རྡོ་རྗེ", lang);
+      const draft = lang === "en" ? "draft gloss (unreviewed)" : "草稿释义（未审核）";
+      check(
+        `fixture (${lang}): a verified pronunciation does not make the gloss verified: draft label, ct-draft source`,
+        text.includes(draft) &&
+          !/gloss \(native-verified\)|释义（母语者已验证）/.test(text) &&
+          /ct-draft/.test(text) &&
+          /native-verified|母语者已验证/.test(text),
+        text,
+      );
+    }
+    await fx.close();
+  }
 
   // ---- optional: a real Tibetan page --------------------------------------------------------
   if (tryReal) {

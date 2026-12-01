@@ -130,13 +130,13 @@ const en = {
   "about.draft":
     "This is an early, <b>draft</b> tool. The spelling table and the pronunciations are machine-assisted and <b>not yet verified by native speakers</b>. The maintainers are not native speakers and claim no linguistic authority. Pronunciation is the Lhasa dialect in THL simplified phonetic transcription with high/low register tones.",
   "about.meanings":
-    "Meanings are shown only where the bundled open data has one, in English or Chinese. Today these are the project's own draft glosses (unreviewed); most words have none, and the extension then says so. If a word has a meaning only in the other language, that one is shown with a label.",
+    "Meanings are shown only where the bundled open data has one, in English or Chinese. Today all of them, English and Chinese, were drafted by AI and are unreviewed; a word outside the bundled data has none, and the extension then says so. If a word has a meaning only in the other language, that one is shown with a label.",
   "about.dharma":
     "The Dharma Treasure link is the only connection to that website. It is a plain link: the extension does not fetch, store or show anything from it, and it is not affiliated with Dharma Treasure. You can switch the link off above.",
   "about.offline":
     "Everything runs on your device from data bundled in the extension. It sends nothing anywhere and collects nothing; the only things stored are your settings above.",
   "about.zh":
-    "The Chinese interface text was drafted by AI and has not been reviewed by a native speaker. Corrections are welcome.",
+    "The Chinese interface text and the Chinese meanings were drafted by AI and have not been reviewed by a native speaker. Corrections are welcome.",
   "about.license":
     "Code: MIT. Data (spelling table, lexicon): CC BY-SA 4.0. Source and issue tracker:",
 } as const satisfies Record<string, Msg>;
@@ -193,13 +193,13 @@ const zh: Catalog = {
   "gloss.origin.table": "拼写表",
   "gloss.origin.lexicon": "词典",
 
-  "dt.link": "在法宝词典查看 ↗",
-  "dt.linkTitle": "在新标签页打开法宝词典（外部网站）",
+  "dt.link": "在 Dharma Treasure 词典查看 ↗",
+  "dt.linkTitle": "在新标签页打开 Dharma Treasure 词典（外部网站）",
   "dt.external": "外部网站",
   "dt.noteSearch":
-    "法宝词典（Dharma Treasure）是一个外部网站。本项目不复制、不显示其内容，也与其没有任何关联。只有在你点击链接时，才会把该词发送到该网站。点击时还会把该词复制到剪贴板。",
+    "Dharma Treasure 词典是一个外部网站。本项目不复制、不显示其内容，也与其没有任何关联。只有在你点击链接时，才会把该词发送到该网站。点击时还会把该词复制到剪贴板。",
   "dt.noteHome":
-    "法宝词典（Dharma Treasure）是一个外部网站。本项目不复制、不显示其内容，也与其没有任何关联。链接只会打开该网站。点击时会把该词复制到剪贴板；只有你把它粘贴到网站里并搜索，该词才会发送给网站。",
+    "Dharma Treasure 词典是一个外部网站。本项目不复制、不显示其内容，也与其没有任何关联。链接只会打开该网站。点击时会把该词复制到剪贴板；只有你把它粘贴到网站里并搜索，该词才会发送给网站。",
   "dt.toastCopied": "已复制该词到剪贴板",
   "dt.toastPaste": "已复制该词，请粘贴到搜索框",
 
@@ -223,7 +223,7 @@ const zh: Catalog = {
   "settings.lang.auto": "自动（跟随浏览器语言）",
   "settings.lang.en": "English",
   "settings.lang.zh": "中文",
-  "settings.dharma": "显示法宝词典链接",
+  "settings.dharma": "显示 Dharma Treasure 链接",
   "settings.saveFailed": "无法保存设置，仅对当前弹窗有效。",
   "try.heading": "试一试",
   "try.label": "粘贴或输入藏文：",
@@ -232,12 +232,12 @@ const zh: Catalog = {
   "about.draft":
     "这是一个早期的<b>草稿</b>工具。拼写表和读音由机器辅助生成，<b>尚未经母语者验证</b>。维护者不是母语者，也不具备语言学上的权威。读音为拉萨话，采用 THL 简化音标，并标注高/低调。",
   "about.meanings":
-    "只有内置的开放数据中有释义时才会显示，可以是英文或中文。目前这些都是本项目自己写的草稿释义（未审核），大多数词没有释义，此时扩展会如实说明。如果某个词只有另一种语言的释义，会显示该释义并加上标注。",
+    "只有内置的开放数据中有释义时才会显示，可以是英文或中文。目前所有释义（英文和中文）都由 AI 起草，尚未审核；内置数据之外的词没有释义，此时扩展会如实说明。如果某个词只有另一种语言的释义，会显示该释义并加上标注。",
   "about.dharma":
-    "法宝词典链接是与该网站唯一的联系。它只是一个普通链接：扩展不会从该网站获取、保存或显示任何内容，也与法宝词典没有关联。你可以在上面关闭这个链接。",
+    "Dharma Treasure 链接是与该网站唯一的联系。它只是一个普通链接：扩展不会从该网站获取、保存或显示任何内容，也与 Dharma Treasure 没有关联。你可以在上面关闭这个链接。",
   "about.offline":
     "一切都在你的设备上运行，使用的是扩展内置的数据。它不会向任何地方发送数据，也不收集任何信息；唯一保存的是上面的设置。",
-  "about.zh": "中文界面文字由 AI 草拟，尚未经母语者审校，欢迎指正。",
+  "about.zh": "中文界面文字和中文释义均由 AI 草拟，尚未经母语者审校，欢迎指正。",
   "about.license": "代码：MIT。数据（拼写表、词典）：CC BY-SA 4.0。源代码与问题反馈：",
 };
 

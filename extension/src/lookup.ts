@@ -9,8 +9,9 @@
  * Honesty rules the result carries:
  * - a word is "machine-generated, not reviewed" unless its lexicon entry is `native-verified`;
  * - a gloss is only shown when a bundled row has one, and is labelled "draft gloss (unreviewed)"
- *   unless that row is `native-verified`; otherwise there is none (the UI says "No open dictionary
- *   entry yet"). Nothing is ever invented.
+ *   unless its own status (`gloss_status`, else the row's `status`) is `native-verified`; the
+ *   pronunciation's review does not carry over. Otherwise there is none (the UI says "No open
+ *   dictionary entry yet"). Nothing is ever invented.
  * - glosses are kept per language (`glosses.en`, `glosses.zh`); `chooseGloss` picks the one to show
  *   for the reader's language, falling back to the other language (and saying so).
  */
@@ -294,10 +295,11 @@ export function createLookupEngine(data: LookupData): LookupEngine {
       return makeGloss(
         entryGloss(entry, lang),
         lang,
-        entry.status,
+        // The gloss has its own provenance when the pronunciation was reviewed later.
+        entry.gloss_status ?? entry.status,
         "lexicon",
-        entry.source,
-        entry.license,
+        entry.gloss_source ?? entry.source,
+        entry.gloss_license ?? entry.license,
       );
     }
     const row = glossByWord[lang].get(word);

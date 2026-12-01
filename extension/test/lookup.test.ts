@@ -419,6 +419,62 @@ describe("lookup: Chinese glosses and the language fallback", () => {
     expect(w?.glosses.en).toMatchObject({ origin: "variant-table", text: "there is (factual)" });
   });
 
+  it("a verified pronunciation does not verify the gloss: the gloss keeps its own provenance", () => {
+    const verifiedByAnnotation = entry({
+      id: "l2",
+      word: "རྡོ་རྗེ",
+      pronunciation: { thl: "dorje", tones: ["L", "L"] },
+      gloss_en: "vajra",
+      gloss_zh: "金刚；金刚杵",
+      source: "ct-annotation",
+      status: "native-verified",
+      gloss_source: "ct-draft",
+      gloss_license: "CC-BY-SA-4.0",
+      gloss_status: "needs-native-review",
+    });
+    const e = createLookupEngine({
+      variants: [],
+      lexicon: [verifiedByAnnotation],
+      sources: [
+        ...SRC,
+        { id: "ct-annotation", name: "annotation", license: "CC-BY-SA-4.0", url: "", note: "" },
+      ],
+    });
+    const w = e.lookup("རྡོ་རྗེ").words[0];
+    expect(w?.verified).toBe(true);
+    expect(w?.status).toBe("native-verified");
+    for (const lang of ["en", "zh"] as const) {
+      expect(w?.glosses[lang]).toMatchObject({
+        verified: false,
+        label: LABEL_DRAFT_GLOSS,
+        status: "needs-native-review",
+        source: "ct-draft",
+        sourceName: "draft",
+        origin: "lexicon",
+      });
+    }
+  });
+
+  it("a lexicon gloss without gloss_* fields takes the entry's own provenance", () => {
+    const e = createLookupEngine({
+      variants: [],
+      lexicon: [
+        entry({
+          id: "l3",
+          word: "ཆུ་བོ",
+          gloss_en: "river",
+          source: "rev",
+          status: "native-verified",
+        }),
+      ],
+      sources: SRC,
+    });
+    expect(e.lookup("ཆུ་བོ").words[0]?.glosses.en).toMatchObject({
+      verified: true,
+      source: "rev",
+    });
+  });
+
   it("chooseGloss: the reader's language first, else the other one, flagged as a fallback", () => {
     const both = engine.lookup("ཡོད་རེད").words[0]?.glosses ?? {};
     expect(chooseGloss(both, "zh")).toMatchObject({ fallback: false, gloss: { lang: "zh" } });

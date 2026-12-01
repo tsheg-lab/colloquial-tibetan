@@ -88,6 +88,16 @@ export interface LexiconEntry {
   gloss_en: string;
   /** Chinese (Simplified) gloss, same rules as `gloss_en`. Optional: absent means none. */
   gloss_zh?: string;
+  /**
+   * Provenance of `gloss_en` and `gloss_zh`, when it differs from the pronunciation's. A review
+   * of the pronunciation says nothing about the gloss, so when an annotation replaces an entry
+   * the gloss keeps its own source, license and status here. When a field is absent the entry's
+   * own `source`, `license` or `status` apply (backward compatible). `gloss_status` is never
+   * `native-verified` (no tool produces that yet).
+   */
+  gloss_source?: string;
+  gloss_license?: string;
+  gloss_status?: Status;
   source: string;
   license: string;
   status: Status;

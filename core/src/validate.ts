@@ -126,6 +126,79 @@ function checkGlossZh(file: string, id: string, value: unknown, issues: Validati
   if (!HAN.test(value)) issues.push(err(file, id, "gloss_zh contains no Chinese characters"));
 }
 
+/**
+ * The optional provenance of a lexicon entry's glosses (`gloss_source`, `gloss_license`,
+ * `gloss_status`): checked like the main ones (registered source, matching license, valid
+ * status, no seed/native-verified for machine sources). `gloss_status: native-verified` is
+ * rejected because no tool produces it yet. An entry written by the annotation import
+ * (`ct-annotation`) that has a gloss must say the gloss's status: the gloss is not the
+ * reviewer's work.
+ */
+function checkGlossProvenance(
+  file: string,
+  e: LexiconEntry,
+  sources: Map<string, SourceInfo>,
+  issues: ValidationIssue[],
+): void {
+  const id = e.id;
+  const hasGloss = [e.gloss_en, e.gloss_zh].some((g) => typeof g === "string" && g.trim() !== "");
+  const has = (v: unknown): boolean => v !== undefined;
+  if (hasGloss && e.source === "ct-annotation" && !has(e.gloss_status)) {
+    issues.push(
+      err(
+        file,
+        id,
+        'entry from source "ct-annotation" has a gloss but no gloss_status (a review of the pronunciation is not a review of the gloss)',
+      ),
+    );
+  }
+  if (!has(e.gloss_source) && !has(e.gloss_license) && !has(e.gloss_status)) return;
+  if (!hasGloss) {
+    issues.push(err(file, id, "gloss_source, gloss_license or gloss_status without a gloss"));
+  }
+  const source = e.gloss_source ?? e.source;
+  const license = e.gloss_license ?? e.license;
+  const status = e.gloss_status ?? e.status;
+  if (has(e.gloss_status) && !(STATUSES as readonly string[]).includes(e.gloss_status as string)) {
+    issues.push(err(file, id, `invalid gloss_status "${String(e.gloss_status)}"`));
+    return;
+  }
+  if (e.gloss_status === "native-verified") {
+    issues.push(
+      err(
+        file,
+        id,
+        'gloss_status "native-verified" is not allowed: no tool produces a verified gloss yet',
+      ),
+    );
+  }
+  const src = sources.get(source);
+  if (!src) {
+    issues.push(
+      err(file, id, `unknown gloss_source "${source}" (register it in data/sources.tsv)`),
+    );
+  } else if (src.license !== license) {
+    issues.push(
+      err(
+        file,
+        id,
+        `gloss_license "${license}" does not match source "${source}" license "${src.license}"`,
+      ),
+    );
+  }
+  if (MACHINE_SOURCE.test(source) && (status === "seed" || status === "native-verified")) {
+    if (e.gloss_status !== "native-verified") {
+      issues.push(
+        err(
+          file,
+          id,
+          `gloss status "${status}" is not allowed for machine-written source "${source}"; use auto or needs-native-review`,
+        ),
+      );
+    }
+  }
+}
+
 /** Whitespace or zero-width characters anywhere in a table cell. */
 const CELL_BLANK = /[\s\u200B-\u200D\u2060\uFEFF]/;
 /** Trailing tsheg (U+0F0B, U+0F0C) or any shad-like mark (U+0F0D-U+0F12). */
@@ -504,6 +577,7 @@ export function validateLexicon(
     checkCommon(file, e.id, LEXICON_ID, e, srcMap, issues);
     checkWellFormed(file, e.id, e, issues);
     checkGlossZh(file, e.id, e.gloss_zh, issues);
+    checkGlossProvenance(file, e, srcMap, issues);
     checkTibetan(file, e.id, "word", e.word, issues);
     checkCellShape(file, e.id, "word", e.word, issues);
     if (!e.pronunciation || typeof e.pronunciation.thl !== "string" || !e.pronunciation.thl) {

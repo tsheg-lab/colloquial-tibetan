@@ -148,7 +148,12 @@ function dharmaLine(doc: Document, w: WordView, view: ViewOptions): HTMLElement 
     "div",
     "ct-dt",
     a,
-    h(doc, "span", "ct-dt-ext", ` (${t(lang, "dt.external")}) `),
+    h(
+      doc,
+      "span",
+      "ct-dt-ext",
+      lang === "zh" ? `（${t(lang, "dt.external")}）` : ` (${t(lang, "dt.external")}) `,
+    ),
     toast,
   );
 }

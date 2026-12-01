@@ -69,6 +69,8 @@ function applyLanguage(next: Lang): void {
       }),
     );
   }
+  // The "/ 语言" hint helps a reader who cannot read the English label; in Chinese it is redundant.
+  el("lang-alt").hidden = lang === "zh";
   const foot = el("foot");
   foot.replaceChildren(renderFooter(document, lang));
 }

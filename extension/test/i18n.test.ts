@@ -134,11 +134,11 @@ describe("honesty texts", () => {
     expect(t("zh", "gloss.onlyZh")).toBe("仅有中文");
   });
 
-  it("the About section says the Chinese interface is AI-drafted (in both languages)", () => {
+  it("the About section says the Chinese interface and glosses are AI-drafted (in both languages)", () => {
     expect(t("en", "about.zh")).toMatch(
-      /Chinese.*drafted by AI.*not been reviewed by a native speaker/,
+      /Chinese interface text and the Chinese meanings were drafted by AI.*not been reviewed by a native speaker/,
     );
-    expect(t("zh", "about.zh")).toMatch(/AI.*尚未经母语者审校/);
+    expect(t("zh", "about.zh")).toMatch(/中文释义.*AI.*尚未经母语者审校/);
     expect(read("popup.html")).toContain('data-i18n="about.zh"');
   });
 

@@ -36,7 +36,7 @@ About the Dharma Treasure link: Dharma Treasure (https://dict.dharma-treasure.or
 website. This extension does not copy or show its content and is not affiliated with it. The link
 sends the word to that website only when you click it.
 
-The Chinese interface text is AI-drafted and has not been reviewed by a native speaker.
+The Chinese interface text and the Chinese meanings are AI-drafted and have not been reviewed by a native speaker.
 
 Open source (MIT code, CC BY-SA 4.0 data): https://github.com/tsheg-lab/colloquial-tibetan
 
@@ -46,7 +46,7 @@ Education (or "Accessibility"/"Productivity"; owner's choice)
 
 ## Language
 
-English and Simplified Chinese (the Chinese interface is AI-drafted, not yet reviewed by a native speaker).
+English and Simplified Chinese (the Chinese interface and meanings are AI-drafted, not yet reviewed by a native speaker).
 
 ## Single purpose (required)
 
@@ -76,7 +76,7 @@ the user selects or hovers on a web page.
 ## The external link (for the reviewer and the owner)
 
 The popover contains a plain `<a href="https://dict.dharma-treasure.org/..." target="_blank"
-rel="noopener noreferrer">` per word, with the label "Dharma Treasure ↗" (or in Chinese). It is a
+rel="noopener noreferrer">` per word, with the label "Dharma Treasure ↗" (in Chinese "在 Dharma Treasure 词典查看 ↗"). It is a
 link, not a request: the extension never fetches, bundles or shows anything from that website
 (its content is not openly licensed), makes no network call, needs no host permission and keeps only
 the `storage` permission. The address of the site's result page for a word is a template in

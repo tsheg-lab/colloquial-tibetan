@@ -6,7 +6,7 @@ Select or hover Tibetan text on a web page and see:
   status of each change),
 - the **Lhasa pronunciation** of each word (THL transcription, high/low tones),
 - the **meaning**, in English or Chinese (your choice), but only where openly licensed data in this
-  repository has one. Today that is the project's own draft glosses, labelled "draft gloss
+  repository has one. Today all of them, English and Chinese, are AI-drafted and unreviewed, labelled "draft gloss
   (unreviewed)". Otherwise the extension says "No open dictionary entry yet". It never makes up a
   meaning,
 - a small **"Dharma Treasure ↗"** link per word that opens that external website in a new tab (see
@@ -92,9 +92,11 @@ actually does.
   (unreviewed)", status, source) are shown in both languages. Warnings produced by the core library
   stay in English. **The Chinese interface text is AI-drafted and has not been reviewed by a native
   speaker** (the About section says so); corrections are welcome as pull requests to
-  `src/i18n.ts`. The Chinese glosses themselves are data (`gloss_zh` in `data/`, see
-  [../docs/DATA-FORMAT.md](../docs/DATA-FORMAT.md)) and are still being filled in, so for now most
-  words show the English gloss with the label.
+  `src/i18n.ts`. The Chinese glosses are data (`gloss_zh` in `data/`, see
+  [../docs/DATA-FORMAT.md](../docs/DATA-FORMAT.md)): every bundled word has one, and like the
+  English glosses they are all AI-drafted and unreviewed, labelled as such. A gloss is labelled by
+  its own status and source, not by those of the pronunciation: a pronunciation a native speaker
+  verified can still have a draft gloss.
 - Not supported in this version: selections and hover inside text boxes and editable fields
   (ignored), and **text inside iframes** (the content script runs in the top frame only,
   `all_frames: false`; an embedded page needs to be opened on its own).
@@ -103,7 +105,7 @@ actually does.
 
 ## Dharma Treasure: an external link
 
-Under each word the popover has a small link, **"Dharma Treasure ↗"** (在法宝词典查看 ↗ in Chinese),
+Under each word the popover has a small link, **"Dharma Treasure ↗"** (在 Dharma Treasure 词典查看 ↗ in Chinese),
 to [Dharma Treasure](https://dict.dharma-treasure.org/), an online dictionary. Plainly:
 
 - Dharma Treasure is **an external website**. Its content is not openly licensed, so this project

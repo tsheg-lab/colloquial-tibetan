@@ -172,6 +172,70 @@ describe("gloss_zh", () => {
   });
 });
 
+describe("gloss provenance (gloss_source, gloss_license, gloss_status)", () => {
+  const entry: LexiconEntry = {
+    id: "lhasa-000001",
+    word: "ཀ",
+    dialect: "lhasa",
+    pronunciation: { thl: "ka", tones: ["H"] },
+    gloss_en: "vajra",
+    source: "ct-annotation",
+    license: "CC-BY-SA-4.0",
+    status: "native-verified",
+    reviewer: "r",
+    reviewed_at: "2026-01-01",
+    reviewer_variety: "lhasa",
+  };
+  const msgs = (patch: Partial<LexiconEntry>, srcs = sources): string[] =>
+    validateLexicon("lexicon/x.jsonl", [{ ...entry, ...patch }], srcs).map((i) => i.message);
+  const ok = {
+    gloss_source: "ct-draft",
+    gloss_license: "CC-BY-SA-4.0",
+    gloss_status: "needs-native-review",
+  } as const;
+
+  it("accepts a verified pronunciation with a draft gloss of its own source", () => {
+    expect(msgs(ok)).toEqual([]);
+  });
+
+  it("requires gloss_status on a ct-annotation entry with a gloss, in either language", () => {
+    expect(msgs({}).join()).toMatch(/no gloss_status/);
+    expect(msgs({ gloss_en: "", gloss_zh: "金刚" }).join()).toMatch(/no gloss_status/);
+    expect(msgs({ gloss_en: "" })).toEqual([]);
+  });
+
+  it("rejects gloss_status native-verified", () => {
+    expect(msgs({ ...ok, gloss_status: "native-verified" }).join()).toMatch(
+      /gloss_status "native-verified" is not allowed/,
+    );
+  });
+
+  it("rejects an invalid gloss_status, an unknown gloss_source and a mismatched gloss_license", () => {
+    expect(msgs({ ...ok, gloss_status: "bogus" as never }).join()).toMatch(/invalid gloss_status/);
+    expect(msgs({ ...ok, gloss_source: "nope" }).join()).toMatch(/unknown gloss_source "nope"/);
+    const other: SourceInfo[] = [
+      ...sources,
+      { id: "mit-src", name: "m", license: "MIT", url: "", note: "" },
+    ];
+    expect(msgs({ ...ok, gloss_source: "mit-src" }, other).join()).toMatch(
+      /gloss_license "CC-BY-SA-4.0" does not match source "mit-src" license "MIT"/,
+    );
+  });
+
+  it("applies the machine-source rule to the gloss", () => {
+    expect(msgs({ ...ok, gloss_status: "seed" }).join()).toMatch(/machine-written source/);
+  });
+
+  it("falls back to the entry's own provenance when a gloss_* field is absent", () => {
+    // gloss_source absent: the entry's source (ct-annotation) is used, which is registered.
+    expect(msgs({ gloss_status: "needs-native-review" })).toEqual([]);
+  });
+
+  it("rejects gloss_* fields on an entry without a gloss", () => {
+    expect(msgs({ ...ok, gloss_en: "" }).join()).toMatch(/without a gloss/);
+  });
+});
+
 describe("validateVariants: stricter row rules", () => {
   const hasError = (rows: VariantRow[], re: RegExp): boolean =>
     errors(rows).some((i) => re.test(i.message));

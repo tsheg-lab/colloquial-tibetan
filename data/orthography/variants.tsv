@@ -189,7 +189,7 @@ v0188	ཇང་ཁུ	ལྗང་ཁུ	lhasa	phonetic-respelling	green	绿色	
 v0189	ངོན་པོ	སྔོན་པོ	lhasa	phonetic-respelling	blue	蓝色	superscript ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0190	ཀར་པོ	དཀར་པོ	lhasa	phonetic-respelling	white	白色	AMBIGUOUS: ཀར is also a word ending in ཀ (ལམ་ཀ, ལས་ཀ, ཨ་མེ་རི་ཀ) + locative ར, and པོ begins པོ་ལགས 'grandfather' and པོ་ཏ་ལ (e.g. ལམ་ཀར་པོ་ལགས་དང་ཐུག་སོང 'met grandfather on the road' must not become ལམ་དཀར་པོ་ལགས); prefix ད dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0191	ཇ་ངར་མོ	ཇ་མངར་མོ	lhasa	phonetic-respelling	sweet (milk) tea	甜茶	prefix མ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0192	ཞོག་ཇ	ཞོགས་ཇ	lhasa	phonetic-respelling	breakfast	早饭；早茶	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0192	ཞོག་ཇ	ཞོགས་ཇ	lhasa	phonetic-respelling	breakfast	早饭；早上喝的茶	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0193	རོ་ནང	རོགས་གནང	lhasa	phonetic-respelling	please (do)	请（帮忙）	AMBIGUOUS: also matches the end of the address ཨ་རོ 'hey, friend' (or རོ 'taste; corpse') followed by ནང 'inside' (e.g. ཨ་རོ་ནང་ལ་ཤོག 'hey, come in' must not become ཨ་རོགས་གནང་ལ་ཤོག); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0194	གྱོག་པོ	མགྱོགས་པོ	lhasa	phonetic-respelling	fast; quick	快	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0195	མགྱོག་པོ	མགྱོགས་པོ	lhasa	phonetic-respelling	fast; quick	快	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -209,14 +209,14 @@ v0208	རོག་ནང	རོགས་གནང	lhasa	honorific	please (do)	�
 v0209	ཕེབས་རོག་གནང	ཕེབས་རོགས་གནང	lhasa	honorific	please come	请来；请进（敬语）	suffix ས of རོགས dropped	ct-draft	CC-BY-SA-4.0	auto
 v0210	ཞུགས་རོགས་གནང	བཞུགས་རོགས་གནང	lhasa	honorific	please sit; please stay	请坐；请留下（敬语）	AMBIGUOUS: ཞུགས་རོགས་གནང 'please enter/join' is itself a valid phrase; prefix བ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0211	ཞལ་ལགས	ཞལ་ལག	lhasa	honorific	food (hon.)	饭；食物（敬语）	suffix ས added under the influence of ལགས	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0212	སྐུ་ཞབ	སྐུ་ཞབས	lhasa	honorific	sir; respected person	先生；尊称（敬语）	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0212	སྐུ་ཞབ	སྐུ་ཞབས	lhasa	honorific	sir; respected person	先生（敬称）	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0213	ཞབས་ཏོགས	ཞབས་ཏོག	lhasa	honorific	service	服务	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0214	ཞབ་ཏོག	ཞབས་ཏོག	lhasa	honorific	service	服务	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0215	ཕྱག་ཕེབ	ཕྱག་ཕེབས	lhasa	honorific	arrival; welcome (hon.)	光临；欢迎（敬语）	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0216	ཨ་ཅེ	ཨ་ཅག	lhasa	honorific	older sister; miss (address)	姐姐；小姐（称呼）	DISPUTED: ཨ་ཅེ may be preferred by some writers	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0216	ཨ་ཅེ	ཨ་ཅག	lhasa	honorific	older sister; miss (address)	姐姐；女士（称呼）	DISPUTED: ཨ་ཅེ may be preferred by some writers	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0217	པཱ་ལགས	པ་ལགས	lhasa	honorific	father (address)	爸爸（称呼）	long-vowel sign ཱ is not used in this native word	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0218	ཨ་མཱ་ལགས	ཨ་མ་ལགས	lhasa	honorific	mother (address)	妈妈（称呼）	long-vowel sign ཱ is not used in this native word	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0219	ཀུ་ཤོ	སྐུ་ཞབས	lhasa	honorific	sir; respected person	先生；尊称（敬语）	DISPUTED: ཀུ་ཤོ is usually written as pronounced; that its etymological spelling is སྐུ་ཞབས needs checking; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0219	ཀུ་ཤོ	སྐུ་ཞབས	lhasa	honorific	sir; respected person	先生（敬称）	DISPUTED: ཀུ་ཤོ is usually written as pronounced; that its etymological spelling is སྐུ་ཞབས needs checking; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0220	ཕེབས་རོ་ནང	ཕེབས་རོགས་གནང	lhasa	honorific	please come	请来；请进（敬语）	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0221	བཞུགས་རོ་ནང	བཞུགས་རོགས་གནང	lhasa	honorific	please sit; please stay	请坐；请留下（敬语）	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0222	ཨིན་ཇི	དབྱིན་ཇི	lhasa	loanword	English (language)	英语	DISPUTED: ཨིན་ཇི is widespread in exile writing, དབྱིན་ཇི in Tibet	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -333,8 +333,8 @@ v0333	ག་ལེ་ཕེབ	ག་ལེ་ཕེབས	lhasa	common-word	goo
 v0334	ག་ལེ་ཕེ	ག་ལེ་ཕེབས	lhasa	common-word	goodbye (to one leaving)	慢走；再见（对离开的人说）	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0335	ག་ལེ་ཞུགས	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	请留步；再见（对留下的人说）	AMBIGUOUS: ཞུགས is also "enter" (ཆུ་ནང་ལ་ག་ལེ་ཞུགས "go into the water slowly"). Prefix བ dropped.	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0336	ག་ལེ་བཞུ	ག་ལེ་བཞུགས	lhasa	common-word	goodbye (to one staying)	请留步；再见（对留下的人说）	AMBIGUOUS: ག་ལེ་བཞུ is also ག་ལེ 'slowly' + བཞུ 'melt' (e.g. མར་ག་ལེ་བཞུ་དགོས 'the butter must be melted slowly' must not become ག་ལེ་བཞུགས་དགོས), like v0335; spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0337	མོ་མོ	མོག་མོག	lhasa	common-word	momo (dumpling)	馍馍（藏式包子）	AMBIGUOUS: མོ་མོ is also a kinship term in some areas	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0338	མོག་མོ	མོག་མོག	lhasa	common-word	momo (dumpling)	馍馍（藏式包子）	AMBIGUOUS: also matches the end of a correct མོག་མོག followed by a word starting with མོ, e.g. the pronoun མོ 'she' (མོག་མོག་མོ་ལ་སྤྲད 'gave the momos to her' must not become མོག་མོག་མོག་ལ…); suffix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0337	མོ་མོ	མོག་མོག	lhasa	common-word	momo (dumpling)	藏式包子（馍馍）	AMBIGUOUS: མོ་མོ is also a kinship term in some areas	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0338	མོག་མོ	མོག་མོག	lhasa	common-word	momo (dumpling)	藏式包子（馍馍）	AMBIGUOUS: also matches the end of a correct མོག་མོག followed by a word starting with མོ, e.g. the pronoun མོ 'she' (མོག་མོག་མོ་ལ་སྤྲད 'gave the momos to her' must not become མོག་མོག་མོག་ལ…); suffix ག dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0339	ཐུག་བ	ཐུག་པ	lhasa	common-word	thukpa (noodle soup)	藏式汤面	པ after suffix ག	ct-draft	CC-BY-SA-4.0	auto
 v0340	ཤ་ཕ་ལེ	ཤ་བག་ལེབ	lhasa	common-word	meat pastry	肉饼	DISPUTED: standard choice open (ཤ་བག་ལེབ or ཤ་ཕག་ལེབ); spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0341	ཤ་བ་ལེ	ཤ་བག་ལེབ	lhasa	common-word	meat pastry	肉饼	spelled as pronounced; attestation not yet checked	ct-draft	CC-BY-SA-4.0	needs-native-review
@@ -392,7 +392,7 @@ v0396	བཟོ་གྲ	བཟོ་གྲྭ	lhasa	typo	factory	工厂	subscri
 v0397	རྐད་ཆ	སྐད་ཆ	lhasa	typo	speech; talk	话；谈话	superscript ར for ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0398	སྐང་འཁོར	རྐང་འཁོར	lhasa	typo	bicycle	自行车	superscript ས for ར	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0399	ཞབ་བྲོ	ཞབས་བྲོ	lhasa	typo	dance	舞蹈；跳舞	suffix ས dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
-v0400	ཕྱག་ཚལ	ཕྱག་འཚལ	lhasa	typo	homage; prostration	礼拜；磕头	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
+v0400	ཕྱག་ཚལ	ཕྱག་འཚལ	lhasa	typo	homage; prostration	顶礼；磕头	prefix འ dropped	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0401	སྨན་ཁངས	སྨན་ཁང	lhasa	typo	hospital; clinic	医院；诊所	extra suffix ས	ct-draft	CC-BY-SA-4.0	needs-native-review
 v0402	ཨོན་ཀྱང	འོན་ཀྱང	lhasa	typo	however	但是；然而	ཨ written for འ; འོན་ཀྱང is the established spelling and is not contested (contrast v0078)	ct-draft	CC-BY-SA-4.0	auto
 v0403	དང་བོ	དང་པོ	lhasa	typo	first	第一；首先	AMBIGUOUS: དང "and" + a word starting with བོ (རྒྱ་ཀད་དང་བོ་ཀད) would become དང་པོ. Spelled as pronounced.	ct-draft	CC-BY-SA-4.0	needs-native-review

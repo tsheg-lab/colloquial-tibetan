@@ -80,6 +80,18 @@ The pronunciation lexicon. One JSON object per line (`LexiconEntry` in `core/src
   with the same rules as `gloss_en` and the same checks as the `gloss_zh` column of the variant
   table. The annotation import never writes it, and when it replaces an entry it keeps the
   `gloss_zh` of the old one unchanged.
+- `gloss_source`, `gloss_license`, `gloss_status` (all optional) are the provenance of `gloss_en`
+  and `gloss_zh`, for when it differs from the pronunciation's. Reviewing a pronunciation does not
+  review the gloss (reviewers do not see glosses), so when the annotation import replaces an entry
+  it copies the old gloss provenance (the old `gloss_*` fields, else the old `source`, `license`
+  and `status`) into these fields, and never sets `gloss_status` to `native-verified`. If the old
+  entry had no gloss the fields are left out. When a field is absent the entry's own `source`,
+  `license` or `status` apply. `pnpm data:check` validates them like the main ones (registered
+  source, matching license, valid status) and rejects `gloss_status: native-verified` (no tool
+  produces a verified gloss yet) and gloss provenance on an entry without a gloss. An entry with
+  source `ct-annotation` and a non-empty gloss must have `gloss_status`. The extension labels a
+  gloss by `gloss_status ?? status` and `gloss_source ?? source`; the pronunciation keeps the
+  entry's `status`.
 - `note` (optional) says why the entry is in the lexicon, e.g. `irregular: rules give doje`.
   When the annotation import replaces an entry, the old note is kept: the new note is the
   reviewer's note (and, if the gloss came from another source, `gloss_en from source <id>`),
@@ -293,15 +305,15 @@ correction, produce nothing. New entries have `source` `ct-annotation` and licen
 
 **Merge rules**, key = dialect + word:
 
-| Existing entry                             | Annotation                           | Result                                                                                                                                                         |
-| ------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| none                                       | any usable item                      | New entry with the next id `lhasa-NNNNNN`.                                                                                                                     |
-| `seed`, `auto` or `needs-native-review`    | native-verified                      | Replaced (same id). The gloss is kept; if it came from another source, the note records which. The old note follows the new one as ` \| previous: <old note>`. |
-| `native-verified`, same pronunciation      | any                                  | Unchanged.                                                                                                                                                     |
-| `native-verified`, different pronunciation | any                                  | **Not overwritten.** Reported as a conflict for the maintainers to decide.                                                                                     |
-| `auto`, different pronunciation            | non-verified (`needs-native-review`) | Replaced, status `needs-native-review`; the old note is kept the same way.                                                                                     |
-| `seed` or `needs-native-review`, different | non-verified                         | Not overwritten, reported as a conflict.                                                                                                                       |
-| same pronunciation                         | non-verified                         | Unchanged.                                                                                                                                                     |
+| Existing entry                             | Annotation                           | Result                                                                                                                                                                                                                                   |
+| ------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| none                                       | any usable item                      | New entry with the next id `lhasa-NNNNNN`.                                                                                                                                                                                               |
+| `seed`, `auto` or `needs-native-review`    | native-verified                      | Replaced (same id). The gloss is kept with its own provenance (`gloss_source`, `gloss_license`, `gloss_status`); if it came from another source, the note records which. The old note follows the new one as ` \| previous: <old note>`. |
+| `native-verified`, same pronunciation      | any                                  | Unchanged.                                                                                                                                                                                                                               |
+| `native-verified`, different pronunciation | any                                  | **Not overwritten.** Reported as a conflict for the maintainers to decide.                                                                                                                                                               |
+| `auto`, different pronunciation            | non-verified (`needs-native-review`) | Replaced, status `needs-native-review`; the old note is kept the same way.                                                                                                                                                               |
+| `seed` or `needs-native-review`, different | non-verified                         | Not overwritten, reported as a conflict.                                                                                                                                                                                                 |
+| same pronunciation                         | non-verified                         | Unchanged.                                                                                                                                                                                                                               |
 
 Inside one file, later items see the effect of earlier ones. The merged lexicon is checked with
 the same validation as `pnpm data:build`.
