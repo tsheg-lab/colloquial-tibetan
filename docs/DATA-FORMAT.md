@@ -68,6 +68,20 @@ The pronunciation lexicon. One JSON object per line (`LexiconEntry` in `core/src
   ones); `g2pWord` then warns that the per-syllable tones are approximate.
 - `gloss_en` may only come from an openly licensed source; otherwise it is `""`.
 - `note` (optional) says why the entry is in the lexicon, e.g. `irregular: rules give doje`.
+  When the annotation import replaces an entry, the old note is kept: the new note is the
+  reviewer's note (and, if the gloss came from another source, `gloss_en from source <id>`),
+  then ` | previous: <old note>`. If there is nothing else to say, the note is just
+  `previous: <old note>`. For example `irregular: rules give doje` becomes
+  `family says dorje | previous: irregular: rules give doje`. Whitespace in the old note is
+  collapsed like in any note. The note is a single text field, so the history reads as one line;
+  a note is never dropped by a merge.
+- `word` (lexicon) and the `variant` and `standard` cells of the variant table must not contain
+  the Tibetan marks U+0F35 (ngas bzung nyi zla), U+0F37 (ngas bzung sgor rtags) or U+0F39
+  (tsa -phru): such a mark makes a second entry that looks almost the same as the plain word.
+  `pnpm data:check` (`validateLexicon`, `validateVariants`) and the annotation import reject them
+  and name the code point.
+- Every text field of a lexicon or variant row must be well-formed UTF-16: a lone surrogate
+  (for example `"x\ud800y"` in a note) is rejected by `pnpm data:check` and by the import.
 - Hand-drafted entries use `source` `ct-draft` and status `needs-native-review`; the validator
   rejects `seed` and `native-verified` for machine-written sources.
 - When `g2pWord` finds a word in the lexicon it returns the entry as is (`method: "lexicon"`);
@@ -116,14 +130,14 @@ both the annotator and the import script `pnpm lexicon:import` use. Contributed 
 | Field              | Meaning                                                                                                                                                                                                                                                                                  |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `format`           | Always `colloquial-tibetan-annotations`.                                                                                                                                                                                                                                                 |
-| `version`          | `1`.                                                                                                                                                                                                                                                                                     |
+| `version`          | The integer `1`: `1.0`, `1e0`, `"1"` and `true` are rejected.                                                                                                                                                                                                                            |
 | `license`          | Must be `CC-BY-SA-4.0`.                                                                                                                                                                                                                                                                  |
 | `consent`          | Must be exactly `My annotations are released under CC BY-SA 4.0.` Files without it are rejected on import.                                                                                                                                                                               |
 | `dialect`          | `lhasa` in v1. Lowercase tag; decides which `data/lexicon/<dialect>.jsonl` file is merged into.                                                                                                                                                                                          |
-| `reviewer`         | Optional handle (for example a GitHub username), `""` if none. No real name or email is needed. Printable ASCII only; a native speaker's handle must be a GitHub user name.                                                                                                              |
-| `native_speaker`   | `true` only if the reviewer ticked "I am a native speaker of Tibetan" (any variety). Whether answers can be `native-verified` for the Lhasa lexicon is decided by `reviewer_variety`, not by this box.                                                                                   |
+| `reviewer`         | Optional handle (for example a GitHub username), `""` if none. No real name or email is needed. Printable ASCII only, no leading `@`, at most 64 characters; a native speaker's handle must be a GitHub user name. Written exactly as it is published.                                   |
+| `native_speaker`   | `true` or `false` (in CSV exactly `true` or `false`, lowercase). `true` only if the reviewer ticked "I am a native speaker of Tibetan" (any variety). Whether answers can be `native-verified` for the Lhasa lexicon is decided by `reviewer_variety`, not by this box.                  |
 | `reviewer_variety` | Optional. Added within format `version` 1, so older files without it still import, as `""`. The accent the reviewer declared: `lhasa`, `lhasa-diaspora`, `tsang`, `other-u-tsang`, `kham`, `amdo`, `other`, or `""` if not given. An unknown id rejects the file. See "Reviewer accent". |
-| `exported_at`      | ISO 8601 timestamp.                                                                                                                                                                                                                                                                      |
+| `exported_at`      | ISO 8601 timestamp, not in the future (10 minutes of clock skew are allowed).                                                                                                                                                                                                            |
 | `tool`             | For example `annotator 0.1.0`.                                                                                                                                                                                                                                                           |
 | `items[].word`     | The word in standard spelling: pure Tibetan script, NFC, syllables joined by one tsheg, no trailing tsheg or shad, and equal to what `normalize()` returns for it (see "Validation on import").                                                                                          |
 | `items[].input`    | The spelling the word came from, only present if it differs from `word` (for example a variant spelling that was normalized).                                                                                                                                                            |
@@ -131,7 +145,7 @@ both the annotator and the import script `pnpm lexicon:import` use. Contributed 
 | `verdict`          | `right`, `wrong` or `skip`.                                                                                                                                                                                                                                                              |
 | `corrected`        | The reviewer's pronunciation (same shape as `proposed`), or `null`. Only allowed with `wrong`.                                                                                                                                                                                           |
 | `note`             | Free text, may be empty.                                                                                                                                                                                                                                                                 |
-| `reviewed_at`      | ISO 8601 timestamp of the verdict.                                                                                                                                                                                                                                                       |
+| `reviewed_at`      | ISO 8601 timestamp of the verdict, not in the future (10 minutes of clock skew are allowed).                                                                                                                                                                                             |
 
 Only words with a verdict are exported; words the reviewer never reached are left out.
 
@@ -146,15 +160,24 @@ word,input,proposed_thl,proposed_tones,verdict,corrected_thl,corrected_tones,not
 ཆུ་བོ,,chuwo,HL,wrong,chuwo,LL,,2026-11-30T10:00:20.000Z
 ```
 
+The header row must be exactly `word,input,proposed_thl,proposed_tones,verdict,corrected_thl,corrected_tones,note,reviewed_at`:
+same names, case and order, no spaces, no extra or missing column (the error names the first
+wrong column). `native_speaker` is exactly `true` or `false`. The comment line has no `version`
+key (the exporter writes none); if a file has one, it must be exactly `1`.
+
 Tones are written as a string of `H` and `L`, for example `HL`. Fields containing a comma, a
 double quote or a line break are quoted as in RFC 4180 (a double quote is written `""`). Open the
 file as UTF-8 text; it has no byte order mark (one is accepted on import).
 
 **Formula guard (OWASP "CSV injection").** On export, any field that begins with `=`, `+`, `-`,
 `@`, a tab or a carriage return gets a leading apostrophe (`'`), so a spreadsheet shows it as
-text instead of running it as a formula. A field that already begins with apostrophes followed by
-such a character gets one more, so the escaping is reversible. On import, a field that begins
-with one of those characters **without** the apostrophe is rejected (the whole file fails). In
+text instead of running it as a formula. The check looks at the field after its leading blanks
+(whitespace, no-break and zero-width spaces, BOM) are cut, so ` =HYPERLINK(...)` is escaped
+too. A field that already begins with apostrophes followed by such a character gets one more, so
+the escaping is reversible. On import, every column is checked the same way: a field whose
+first character, after the leading blanks, is one of those characters **without** the
+apostrophe is rejected (the whole file fails), so ` =HYPERLINK(...)` cannot slip in as a note
+that the import later trims. In
 the `note` column the leading apostrophe is removed again; no other column can legitimately
 start with such a character, and an apostrophe-prefixed value there fails validation. The comment
 line may hold each key (`license`, `consent`, `dialect`, `reviewer`, `native_speaker`,
@@ -174,19 +197,26 @@ if any of these fails:
   syllable (`པདྨེ` in pasted text), and such a word must still be exportable.
 - **Tones**: an array of `H`/`L`, 1 to 12 entries (for `corrected`, and `proposed` of a `right`
   verdict).
-- **`word`**: pure Tibetan script (no spaces, Latin letters or digits), already canonical (NFC, one
+- **`word`**: pure Tibetan script (no spaces, Latin letters or digits) without the marks U+0F35,
+  U+0F37 and U+0F39 (rejected with the code point named, never removed), already canonical (NFC, one
   tsheg between syllables, no trailing tsheg or shad), and equal to the default `normalize()` of
   the word. A word that `normalize()` would change (a variant spelling such as `ཡོ་རེ`, standard
   `ཡོད་རེད`) is rejected with the normalized form in the message: fix it in the annotator, which
   reviews words under their normalized form and keeps the original in `input`. Words are never
   silently cleaned up on import.
-- **`input`**, if present: Tibetan text.
+- **`input`**, if present: Tibetan text (it is not stored in the lexicon).
+- **Every text field** (notes, `reviewer`, `tool`, `word`, `input`, THL, JSON keys): well-formed
+  UTF-16. A lone surrogate (JSON `"x\ud800y"`) is rejected with the path of the field, in JSON
+  and in CSV.
 - **`note`**: at most 2000 characters; no email address (also `jane at example dot com`,
   `jane[at]example`, `jane@example`) and no phone-number-like number (seven or more digits, also
   Tibetan or full-width digits), no control characters (notes are copied into the published
   lexicon). This is a heuristic, not a guarantee. Also, `reviewer` must not be an email address.
-- **`reviewer`**: control characters, bidi controls (U+200E/F, U+202A-U+202E, U+2066-U+2069) and
-  any non-ASCII character are rejected, never silently removed. If `native_speaker` is `true`, it
+- **`reviewer`**: the handle is published exactly as it is written, so it is never repaired. A
+  leading `@` is rejected (write `bob`, not `@bob`), and so are spaces at the start or end, more
+  than 64 characters, control characters, bidi controls (U+200E/F, U+202A-U+202E,
+  U+2066-U+2069) and any non-ASCII character. In the annotator, spaces at the ends of what you type
+  are cut when you export (and the Export panel shows exactly that text). If `native_speaker` is `true`, it
   must match `^[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}$` (a GitHub user name: no consecutive hyphens).
 - **`reviewer_variety`**: one of the seven ids or empty; anything else (another case, a place name
   such as `shigatse`, a number) rejects the file.
@@ -196,7 +226,10 @@ if any of these fails:
 - **JSON keys**: a key that occurs twice in the same object (`"native_speaker"` twice, also
   written with escapes) is rejected; `JSON.parse` would silently keep the last one.
 - **`reviewed_at`** (and `exported_at`, if not empty): a real ISO 8601 date (`2026-11-30`) or
-  timestamp (`2026-11-30T10:00:00Z`), not in the future. `2026-02-31` is rejected.
+  timestamp (`2026-11-30T10:00:00Z`), not in the future. A timestamp is compared as a full instant
+  in UTC (its offset is applied; one without a zone counts as UTC) and may be at most 10 minutes
+  ahead of the clock of the machine that imports (clock skew), so a later time today is rejected.
+  A plain date counts as the start of that day in UTC. `2026-02-31` is rejected.
 - **`dialect`**: `lhasa` (the only dialect in v1).
 - The file must be at most 20 MB.
 
@@ -247,15 +280,15 @@ correction, produce nothing. New entries have `source` `ct-annotation` and licen
 
 **Merge rules**, key = dialect + word:
 
-| Existing entry                             | Annotation                           | Result                                                                                         |
-| ------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| none                                       | any usable item                      | New entry with the next id `lhasa-NNNNNN`.                                                     |
-| `seed`, `auto` or `needs-native-review`    | native-verified                      | Replaced (same id). The gloss is kept; if it came from another source, the note records which. |
-| `native-verified`, same pronunciation      | any                                  | Unchanged.                                                                                     |
-| `native-verified`, different pronunciation | any                                  | **Not overwritten.** Reported as a conflict for the maintainers to decide.                     |
-| `auto`, different pronunciation            | non-verified (`needs-native-review`) | Replaced, status `needs-native-review`.                                                        |
-| `seed` or `needs-native-review`, different | non-verified                         | Not overwritten, reported as a conflict.                                                       |
-| same pronunciation                         | non-verified                         | Unchanged.                                                                                     |
+| Existing entry                             | Annotation                           | Result                                                                                                                                                         |
+| ------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| none                                       | any usable item                      | New entry with the next id `lhasa-NNNNNN`.                                                                                                                     |
+| `seed`, `auto` or `needs-native-review`    | native-verified                      | Replaced (same id). The gloss is kept; if it came from another source, the note records which. The old note follows the new one as ` \| previous: <old note>`. |
+| `native-verified`, same pronunciation      | any                                  | Unchanged.                                                                                                                                                     |
+| `native-verified`, different pronunciation | any                                  | **Not overwritten.** Reported as a conflict for the maintainers to decide.                                                                                     |
+| `auto`, different pronunciation            | non-verified (`needs-native-review`) | Replaced, status `needs-native-review`; the old note is kept the same way.                                                                                     |
+| `seed` or `needs-native-review`, different | non-verified                         | Not overwritten, reported as a conflict.                                                                                                                       |
+| same pronunciation                         | non-verified                         | Unchanged.                                                                                                                                                     |
 
 Inside one file, later items see the effect of earlier ones. The merged lexicon is checked with
 the same validation as `pnpm data:build`.

@@ -8,6 +8,7 @@ import {
   type NormalizerOptions,
 } from "./normalize.js";
 import { joinSyllables, splitSyllables } from "./syllables.js";
+import { forbiddenMarkProblem, loneSurrogate } from "./text.js";
 import {
   REVIEWER_VARIETIES,
   STATUSES,
@@ -136,6 +137,38 @@ function checkCellShape(
     bad("contains the non-breaking tsheg U+0F0C; use the ordinary tsheg U+0F0B");
   }
   if (LATIN_OR_DIGIT.test(value)) bad("contains Latin letters or digits");
+  const mark = forbiddenMarkProblem(value);
+  if (mark) bad(mark);
+}
+
+/**
+ * Every text field of a table row must be well-formed UTF-16 (no lone surrogate): such a string
+ * is not valid Unicode text, and tools disagree on what to do with it. Nested objects (the
+ * pronunciation of a lexicon entry) are checked too.
+ */
+function checkWellFormed(
+  file: string,
+  id: string,
+  row: object,
+  issues: ValidationIssue[],
+  prefix = "",
+): void {
+  for (const [key, value] of Object.entries(row)) {
+    if (typeof value === "string") {
+      const bad = loneSurrogate(value);
+      if (bad) {
+        issues.push(
+          err(
+            file,
+            id,
+            `${prefix}${key} is not well-formed UTF-16 (lone surrogate ${bad}); remove or replace it`,
+          ),
+        );
+      }
+    } else if (key === "pronunciation" && typeof value === "object" && value !== null) {
+      checkWellFormed(file, id, value, issues, `${prefix}${key}.`);
+    }
+  }
 }
 
 export function validateSources(rows: SourceInfo[]): ValidationIssue[] {
@@ -381,6 +414,7 @@ export function validateVariants(
       pairs.set(key, r.id);
     }
     checkCommon(file, r.id, VARIANT_ID, r, srcMap, issues);
+    checkWellFormed(file, r.id, r, issues);
     if (!KIND.test(r.kind)) {
       issues.push(
         err(
@@ -446,6 +480,7 @@ export function validateLexicon(
     if (ids.has(e.id)) issues.push(err(file, e.id, "duplicate id"));
     ids.add(e.id);
     checkCommon(file, e.id, LEXICON_ID, e, srcMap, issues);
+    checkWellFormed(file, e.id, e, issues);
     checkTibetan(file, e.id, "word", e.word, issues);
     checkCellShape(file, e.id, "word", e.word, issues);
     if (!e.pronunciation || typeof e.pronunciation.thl !== "string" || !e.pronunciation.thl) {

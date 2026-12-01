@@ -170,6 +170,7 @@ describe("wordsFromFile", () => {
       words: [],
       ignored: 0,
       mixed: 0,
+      marked: 0,
       truncated: false,
     });
   });
@@ -190,5 +191,63 @@ describe("mergeWords", () => {
     const cur = [{ word: "ཆོས" }];
     mergeWords(cur, [{ word: "ཆུ་བོ" }]);
     expect(cur).toHaveLength(1);
+  });
+});
+
+describe("Tibetan marks U+0F35, U+0F37 and U+0F39 (left out, never removed)", () => {
+  const MARKS = ["\u0F35", "\u0F37", "\u0F39"];
+
+  it.each(MARKS)("standardForm of a word with %j is empty", (mark) => {
+    expect(standardForm(`ཆུ་བོ${mark}`)).toBe("");
+    expect(standardForm(`ཆུ${mark}་བོ`)).toBe("");
+    expect(standardForm("ཆུ་བོ")).toBe("ཆུ་བོ");
+  });
+
+  it.each(MARKS)("pasted text: the piece with %j is skipped and counted, not stripped", (mark) => {
+    const r = wordsFromTextReport(`ཆོས ཆུ་བོ${mark} ཆུ་བོ`);
+    expect(r.words.map((w) => w.word)).toEqual(["ཆོས", "ཆུ་བོ"]);
+    expect(r.marked).toBe(1);
+    expect(r.mixed).toBe(0);
+    // The plain word is not made from the marked one: no `input` carrying the mark.
+    expect(
+      r.words.every((w) => w.input === undefined || !/[\u0F35\u0F37\u0F39]/.test(w.input)),
+    ).toBe(true);
+  });
+
+  it("a marked word is not cut into its unmarked syllables either", () => {
+    const r = wordsFromTextReport("ཆུ་བོ\u0F37།");
+    expect(r.words).toEqual([]);
+    expect(r.marked).toBe(1);
+  });
+
+  it("counts every marked piece once; pieces are cut at spaces and shads", () => {
+    const r = wordsFromTextReport("ཆུ་བོ\u0F35 ཆོས། ཆུ་བོ\u0F39། སྐད་ཆ\u0F37 ཆོས");
+    expect(r.words.map((w) => w.word)).toEqual(["ཆོས"]);
+    expect(r.marked).toBe(3);
+  });
+
+  it("text without the marks is unchanged: marked is 0", () => {
+    expect(wordsFromTextReport("ཆོས ཆུ་བོ").marked).toBe(0);
+  });
+
+  it("a list line with a mark gives no word and is counted as marked, not as ignored", () => {
+    for (const mark of MARKS) {
+      expect(wordsFromLine(`ཆུ་བོ${mark}`)).toEqual([]);
+    }
+    const r = wordsFromFile("w.txt", "ཆོས\nཆུ་བོ\u0F37\nheader\nསྐད་ཆ\u0F39།");
+    expect(r.words.map((w) => w.word)).toEqual(["ཆོས"]);
+    expect(r.marked).toBe(2);
+    expect(r.ignored).toBe(1);
+    const csv = wordsFromFile("w.csv", "word\nཆུ་བོ\u0F35,x\nཆོས,y\n");
+    expect(csv.words.map((w) => w.word)).toEqual(["ཆོས"]);
+    expect(csv.marked).toBe(1);
+  });
+
+  it("no word the annotator can produce carries one of the marks", () => {
+    const text = MARKS.map((m) => `ཆུ་བོ${m} ཆོས${m}`).join(" ");
+    for (const w of [...wordsFromText(text), ...wordsFromFile("x.txt", text).words]) {
+      expect(w.word).not.toMatch(/[\u0F35\u0F37\u0F39]/);
+    }
+    for (const w of builtinWords()) expect(w.word).not.toMatch(/[\u0F35\u0F37\u0F39]/);
   });
 });

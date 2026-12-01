@@ -4,6 +4,7 @@
  */
 import {
   canonicalWord,
+  hasForbiddenMark,
   hasTibetan,
   joinSyllables,
   parseCsvRows,
@@ -102,6 +103,13 @@ export interface TextWords {
   words: WordEntry[];
   /** Whitespace-separated pieces that mix Tibetan with Latin letters or digits, left out. */
   mixed: number;
+  /**
+   * Pieces of Tibetan text (between spaces and shads) with one of the marks U+0F35, U+0F37 or
+   * U+0F39, left out. The lexicon does not accept these marks inside a word, and they are not
+   * removed: U+0F39 (tsa -phru) changes the letter it is on, so removing it could turn the text
+   * into a different word.
+   */
+  marked: number;
 }
 
 /** Ranges of the whitespace-separated pieces of `text` that mix Tibetan and other letters/digits. */
@@ -117,11 +125,25 @@ function mixedRanges(text: string): { start: number; end: number }[] {
 }
 
 /**
+ * Ranges of the pieces of Tibetan text of `text` (cut at spaces and shads) that contain one of the
+ * marks U+0F35, U+0F37 or U+0F39: such a piece is never offered as a word, or as part of one.
+ */
+function markedRanges(text: string): { start: number; end: number }[] {
+  const out: { start: number; end: number }[] = [];
+  for (const m of text.matchAll(/[^\s\u0F0D-\u0F14]+/g)) {
+    if (hasForbiddenMark(m[0]))
+      out.push({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length });
+  }
+  return out;
+}
+
+/**
  * Normalize `text` (Unicode clean-up and variant to standard), cut it into words with the
  * dictionary and return the distinct words in order of first appearance. A word that came from
  * a variant spelling remembers it in `input`. Only pure Tibetan words are returned: a piece of
  * text that glues Latin letters or digits to Tibetan (no space between) is skipped and counted
- * in `mixed`, so it can never turn into a different word.
+ * in `mixed`, so it can never turn into a different word. Pieces with the marks U+0F35, U+0F37 or
+ * U+0F39 are skipped and counted in `marked` (see `TextWords`).
  */
 export function wordsFromTextReport(text: string, opts: TextOptions = {}): TextWords {
   const includeUnknown = opts.includeUnknown ?? true;
@@ -136,12 +158,19 @@ export function wordsFromTextReport(text: string, opts: TextOptions = {}): TextW
   }
   const mixedAt = mixedRanges(norm);
   const mixedHit = new Set<number>();
+  const markedAt = markedRanges(norm);
+  const markedHit = new Set<number>();
   const out = new Map<string, WordEntry>();
   for (const seg of segment(norm, dictionary())) {
     if (seg.type !== "word") continue;
     const piece = mixedAt.findIndex((r) => seg.start >= r.start && seg.start < r.end);
     if (piece !== -1) {
       mixedHit.add(piece);
+      continue;
+    }
+    const marked = markedAt.findIndex((r) => seg.start >= r.start && seg.start < r.end);
+    if (marked !== -1) {
+      markedHit.add(marked);
       continue;
     }
     if (!seg.inDict && !includeUnknown) continue;
@@ -152,7 +181,7 @@ export function wordsFromTextReport(text: string, opts: TextOptions = {}): TextW
     const from = hit && hit.end === wordEnd ? canonicalWord(hit.from) : "";
     out.set(word, from && from !== word ? { word, input: from } : { word });
   }
-  return { words: [...out.values()], mixed: mixedHit.size };
+  return { words: [...out.values()], mixed: mixedHit.size, marked: markedHit.size };
 }
 
 /** Like `wordsFromTextReport`, only the words. */
@@ -168,12 +197,13 @@ function looksLikeText(line: string): boolean {
 
 /** One list entry (a line or a CSV cell): normally a single word, normalized. */
 function lineReport(raw: string): TextWords {
-  if (!hasTibetan(raw)) return { words: [], mixed: 0 };
+  if (!hasTibetan(raw)) return { words: [], mixed: 0, marked: 0 };
   if (looksLikeText(raw)) return wordsFromTextReport(raw);
+  if (hasForbiddenMark(raw)) return { words: [], mixed: 0, marked: 1 };
   const word = standardForm(raw);
-  if (word === "") return { words: [], mixed: 0 };
+  if (word === "") return { words: [], mixed: 0, marked: 0 };
   const typed = canonicalWord(raw);
-  return { words: [typed !== word ? { word, input: typed } : { word }], mixed: 0 };
+  return { words: [typed !== word ? { word, input: typed } : { word }], mixed: 0, marked: 0 };
 }
 
 export function wordsFromLine(raw: string): WordEntry[] {
@@ -186,6 +216,8 @@ export interface FileWords {
   ignored: number;
   /** Pieces of text that mix Tibetan with Latin letters or digits and were left out. */
   mixed: number;
+  /** Pieces of text with the marks U+0F35, U+0F37 or U+0F39, left out (see `TextWords`). */
+  marked: number;
   /** True if the file had more than MAX_INPUT_LINES lines and was cut. */
   truncated: boolean;
 }
@@ -200,13 +232,17 @@ export function wordsFromFile(name: string, text: string): FileWords {
   const out = new Map<string, WordEntry>();
   let ignored = 0;
   let mixed = 0;
+  let marked = 0;
   for (const cell of cells.slice(0, MAX_INPUT_LINES)) {
     const found = lineReport(cell);
     mixed += found.mixed;
-    if (found.words.length === 0 && found.mixed === 0 && cell.trim() !== "") ignored++;
+    marked += found.marked;
+    if (found.words.length === 0 && found.mixed === 0 && found.marked === 0 && cell.trim() !== "") {
+      ignored++;
+    }
     for (const w of found.words) if (!out.has(w.word)) out.set(w.word, w);
   }
-  return { words: [...out.values()], ignored, mixed, truncated };
+  return { words: [...out.values()], ignored, mixed, marked, truncated };
 }
 
 export interface MergeResult {

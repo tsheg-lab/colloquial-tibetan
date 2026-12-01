@@ -26,6 +26,10 @@ const PROBLEMS: Rule[] = [
     (_m, t) => t("p.noteControl", { what: t("p.whatNote") }),
   ],
   [
+    /^(?:the note )?contains a lone UTF-16 surrogate \(([^)]*)\)/,
+    (m, t) => t("p.noteSurrogate", { what: t("p.whatNote"), code: m[1] as string }),
+  ],
+  [
     /^(?:the note )?contains an email address/,
     (_m, t) => t("p.noteEmail", { what: t("p.whatNote") }),
   ],
@@ -36,6 +40,14 @@ const PROBLEMS: Rule[] = [
   [
     /^handle contains a character that is not allowed \(([\s\S]*)\); use only ASCII/,
     (m, t) => t("p.handleChar", { char: m[1] as string }),
+  ],
+  [
+    /^handle ([\s\S]*) must not start with "@"/,
+    (m, t) => t("p.handleAt", { handle: m[1] as string }),
+  ],
+  [
+    /^handle ([\s\S]*) must be at most 64 characters \(it has (\d+)\)$/,
+    (m, t) => t("p.handleLong", { handle: m[1] as string, n: Number(m[2]) }),
   ],
   [
     /^a native speaker's handle must be a GitHub user name \(([\s\S]*)\): 1 to 39/,

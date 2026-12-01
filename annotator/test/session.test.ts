@@ -16,7 +16,10 @@ import {
   browserStorage,
   buildExport,
   checkCorrection,
+  checkHandle,
   checkNote,
+  exportProblem,
+  handleAsExported,
   clearSavedSession,
   emptySession,
   exportFileName,
@@ -253,7 +256,7 @@ describe("buildExport", () => {
 
   it("exports reviewed words in list order, with the documented fields", () => {
     const s = sampleSession();
-    s.reviewer = "@example-reviewer";
+    s.reviewer = "  example-reviewer ";
     s.nativeSpeaker = false;
     review(s, "ཨ་མདོ", "skip");
     review(s, "ཆོས", "right");
@@ -418,5 +421,100 @@ describe("proposalFor", () => {
       expect(proposalFor(word)).toEqual(g);
       expect(proposalFor(word)).toBe(proposalFor(word));
     }
+  });
+});
+
+describe("reviewer handle: shown exactly as it is exported and checked (#8)", () => {
+  const withHandle = (reviewer: string, nativeSpeaker = false): Session => ({
+    ...sampleSession(),
+    reviewer,
+    nativeSpeaker,
+  });
+
+  it("a handle with a leading @ is not exported and the error quotes the shown handle", () => {
+    const s = withHandle("@bob");
+    const shown = handleAsExported(s);
+    expect(shown).toBe("@bob");
+    const problem = checkHandle(s) as string;
+    expect(problem).toContain(`handle ${shown} must not start with "@"`);
+    expect(exportProblem(s)).toContain(problem);
+  });
+
+  it("the exported handle is the shown handle (spaces at the ends cut, nothing else)", () => {
+    for (const typed of ["bob", "  bob", "bob  ", "  b-o_b.1 "]) {
+      const s = withHandle(typed);
+      expect(checkHandle(s)).toBeNull();
+      expect(buildExport(s, "annotator 0.1.0").reviewer).toBe(handleAsExported(s));
+      expect(handleAsExported(s)).toBe(typed.trim());
+    }
+  });
+
+  it("the shown handle is the text every handle error quotes", () => {
+    for (const [typed, native] of [
+      ["@bob", false],
+      ["@bob", true],
+      ["a b", false],
+      ["some_one", true],
+      ["x".repeat(70), false],
+      ["bob\u202eevil", false],
+      ["bob\u001b[2J", true],
+    ] as const) {
+      const s = withHandle(typed, native);
+      const problem = checkHandle(s);
+      expect(problem, typed).not.toBeNull();
+      const shown = handleAsExported(s);
+      // Control and bidi characters are shown as \\uXXXX, the same way in both places.
+      // eslint-disable-next-line no-control-regex
+      expect(shown).not.toMatch(/[\u0000-\u001f\u202e]/);
+      const quotes = problem?.includes(shown) || problem?.includes("(\\u");
+      expect(quotes, `${typed}: ${problem}`).toBe(true);
+    }
+  });
+
+  it("a long handle is rejected, not cut", () => {
+    const s = withHandle("x".repeat(70));
+    expect(checkHandle(s)).toMatch(/at most 64 characters/);
+    expect(exportProblem(s)).not.toBeNull();
+  });
+});
+
+describe("notes with lone surrogates (#6)", () => {
+  it("checkNote and checkCorrection reject a lone surrogate", () => {
+    expect(checkNote("x\ud800y")).toMatch(/^the note contains a lone UTF-16 surrogate \(U\+D800\)/);
+    expect(checkNote("fine \u{1F600}")).toBeNull();
+    const c = checkCorrection(
+      { thl: "chuwo", tones: ["H"], note: "x\udc00y" },
+      { thl: "a", tones: ["H"] },
+    );
+    expect(c.ok).toBe(false);
+    expect(c.error).toMatch(/lone UTF-16 surrogate/);
+  });
+});
+
+describe("reviveSession: words with the marks U+0F35, U+0F37, U+0F39 (#4)", () => {
+  it("drops them, with their reviews, and keeps the plain word", () => {
+    const g = proposalFor("ཆུ་བོ");
+    const review = {
+      verdict: "right",
+      proposed: { thl: g.thl, tones: g.tones },
+      corrected: null,
+      note: "",
+      reviewed_at: "2026-11-30T10:00:00.000Z",
+    };
+    const s = reviveSession({
+      version: 1,
+      words: [
+        { word: "ཆུ་བོ\u0F37" },
+        { word: "ཆུ་བོ" },
+        { word: "ཆུ\u0F35་བོ" },
+        { word: "ཆོས\u0F39" },
+      ],
+      reviews: { "ཆུ་བོ\u0F37": review, "ཆུ་བོ": review },
+      index: 0,
+      reviewer: "",
+      nativeSpeaker: false,
+    });
+    expect(s?.words).toEqual([{ word: "ཆུ་བོ" }]);
+    expect(Object.keys(s?.reviews ?? {})).toEqual(["ཆུ་བོ"]);
   });
 });

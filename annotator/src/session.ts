@@ -10,12 +10,14 @@ import {
   CONSENT_LINE,
   REVIEWER_VARIETIES,
   VERIFYING_VARIETIES,
+  escapeForDisplay,
   handleProblem,
   noteProblem,
   pronunciationProblem,
   sanitizeHandle,
   samePronunciation,
   toneCountWarning,
+  trimHandle,
   type AnnotationFile,
   type AnnotationItem,
   type AnnotationPronunciation,
@@ -46,7 +48,7 @@ export interface Session {
   reviews: Record<string, Review>;
   /** Index of the word shown in the review screen. */
   index: number;
-  /** Reviewer handle as typed (sanitized on export). */
+  /** Reviewer handle as typed (exported with the spaces at both ends cut, nothing else changed). */
   reviewer: string;
   nativeSpeaker: boolean;
   /** Accent the reviewer declared (one of `REVIEWER_VARIETIES`), "" if not given. Never a place. */
@@ -219,6 +221,15 @@ export interface CorrectionCheck {
   sameAsProposal: boolean;
   /** Tone count differs from the written syllables (not an error), else null. */
   warning: string | null;
+}
+
+/**
+ * The reviewer handle exactly as it will be exported and as the handle checks quote it: spaces at
+ * both ends cut, nothing else changed, control characters shown as \\uXXXX. The Export panel and
+ * the Settings preview show this text, so it always matches the error message.
+ */
+export function handleAsExported(session: Pick<Session, "reviewer">): string {
+  return escapeForDisplay(trimHandle(session.reviewer));
 }
 
 /** Why the reviewer handle cannot be exported as typed (null if it can). */

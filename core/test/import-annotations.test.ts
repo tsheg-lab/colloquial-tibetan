@@ -552,3 +552,160 @@ describe("rebuildDerivedFiles (what lexicon:import runs after writing)", () => {
     expect(res.instruction).toMatch(/pnpm data:build.*failed.*pnpm annotator:release/s);
   });
 });
+
+describe("importAnnotationFiles: importer nits (#4 to #8)", () => {
+  const base = () => JSON.parse(readFileSync(fixture, "utf8")) as Record<string, unknown>;
+  const write = (name: string, text: string): string => {
+    const p = join(tmp, name);
+    writeFileSync(p, text);
+    return p;
+  };
+  const item = (patch: Record<string, unknown>): Record<string, unknown> => ({
+    word: "རྡོ་རྗེ",
+    proposed: { thl: "dorje", tones: ["H", "L"] },
+    verdict: "right",
+    corrected: null,
+    note: "",
+    reviewed_at: "2026-11-30T10:00:00.000Z",
+    ...patch,
+  });
+  const native = (items: Record<string, unknown>[], patch: Record<string, unknown> = {}): string =>
+    JSON.stringify({
+      ...base(),
+      reviewer: "native-reviewer",
+      native_speaker: true,
+      reviewer_variety: "lhasa",
+      items,
+      ...patch,
+    });
+  const seedLexicon = (name: string, note?: string): string => {
+    const dir = join(tmp, name);
+    mkdirSync(dir, { recursive: true });
+    const seed: LexiconEntry = {
+      id: "lhasa-000001",
+      word: "རྡོ་རྗེ",
+      dialect: "lhasa",
+      pronunciation: { thl: "doje", tones: ["H", "L"] },
+      gloss_en: "",
+      source: "ct-draft",
+      license: "CC-BY-SA-4.0",
+      status: "needs-native-review",
+      ...(note ? { note } : {}),
+    };
+    writeFileSync(lexiconPath(dir, "lhasa"), serializeLexicon([seed]));
+    return dir;
+  };
+
+  it("#7: verifying an existing entry keeps its note in the written lexicon", () => {
+    const dir = seedLexicon("keep-note", "irregular: rules give doje");
+    const f = write("keep-note.json", native([item({ note: "family says dorje" })]));
+    const res = importAnnotationFiles([f], { lexiconDir: dir });
+    expect(res.ok).toBe(true);
+    expect(res.files[0]?.report?.verified).toBe(1);
+    const e = readLexicon(dir)[0] as LexiconEntry;
+    expect(e.status).toBe("native-verified");
+    expect(e.pronunciation.thl).toBe("dorje");
+    expect(e.note).toBe("family says dorje | previous: irregular: rules give doje");
+  });
+
+  it("#4: a word with U+0F37 fails the import and writes nothing", () => {
+    const dir = seedLexicon("mark");
+    const before = readFileSync(lexiconPath(dir, "lhasa"), "utf8");
+    const f = write("mark.json", native([item({ word: "ཆུ་བོ\u0F37" })]));
+    const res = importAnnotationFiles([f], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/items\[0\]\.word:.*U\+0F37/);
+    expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(before);
+  });
+
+  it("#4: an existing lexicon entry with a mark is reported by the merged-lexicon check", () => {
+    const dir = join(tmp, "mark-existing");
+    mkdirSync(dir, { recursive: true });
+    const bad: LexiconEntry = {
+      ...(fixtureEntries[0] as LexiconEntry),
+      word: "ཁ་ལག\u0F39",
+    };
+    writeFileSync(lexiconPath(dir, "lhasa"), serializeLexicon([bad]));
+    const f = write("mark-existing.json", native([item({})]));
+    const res = importAnnotationFiles([f], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/U\+0F39/);
+  });
+
+  it("#5: a CSV note starting with a space and = fails the import", () => {
+    const dir = seedLexicon("formula");
+    const csv = [
+      "# license: CC-BY-SA-4.0; consent: My annotations are released under CC BY-SA 4.0.; dialect: lhasa; reviewer: ; native_speaker: false; reviewer_variety: ; exported_at: 2026-11-30T10:05:00.000Z; tool: annotator 0.1.0",
+      "word,input,proposed_thl,proposed_tones,verdict,corrected_thl,corrected_tones,note,reviewed_at",
+      'རྡོ་རྗེ,,dorje,HL,right,,," =HYPERLINK(""http://x"")",2026-11-30T10:00:00.000Z',
+      "",
+    ].join("\n");
+    const res = importAnnotationFiles([write("formula.csv", csv)], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/column note starts with "=" \(after leading spaces\)/);
+  });
+
+  it("#6: a lone surrogate in a note fails the import and writes nothing", () => {
+    const dir = seedLexicon("surrogate");
+    const before = readFileSync(lexiconPath(dir, "lhasa"), "utf8");
+    const text = native([item({ note: "x\ud800y" })]);
+    expect(text).toContain("\\ud800");
+    const res = importAnnotationFiles([write("surrogate.json", text)], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/items\[0\]\.note: contains a lone UTF-16 surrogate/);
+    expect(readFileSync(lexiconPath(dir, "lhasa"), "utf8")).toBe(before);
+  });
+
+  it("#6: a lone surrogate already in the lexicon is reported (like data:check)", () => {
+    const dir = join(tmp, "surrogate-existing");
+    mkdirSync(dir, { recursive: true });
+    const bad: LexiconEntry = { ...(fixtureEntries[0] as LexiconEntry), note: "x\ud800y" };
+    writeFileSync(lexiconPath(dir, "lhasa"), serializeLexicon([bad]));
+    const res = importAnnotationFiles([write("s2.json", native([item({})]))], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(/note is not well-formed UTF-16/);
+  });
+
+  it.each([
+    ["a leading @ in the handle", { reviewer: "@native-reviewer" }, /must not start with "@"/],
+    ["version 1.0", null, /version must be the integer 1 \(found 1\.0\)/],
+    [
+      "a future timestamp today",
+      { exported_at: "2999-01-01T00:00:00Z" },
+      /exported_at is in the future/,
+    ],
+  ])("#8: %s fails the import", (_n, patch, message) => {
+    const dir = seedLexicon("nit");
+    let text = native([item({})], patch ?? {});
+    if (patch === null) text = text.replace('"version":1', '"version":1.0');
+    expect(text).not.toBe(native([item({})]));
+    const res = importAnnotationFiles([write("nit.json", text)], { lexiconDir: dir });
+    expect(res.ok).toBe(false);
+    expect(res.files[0]?.error).toMatch(message);
+  });
+
+  it("#8: CSV with native_speaker: TRUE or a spaced header fails the import", () => {
+    const dir = seedLexicon("csv-nit");
+    const good = [
+      "# license: CC-BY-SA-4.0; consent: My annotations are released under CC BY-SA 4.0.; dialect: lhasa; reviewer: native-reviewer; native_speaker: true; reviewer_variety: lhasa; exported_at: 2026-11-30T10:05:00.000Z; tool: annotator 0.1.0",
+      "word,input,proposed_thl,proposed_tones,verdict,corrected_thl,corrected_tones,note,reviewed_at",
+      "རྡོ་རྗེ,,dorje,HL,right,,,,2026-11-30T10:00:00.000Z",
+      "",
+    ].join("\n");
+    expect(
+      importAnnotationFiles([write("ok.csv", good)], { lexiconDir: dir, dryRun: true }).ok,
+    ).toBe(true);
+    const upper = importAnnotationFiles(
+      [write("upper.csv", good.replace("native_speaker: true", "native_speaker: TRUE"))],
+      { lexiconDir: dir },
+    );
+    expect(upper.ok).toBe(false);
+    expect(upper.files[0]?.error).toMatch(/native_speaker must be exactly true or false/);
+    const spaced = importAnnotationFiles(
+      [write("spaced.csv", good.replace("proposed_thl", "proposed thl"))],
+      { lexiconDir: dir },
+    );
+    expect(spaced.ok).toBe(false);
+    expect(spaced.files[0]?.error).toMatch(/CSV header must be exactly/);
+  });
+});

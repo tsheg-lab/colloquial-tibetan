@@ -19,7 +19,7 @@ const tr =
     translate(lang, key, params);
 
 /** Latin words that may stay in a translated message (names of formats and services). */
-const ALLOWED = new Set(["THL", "ASCII", "GitHub", "CSV", "JSON"]);
+const ALLOWED = new Set(["THL", "ASCII", "UTF", "GitHub", "CSV", "JSON"]);
 
 /** English words left in a zh/bo message, ignoring quoted values and the given values. */
 function englishLeft(text: string, values: string[] = []): string[] {
@@ -45,6 +45,11 @@ const problems: string[] = [
   handleProblem("bad‮handle") as string,
   handleProblem("some_one", true) as string,
   handleProblem("has space") as string,
+  handleProblem("@bob") as string,
+  handleProblem("@bob", true) as string,
+  handleProblem("x".repeat(70)) as string,
+  noteProblem("a\ud800b") as string,
+  checkNote("a\udc00b") as string,
   checkCorrection({ thl: "", tones: ["H"], note: "" }, { thl: "a", tones: ["H"] }).error,
   checkCorrection({ thl: "chuwo", tones: [], note: "" }, { thl: "a", tones: ["H"] }).error,
   checkCorrection({ thl: "chuwo", tones: ["H"], note: "a@b.co" }, { thl: "a", tones: ["H"] }).error,
@@ -61,7 +66,9 @@ describe("localizeProblem", () => {
         const out = localizeProblem(tr(lang), p);
         expect(out, `${lang}: ${p}`).not.toBe(p);
         expect(out, `${lang}: ${p}`).not.toMatch(/\{\w+\}/);
-        expect(englishLeft(out, ["has space"]), `${lang}: ${out}`).toEqual([]);
+        expect(englishLeft(out, ["has space", "bob", "x".repeat(70)]), `${lang}: ${out}`).toEqual(
+          [],
+        );
       }
     }
   });
