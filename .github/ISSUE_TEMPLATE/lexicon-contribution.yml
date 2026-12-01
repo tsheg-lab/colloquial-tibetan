@@ -19,8 +19,8 @@ body:
   - type: dropdown
     id: native_speaker
     attributes:
-      label: Are you a native speaker of Lhasa Tibetan?
-      description: Be honest; this decides whether your entries can become `native-verified`. The file itself also records your answer from the annotator.
+      label: Are you a native speaker of Tibetan?
+      description: Be honest. Whether your entries can become `native-verified` also depends on the accent you chose in the annotator (only Lhasa or a Lhasa-based standard counts for now). The file itself records your answers from the annotator.
       options:
         - "Yes"
         - "No"

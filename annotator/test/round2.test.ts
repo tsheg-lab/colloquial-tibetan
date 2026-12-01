@@ -7,11 +7,12 @@ import {
   g2pWord,
   parseAnnotationFile,
   toCsv,
+  toneCountWarning,
   toJson,
   type AnnotationFile,
 } from "@colloquial-tibetan/core";
 import { sources } from "@colloquial-tibetan/core/data";
-import { normalize } from "@colloquial-tibetan/core/default";
+import { defaultPronouncer, normalize } from "@colloquial-tibetan/core/default";
 import { proposalToneWarning } from "../src/proposal";
 import {
   buildExport,
@@ -65,8 +66,15 @@ describe("pasted mantra with a syllable the G2P cannot analyse", () => {
     expect(proposalFor("ཨོཾ").thl).not.toBe("");
   });
 
-  it("a proposal with as many tones as written syllables has no tone warning", () => {
-    expect(proposalToneWarning("ཆུ་བོ")).toBeNull();
+  it("the tone warning compares the proposal's tones with the written syllables", () => {
+    // Independent of the lexicon: the check itself, and its use on whatever is proposed.
+    expect(toneCountWarning("ཆུ་བོ", 2)).toBeNull();
+    expect(toneCountWarning("ཆུ་བོ", 3)).toMatch(/3 tones for 2 written syllables/);
+    for (const word of ["ཆུ་བོ", "ཆོས", "པདྨ"]) {
+      expect(proposalToneWarning(word)).toBe(
+        toneCountWarning(word, defaultPronouncer().g2p(word).tones.length),
+      );
+    }
   });
 
   const variants: [string, "skip" | "wrong-corrected" | "wrong-bare"][] = [

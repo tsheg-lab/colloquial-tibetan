@@ -9,7 +9,6 @@ import {
 } from "./normalize.js";
 import { joinSyllables, splitSyllables } from "./syllables.js";
 import {
-  MAX_VARIETY_NOTE,
   REVIEWER_VARIETIES,
   STATUSES,
   VERIFYING_VARIETIES,
@@ -469,27 +468,26 @@ export function validateLexicon(
             `invalid reviewer_variety "${String(e.reviewer_variety)}" (one of: ${REVIEWER_VARIETIES.join(", ")})`,
           ),
         );
-      } else if (
-        e.status === "native-verified" &&
-        !VERIFYING_VARIETIES.includes(e.reviewer_variety)
-      ) {
-        issues.push(
-          err(
-            file,
-            e.id,
-            `native-verified entries need a reviewer_variety of ${VERIFYING_VARIETIES.join(" or ")}, not "${e.reviewer_variety}"`,
-          ),
-        );
       }
     }
-    if (e.reviewer_variety_note !== undefined) {
-      if (typeof e.reviewer_variety_note !== "string" || e.reviewer_variety_note === "") {
-        issues.push(err(file, e.id, "reviewer_variety_note must be a non-empty string if present"));
-      } else if (e.reviewer_variety_note.length > MAX_VARIETY_NOTE) {
-        issues.push(
-          err(file, e.id, `reviewer_variety_note is longer than ${MAX_VARIETY_NOTE} characters`),
-        );
-      }
+    if (
+      e.status === "native-verified" &&
+      (e.reviewer_variety === undefined ||
+        (REVIEWER_VARIETIES as readonly string[]).includes(e.reviewer_variety)) &&
+      !(VERIFYING_VARIETIES as readonly string[]).includes(e.reviewer_variety as string)
+    ) {
+      issues.push(
+        err(
+          file,
+          e.id,
+          e.reviewer_variety === undefined
+            ? `native-verified entries need a reviewer_variety of ${VERIFYING_VARIETIES.join(" or ")}`
+            : `native-verified entries need a reviewer_variety of ${VERIFYING_VARIETIES.join(" or ")}, not "${String(e.reviewer_variety)}"`,
+        ),
+      );
+    }
+    if ("reviewer_variety_note" in e) {
+      issues.push(err(file, e.id, "reviewer_variety_note was removed (privacy): delete the field"));
     }
   }
   return issues;

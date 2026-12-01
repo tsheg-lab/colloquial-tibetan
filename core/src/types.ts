@@ -71,9 +71,6 @@ export type ReviewerVariety = (typeof REVIEWER_VARIETIES)[number];
  */
 export const VERIFYING_VARIETIES: readonly ReviewerVariety[] = ["lhasa", "lhasa-diaspora"];
 
-/** Longest free-text note about a reviewer's accent. */
-export const MAX_VARIETY_NOTE = 60;
-
 /** One entry of the pronunciation lexicon (data/lexicon/*.jsonl, one JSON object per line). */
 export interface LexiconEntry {
   id: string;
@@ -92,8 +89,6 @@ export interface LexiconEntry {
   reviewed_at?: string;
   /** Accent the reviewer declared (see `REVIEWER_VARIETIES`); only set by the annotation import. */
   reviewer_variety?: ReviewerVariety;
-  /** Short free-text note about that accent (at most `MAX_VARIETY_NOTE` characters). */
-  reviewer_variety_note?: string;
   note?: string;
 }
 

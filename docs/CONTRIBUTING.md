@@ -9,10 +9,12 @@ The whole flow, with nothing to install:
 1. **Annotator.** Download `annotator/annotator.html` from the repository ("Download raw file" on
    GitHub) and double-click it. Review words, correct the pronunciations that are wrong. In
    Settings, enter a handle (use your GitHub username if you are a native speaker, so
-   maintainers can check it) and tick "I am a native speaker of Lhasa Tibetan" only if that is
-   true. You can also say which accent you speak (never where you live); for now only Lhasa
-   and Lhasa-based speakers' answers can count as verified, other accents are kept for future
-   dialect support. Notes are published with the lexicon: no personal information.
+   maintainers can check it) and tick "I am a native speaker of Tibetan" only if that is
+   true, and choose the accent you speak (never where you live): the accent setting decides
+   whether your answers count as verified for the Lhasa lexicon. For now only Lhasa and
+   Lhasa-based speakers' answers can, other accents are kept for future dialect support. A
+   native speaker who chooses no accent gets a warning, and the answers are saved as
+   needs-native-review. Notes are published with the lexicon: no personal information.
 2. **Export.** On the Export screen tick the consent line "My annotations are released under
    CC BY-SA 4.0." (the buttons stay disabled until you do), then export JSON or CSV. Do not edit
    the file by hand.

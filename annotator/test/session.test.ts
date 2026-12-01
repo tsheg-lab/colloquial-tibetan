@@ -4,12 +4,11 @@ import {
   toCsv,
   toJson,
   CONSENT_LINE,
-  g2pWord,
   annotationsToLexicon,
   pronunciationProblem,
 } from "@colloquial-tibetan/core";
 import { sources } from "@colloquial-tibetan/core/data";
-import { normalize } from "@colloquial-tibetan/core/default";
+import { defaultPronouncer, normalize } from "@colloquial-tibetan/core/default";
 import { proposalFor } from "../src/proposal";
 import { builtinWords, wordsFromText } from "../src/words";
 import {
@@ -409,8 +408,12 @@ describe("reviveSession: word keys", () => {
 
 describe("proposalFor", () => {
   it("returns the G2P result and caches it", () => {
-    expect(proposalFor("བཀའ་འགྱུར").thl).toBe("kangyur");
-    expect(proposalFor("བཀའ་འགྱུར")).toBe(proposalFor("བཀའ་འགྱུར"));
-    expect(proposalFor("ཆོས").thl).toBe(g2pWord("ཆོས").thl);
+    // What the pronouncer says depends on the bundled lexicon, which grows with every merged
+    // contribution (a reviewer may well correct a test word), so no pronunciation is hard-coded.
+    for (const word of ["བཀའ་འགྱུར", "ཆོས", "ཆུ་བོ"]) {
+      const g = defaultPronouncer().g2p(word);
+      expect(proposalFor(word)).toEqual(g);
+      expect(proposalFor(word)).toBe(proposalFor(word));
+    }
   });
 });

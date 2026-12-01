@@ -331,7 +331,6 @@ describe("importAnnotationFiles: review round 1", () => {
       native_speaker: true,
       reviewer: "amdo-handle",
       reviewer_variety: "amdo",
-      reviewer_variety_note: "pastoral",
     });
     const res = importAnnotationFiles([path], { lexiconDir: dir });
     expect(res.ok).toBe(true);
@@ -340,7 +339,7 @@ describe("importAnnotationFiles: review round 1", () => {
     expect(entries.some((e) => e.status === "native-verified")).toBe(false);
     const mine = entries.filter((e) => e.reviewer_variety === "amdo");
     expect(mine.length).toBeGreaterThan(0);
-    expect(mine.every((e) => e.reviewer_variety_note === "pastoral" && !e.reviewer)).toBe(true);
+    expect(mine.every((e) => !e.reviewer && !("reviewer_variety_note" in e))).toBe(true);
     const text = formatReport(res.files[0] as never, true);
     expect(text).toContain("(declared accent: amdo)");
     expect(text).toContain("accent: amdo");

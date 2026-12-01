@@ -30,7 +30,6 @@ import {
   toJson,
   unescapeCsvField,
   validateLexicon,
-  varietyNoteProblem,
   VERIFYING_VARIETIES,
   wordProblem,
   type AnnotationFile,
@@ -69,7 +68,6 @@ function file(items: AnnotationItem[], patch: Partial<AnnotationFile> = {}): Ann
     reviewer: "example-reviewer",
     native_speaker: true,
     reviewer_variety: "lhasa",
-    reviewer_variety_note: "",
     exported_at: "2026-11-30T10:05:00.000Z",
     tool: "annotator 0.1.0",
     items,
@@ -181,7 +179,6 @@ describe("toJson / toCsv / parseAnnotationFile", () => {
       "reviewer",
       "native_speaker",
       "reviewer_variety",
-      "reviewer_variety_note",
       "exported_at",
       "tool",
       "items",
@@ -214,7 +211,7 @@ describe("toJson / toCsv / parseAnnotationFile", () => {
   it("CSV starts with the comment line and the header", () => {
     const lines = toCsv(f).split("\n");
     expect(lines[0]).toBe(
-      "# license: CC-BY-SA-4.0; consent: My annotations are released under CC BY-SA 4.0.; dialect: lhasa; reviewer: example-reviewer; native_speaker: true; reviewer_variety: lhasa; reviewer_variety_note: ; exported_at: 2026-11-30T10:05:00.000Z; tool: annotator 0.1.0",
+      "# license: CC-BY-SA-4.0; consent: My annotations are released under CC BY-SA 4.0.; dialect: lhasa; reviewer: example-reviewer; native_speaker: true; reviewer_variety: lhasa; exported_at: 2026-11-30T10:05:00.000Z; tool: annotator 0.1.0",
     );
     expect(lines[1]).toBe(CSV_COLUMNS.join(","));
     expect(lines[1]).toBe(
@@ -1280,19 +1277,17 @@ describe("reviewer variety (self-declared accent)", () => {
     expect([...VERIFYING_VARIETIES]).toEqual(["lhasa", "lhasa-diaspora"]);
   });
 
-  it("round-trips through JSON and CSV, with a note", () => {
-    const g = f({
-      reviewer_variety: "tsang",
-      reviewer_variety_note: "grandparents spoke Shigatse",
-    });
+  it("round-trips through JSON and CSV", () => {
+    const g = f({ reviewer_variety: "tsang" });
     for (const back of [parseAnnotationFile(toJson(g)), parseAnnotationFile(toCsv(g))]) {
       expect(back.reviewer_variety).toBe("tsang");
-      expect(back.reviewer_variety_note).toBe("grandparents spoke Shigatse");
     }
     expect(parseAnnotationFile(toCsv(g))).toEqual(parseAnnotationFile(toJson(g)));
     expect(toCsv(g).split("\n")[0]).toContain(
-      "native_speaker: true; reviewer_variety: tsang; reviewer_variety_note: grandparents spoke Shigatse; exported_at",
+      "native_speaker: true; reviewer_variety: tsang; exported_at",
     );
+    expect(toJson(g)).not.toContain("reviewer_variety_note");
+    expect(toCsv(g)).not.toContain("reviewer_variety_note");
   });
 
   it.each(REVIEWER_VARIETIES)("accepts %s in JSON and CSV", (v) => {
@@ -1304,11 +1299,9 @@ describe("reviewer variety (self-declared accent)", () => {
   it("an older file without the fields still parses: not given", () => {
     const o = JSON.parse(toJson(f({}))) as Record<string, unknown>;
     delete o.reviewer_variety;
-    delete o.reviewer_variety_note;
     const back = parseAnnotationFile(JSON.stringify(o));
     expect(back.reviewer_variety).toBe("");
-    expect(back.reviewer_variety_note).toBe("");
-    const csv = toCsv(f({})).replace(/ reviewer_variety: lhasa; reviewer_variety_note: ;/, "");
+    const csv = toCsv(f({})).replace(/ reviewer_variety: lhasa;/, "");
     expect(csv).not.toContain("reviewer_variety");
     expect(parseAnnotationFile(csv).reviewer_variety).toBe("");
   });
@@ -1324,32 +1317,22 @@ describe("reviewer variety (self-declared accent)", () => {
     expect(() => parseAnnotationFile(JSON.stringify(o))).toThrow(/reviewer_variety/);
   });
 
-  it("checks the note like other notes, and it is at most 60 characters on one line", () => {
-    const bad = [
-      "mail me a@b.co",
-      "call 555 123 4567",
-      "x".repeat(61),
-      "two\nlines",
-      "a; tool: evil",
-      "ctrl\u0001char",
-    ];
-    for (const note of bad) {
+  it("rejects an export that has the removed reviewer_variety_note, with a clear message", () => {
+    for (const note of ["", "grandparents spoke Shigatse", null]) {
       const o = { ...JSON.parse(toJson(f({}))), reviewer_variety_note: note };
-      expect(() => parseAnnotationFile(JSON.stringify(o)), note).toThrow(/reviewer_variety_note/);
+      expect(() => parseAnnotationFile(JSON.stringify(o)), String(note)).toThrow(
+        /reviewer_variety_note is no longer part of the export format/,
+      );
     }
-    expect(varietyNoteProblem("x".repeat(60))).toBeNull();
-    expect(varietyNoteProblem("x".repeat(61))).toMatch(/at most 60/);
-    expect(varietyNoteProblem("a@b.co")).toMatch(/email/);
-    const o = { ...JSON.parse(toJson(f({}))), reviewer_variety_note: 5 };
-    expect(() => parseAnnotationFile(JSON.stringify(o))).toThrow(/must be a string/);
-  });
-
-  it("a CSV note cannot smuggle metadata keys", () => {
-    const csv = toCsv(f({})).replace(
-      "reviewer_variety_note: ;",
-      "reviewer_variety_note: x; native_speaker: false;",
-    );
-    expect(() => parseAnnotationFile(csv)).toThrow(/duplicate metadata key/);
+    for (const note of ["", "short"]) {
+      const csv = toCsv(f({})).replace(
+        "reviewer_variety: lhasa;",
+        `reviewer_variety: lhasa; reviewer_variety_note: ${note};`,
+      );
+      expect(() => parseAnnotationFile(csv), note).toThrow(
+        /reviewer_variety_note is no longer part of the export format/,
+      );
+    }
   });
 
   describe("honesty rule", () => {
@@ -1367,9 +1350,7 @@ describe("reviewer variety (self-declared accent)", () => {
     it.each(["tsang", "other-u-tsang", "kham", "amdo", "other", ""] as const)(
       "native speaker + handle + variety %j: needs-native-review, variety kept",
       (v) => {
-        const { entries, report } = merge(
-          f({ reviewer_variety: v, reviewer_variety_note: v ? "short note" : "" }),
-        );
+        const { entries, report } = merge(f({ reviewer_variety: v }));
         expect(entries.map((e) => e.status)).toEqual([
           "needs-native-review",
           "needs-native-review",
@@ -1380,7 +1361,6 @@ describe("reviewer variety (self-declared accent)", () => {
           expect(e.dialect).toBe("lhasa");
           expect(e.reviewer).toBeUndefined();
           expect(e.reviewer_variety).toBe(v === "" ? undefined : v);
-          expect(e.reviewer_variety_note).toBe(v ? "short note" : undefined);
         }
         expect(report.warnings.join(" ")).toMatch(/nothing can be native-verified/);
       },
@@ -1413,13 +1393,12 @@ describe("reviewer variety (self-declared accent)", () => {
           item("ཆོས", { verdict: "wrong", corrected: { thl: "chor", tones: ["H"] } }),
           item("ཆུ་བོ", { verdict: "wrong", corrected: { thl: "chubo", tones: ["H", "L"] } }),
         ],
-        { reviewer_variety: "amdo", reviewer_variety_note: "pastoral" },
+        { reviewer_variety: "amdo" },
       );
       const { entries, report } = merge(g, existing);
       expect(entries[0]).toMatchObject({
         status: "needs-native-review",
         reviewer_variety: "amdo",
-        reviewer_variety_note: "pastoral",
       });
       expect(entries[1]?.status).toBe("native-verified");
       expect(entries[1]?.reviewer_variety).toBe("lhasa");
@@ -1440,15 +1419,27 @@ describe("reviewer variety (self-declared accent)", () => {
         sourcesWithG2p,
       ).map((i) => i.message);
 
-    it("accepts a valid variety and note", () => {
-      expect(check({ reviewer_variety: "amdo", reviewer_variety_note: "short" })).toEqual([]);
+    it("accepts a valid variety, or none for an entry that is not native-verified", () => {
+      expect(check({ reviewer_variety: "amdo" })).toEqual([]);
       expect(check({})).toEqual([]);
     });
 
-    it("rejects an unknown variety, an empty or long note", () => {
+    it("rejects an unknown variety and the removed note field", () => {
       expect(check({ reviewer_variety: "shigatse" }).join()).toMatch(/invalid reviewer_variety/);
-      expect(check({ reviewer_variety_note: "" }).join()).toMatch(/non-empty/);
-      expect(check({ reviewer_variety_note: "x".repeat(61) }).join()).toMatch(/longer than 60/);
+      expect(check({ reviewer_variety_note: "short" }).join()).toMatch(
+        /reviewer_variety_note was removed/,
+      );
+    });
+
+    it("rejects a native-verified entry with no variety at all", () => {
+      const verified = {
+        source: "ct-annotation",
+        status: "native-verified",
+        reviewer: "x",
+        reviewed_at: "2026-11-30",
+      };
+      expect(check(verified).join()).toMatch(/native-verified entries need a reviewer_variety of/);
+      expect(check({ ...verified, reviewer_variety: "lhasa" })).toEqual([]);
     });
 
     it("rejects a native-verified entry of a variety that cannot verify", () => {

@@ -108,7 +108,7 @@ const en = {
   "words.listLabel": "Word list:",
   "words.start": "Start reviewing",
   "words.nativeHint":
-    "Are you a native speaker of Lhasa Tibetan? Say so in <link>Settings</link> first, so your review can count as native-verified.",
+    "Are you a native speaker of Tibetan? Say so and choose your accent in <link>Settings</link> first, so your review can count as native-verified.",
   "words.fontHint":
     "Tibetan text needs a Tibetan font. If you see empty boxes instead of letters, install one (for example Noto Serif Tibetan or Jomolhari). Text that glues Latin letters or digits to Tibetan is left out, because it cannot be told apart from a different word.",
   "words.builtinHeading": "Built-in list",
@@ -261,7 +261,6 @@ const en = {
   "export.sum.variety": "Accent: {variety}.",
   "export.sum.noVariety": "No accent given.",
   "export.sum.fixHandle": "Fix the reviewer handle in Settings: {problem}.",
-  "export.sum.fixAccentNote": "Fix the accent note in Settings: {problem}.",
   "export.sum.nativeNoHandle":
     "Without a handle your review cannot be used to verify entries. Add one in Settings.",
   "export.consentHeading": "Consent",
@@ -291,20 +290,17 @@ const en = {
   "settings.handleAnonymous": "No handle: your review will be anonymous.",
   "settings.handleExportedAs": "Will be exported as: {handle}",
   "settings.handleNothing": "(nothing)",
-  "settings.native": "I am a native speaker of Lhasa Tibetan",
+  "settings.native": "I am a native speaker of Tibetan",
   "settings.nativeHint":
-    "Only a native speaker's review, with a handle and a Lhasa or Lhasa-based accent, can mark an entry <em>native-verified</em>. Reviews from other people are still useful and are kept as <em>needs-native-review</em>. No other personal data is collected.",
+    "The accent you choose below decides whether your answers count as verified for the Lhasa lexicon: only a native speaker with a handle and a Lhasa or Lhasa-based accent can mark an entry <em>native-verified</em>. Reviews from other people, or with another accent, are still useful and are kept as <em>needs-native-review</em>. No other personal data is collected.",
   "settings.varietyLabel": "My accent / variety",
   "settings.varietyNone": "Not given",
   "settings.varietyHint": "We only ask about your accent, never where you live.",
   "settings.varietyRule":
     "Only Lhasa speakers' answers count as verified for now; other accents are saved for future dialect support.",
-  "settings.varietyNoteLabel": "Short note about your accent (optional)",
-  "settings.varietyNoteHint":
-    "At most 60 characters. Please leave out places and personal details.",
   "settings.verifyYes": "With a valid handle, your answers can count as native-verified.",
-  "settings.verifyNoVariety":
-    "No accent chosen: your answers will be kept as needs-native-review. Choose your accent if you want them to count.",
+  "accent.missing":
+    "You ticked native speaker but chose no accent. Your answers will be saved as needs-native-review until you choose an accent in Settings.",
   "settings.verifyOther":
     "Your answers will be kept as needs-native-review, with your accent recorded for future dialect support.",
   "settings.savedHeading": "Saved session",
@@ -334,12 +330,13 @@ const en = {
   "about.license": "The data is licensed <b>CC BY-SA 4.0</b>. The code is <b>MIT</b>.",
   "about.offline":
     "This page works offline, makes no network requests and has no analytics. Version {version}.",
+  "about.translationsZh":
+    "The Chinese text of this page was drafted by AI. Corrections are welcome.",
   "about.translations":
     "The Tibetan text of this page was drafted by AI and has not been reviewed by a native speaker. Corrections are welcome: edit <code>annotator/src/i18n.ts</code> and send a pull request, or open an issue on GitHub.",
 
   // Problems and warnings from the core checks (see problems.ts)
   "p.whatNote": "the note",
-  "p.whatAccentNote": "the accent note",
   "p.thlEmpty": "THL must not be empty",
   "p.thlInvalid":
     'THL "{thl}" must use only lowercase Latin letters a-z, ö and ü (as one word, no spaces, digits or other scripts); an apostrophe is allowed between letters',
@@ -349,8 +346,6 @@ const en = {
   "p.noteControl": "{what} contains control characters",
   "p.noteEmail": "{what} contains an email address; notes are published, so remove it",
   "p.notePhone": "{what} contains a phone-number-like number; notes are published, so remove it",
-  "p.varietyTooLong": "{what} must be at most {n} characters",
-  "p.varietyOneLine": "{what} must be one line without semicolons",
   "p.handleChar":
     'handle contains a character that is not allowed ({char}); use only ASCII letters, digits, "-", "_" and "."',
   "p.handleGithub":
@@ -410,7 +405,7 @@ const zh: Catalog = {
   "words.listLabel": "词表：",
   "words.start": "开始审阅",
   "words.nativeHint":
-    "你是拉萨藏语的母语者吗？请先在<link>设置</link>里说明，这样你的审阅才能记为“母语者已验证”（native-verified）。",
+    "你的母语是藏语吗？请先在<link>设置</link>里说明并选择你的口音，这样你的审阅才能记为“母语者已验证”（native-verified）。",
   "words.fontHint":
     "藏文需要藏文字体。如果看到的是空框而不是文字，请安装一款字体（例如 Noto Serif Tibetan 或 Jomolhari）。藏文与拉丁字母或数字连在一起的文本会被略去，因为它无法与另一个词区分。",
   "words.builtinHeading": "内置词表",
@@ -450,7 +445,7 @@ const zh: Catalog = {
   "review.proposalHeading": "建议的发音（机器生成）",
   "review.syllablesAria": "音节与声调",
   "review.tonesLine": "声调：{tones}（{n} 个实际音节）",
-  "review.method": "方法：{method} · 把握程度：{confidence}",
+  "review.method": "方法：{method} · 置信度：{confidence}",
   "review.cannotAccept": "这个建议不能原样采用（{problem}）。请选“错误”并输入更正，或跳过这个词。",
   "review.cannotAcceptLive": "这个建议不能原样采用。请标为错误并输入更正。",
   "warn.prefix": "注意：{text}",
@@ -500,7 +495,7 @@ const zh: Catalog = {
   "corr.noteHint": "备注会随词典一起公开，请不要写个人信息。",
   "corr.save": "保存更正（Enter）",
   "corr.cancel": "取消（Esc）",
-  "corr.wrongNoCorrection": "错误，但我不会改",
+  "corr.wrongNoCorrection": "错误，但我无法给出更正",
   "corr.fixNote": "请修改备注：{problem}。",
   "corr.fixCorrection": "请修改更正：{problem}。",
   "corr.discardConfirm": "要放弃这次更正和你输入的备注吗？",
@@ -533,7 +528,6 @@ const zh: Catalog = {
   "export.sum.variety": "口音：{variety}。",
   "export.sum.noVariety": "未填写口音。",
   "export.sum.fixHandle": "请在“设置”里修改审阅者昵称：{problem}。",
-  "export.sum.fixAccentNote": "请在“设置”里修改口音备注：{problem}。",
   "export.sum.nativeNoHandle": "没有昵称的话，你的审阅无法用来验证条目。请在“设置”里填写。",
   "export.consentHeading": "同意声明",
   "export.consentIntro": "你的标注会成为开放数据集的一部分。勾选下面的方框后，导出按钮才能使用。",
@@ -558,19 +552,17 @@ const zh: Catalog = {
   "settings.handleAnonymous": "没有昵称：你的审阅将是匿名的。",
   "settings.handleExportedAs": "导出时将写成：{handle}",
   "settings.handleNothing": "（空）",
-  "settings.native": "我是拉萨藏语的母语者",
+  "settings.native": "我的母语是藏语",
   "settings.nativeHint":
-    "只有母语者、留有昵称、且口音为拉萨话或以拉萨话为基础的审阅，才能把条目标为 <em>native-verified</em>（母语者已验证）。其他人的审阅同样有用，会保存为 <em>needs-native-review</em>（待母语者审核）。我们不收集其他个人信息。",
+    "你选择的口音决定你的回答能否算作拉萨话词典的“已验证”：只有母语者、留有昵称、且口音为拉萨话或以拉萨话为基础的审阅，才能把条目标为 <em>native-verified</em>（母语者已验证）。其他人或其他口音的审阅同样有用，会保存为 <em>needs-native-review</em>（待母语者审核）。我们不收集其他个人信息。",
   "settings.varietyLabel": "我的口音 / 方言",
   "settings.varietyNone": "不填写",
   "settings.varietyHint": "我们只问你的口音，从不问你住在哪里。",
   "settings.varietyRule":
     "目前只有拉萨话说话人的回答才算“已验证”；其他口音会保存下来，供以后支持其他方言时使用。",
-  "settings.varietyNoteLabel": "关于你口音的简短备注（可选）",
-  "settings.varietyNoteHint": "最多 60 个字符。请不要写地名和个人信息。",
   "settings.verifyYes": "只要昵称有效，你的回答就可以算作 native-verified（母语者已验证）。",
-  "settings.verifyNoVariety":
-    "还没有选择口音：你的回答会保存为 needs-native-review（待母语者审核）。想让它们算数，请选择你的口音。",
+  "accent.missing":
+    "你已勾选母语者，但还没有选择口音。选择口音之前，你的回答会保存为 needs-native-review（待母语者审核）。请在“设置”里选择。",
   "settings.verifyOther":
     "你的回答会保存为 needs-native-review（待母语者审核），并记下你的口音，供以后支持其他方言时使用。",
   "settings.savedHeading": "已保存的会话",
@@ -580,7 +572,7 @@ const zh: Catalog = {
   "settings.clearConfirm":
     "要清除整个会话吗（{words}、{verdicts}和你的设置）？此操作无法撤销。如果想保留成果，请先导出。",
   "variety.lhasa": "拉萨话",
-  "variety.lhasa-diaspora": "拉萨标准话（流亡社区）",
+  "variety.lhasa-diaspora": "以拉萨话为基础的标准藏语（海外）",
   "variety.tsang": "后藏 / 日喀则",
   "variety.other-u-tsang": "其他卫藏",
   "variety.kham": "康方言",
@@ -595,11 +587,11 @@ const zh: Catalog = {
     "发音用 THL 简化语音转写来写，每个实际音节一个声调：<b>H</b>（高调）或 <b>L</b>（低调）。",
   "about.license": "数据以 <b>CC BY-SA 4.0</b> 许可发布，代码以 <b>MIT</b> 许可发布。",
   "about.offline": "本页面可离线使用，不发出任何网络请求，也没有统计分析。版本 {version}。",
+  "about.translationsZh": "中文界面由 AI 起草，欢迎指正。",
   "about.translations":
     "本页面的藏文文字由 AI 起草，尚未经母语者审阅。欢迎指正：请修改 <code>annotator/src/i18n.ts</code> 并提交 pull request，或在 GitHub 上新建 issue。",
 
   "p.whatNote": "备注",
-  "p.whatAccentNote": "口音备注",
   "p.thlEmpty": "THL 不能为空",
   "p.thlInvalid":
     "THL “{thl}” 只能使用小写拉丁字母 a-z、ö 和 ü（写成一个词，不含空格、数字或其他文字）；字母之间可以有撇号",
@@ -609,8 +601,6 @@ const zh: Catalog = {
   "p.noteControl": "{what}含有控制字符",
   "p.noteEmail": "{what}含有电子邮箱地址；备注会公开，请删掉",
   "p.notePhone": "{what}含有类似电话号码的数字；备注会公开，请删掉",
-  "p.varietyTooLong": "{what}最多 {n} 个字符",
-  "p.varietyOneLine": "{what}必须是一行，且不能含分号",
   "p.handleChar": "昵称含有不允许的字符（{char}）；只能用 ASCII 字母、数字、“-”、“_” 和 “.”",
   "p.handleGithub":
     "母语者的昵称必须是 GitHub 用户名（{handle}）：1 到 39 个字母、数字或单个连字符，不能以连字符开头或结尾",
@@ -651,9 +641,9 @@ const bo: Catalog = {
   "progress.skipped": "(མཆོང་བ་ {n})",
   "progress.wrong": "། ནོར་བ་ {n}",
   "storage.failed":
-    "རང་འགུལ་གྱིས་ཉར་ཚགས་བྱེད་མ་ཐུབ། (དྲ་བཤེར་ཆས་ཀྱི་གསོག་མཛོད་གང་ཡོད་སྲིད།) ཤོག་ངོས་འདི་མ་སྒོ་བའི་སྔོན་དུ་ཁྱེད་ཀྱི་ལས་འགན་ཕྱིར་འདྲེན་བྱོས།",
+    "རང་འགུལ་གྱིས་ཉར་ཚགས་བྱེད་མ་ཐུབ། (དྲ་བཤེར་ཆས་ཀྱི་གསོག་མཛོད་གང་ཡོད་སྲིད།) ཤོག་ངོས་འདི་མ་སྒོ་བའི་སྔོན་དུ་ཁྱེད་ཀྱི་ལས་འགན་ཕྱིར་འདྲེན་གནང་རོགས།",
   "storage.unavailable":
-    "དྲ་བཤེར་ཆས་འདིའི་ནང་རང་འགུལ་གྱིས་ཉར་ཚགས་བྱེད་མི་ཐུབ། (སྒེར་དོན་སྒེའུ་ཁུང་ངམ་དྲ་ཚིགས་ཀྱི་ཡིག་ཆ་བཀག་ཡོད་སྲིད།) ཤོག་ངོས་འདི་ཁ་ཕྱེ་ནས་ཡོད་པའི་སྐབས་ཁོ་ནར་ཁྱེད་ཀྱི་ལས་འགན་ཉར་གནས་བྱེད་པས། མ་སྒོ་བའི་སྔོན་དུ་ཕྱིར་འདྲེན་བྱོས།",
+    "དྲ་བཤེར་ཆས་འདིའི་ནང་རང་འགུལ་གྱིས་ཉར་ཚགས་བྱེད་མི་ཐུབ། (སྒེར་དོན་སྒེའུ་ཁུང་ངམ་དྲ་ཚིགས་ཀྱི་ཡིག་ཆ་བཀག་ཡོད་སྲིད།) ཤོག་ངོས་འདི་ཁ་ཕྱེ་ནས་ཡོད་པའི་སྐབས་ཁོ་ནར་ཁྱེད་ཀྱི་ལས་འགན་ཉར་གནས་བྱེད་པས། མ་སྒོ་བའི་སྔོན་དུ་ཕྱིར་འདྲེན་གནང་རོགས།",
 
   "count.words": "ཚིག་ {n}",
   "count.verdicts": "ཐག་གཅོད་ {n}",
@@ -664,7 +654,7 @@ const bo: Catalog = {
   "words.listLabel": "ཚིག་ཐོ།",
   "words.start": "ཞིབ་བཤེར་འགོ་ཚུགས།",
   "words.nativeHint":
-    "ཁྱེད་ནི་ལྷ་སའི་ཁ་སྐད་མ་སྐད་པ་ཡིན་ནམ། ཡིན་ན། ཁྱེད་ཀྱི་ཞིབ་བཤེར་དེ་ native-verified དུ་འགྲོ་བའི་ཆེད་དུ། སྔོན་ལ་<link>སྒྲིག་འགོད</link>ནང་བརྗོད་རོགས།",
+    "ཁྱེད་ནི་བོད་སྐད་མ་སྐད་པ་ཡིན་ནམ། ཡིན་ན། ཁྱེད་ཀྱི་ཞིབ་བཤེར་དེ་ native-verified དུ་འགྲོ་བའི་ཆེད་དུ། སྔོན་ལ་<link>སྒྲིག་འགོད</link>ནང་བརྗོད་ཅིང་ཁྱེད་ཀྱི་ཁ་སྐད་འདེམས་རོགས།",
   "words.fontHint":
     "བོད་ཡིག་མཐོང་བར་བོད་ཡིག་གི་ཡིག་གཟུགས་དགོས། ཡི་གེའི་ཚབ་ཏུ་སྒྲོམ་སྟོང་པ་མཐོང་ན། ཡིག་གཟུགས་ཤིག་བཅུག་རོགས། (དཔེར་ན། Noto Serif Tibetan འམ་ Jomolhari)། ལ་ཏིན་ཡིག་འབྲུའམ་ཨང་ཡིག་དང་བོད་ཡིག་སྦྲེལ་བའི་ཚིག་ནི་ཚིག་གཞན་དང་ཁྱད་པར་ཕྱེ་མི་ཐུབ་པས་བཏང་སྟེ་མི་འཛིན།",
   "words.builtinHeading": "ནང་འཇུག་ཚིག་ཐོ།",
@@ -682,7 +672,7 @@ const bo: Catalog = {
     "<code>.txt</code> ཡིག་ཆ་ (ཐིག་རེར་ཚིག་རེ) འམ། <code>.csv</code> ཡིག་ཆ་ (སྒྲིག་ཐིག་དང་པོ་བེད་སྤྱོད་བྱེད) ཡིན། ཡིག་ཆ་དེ་ཁྱེད་ཀྱི་དྲ་བཤེར་ཆས་ནང་ཁོ་ན་ལ་ཀློག་པ་ཡིན་ལ། དྲ་རྒྱར་སྤར་མི་བྱེད།",
   "words.fileLabel": "ཚིག་ཐོའི་ཡིག་ཆ།",
   "msg.builtinWhat": "ནང་འཇུག་ཚིག་ཐོ",
-  "msg.textWhat": "ཚིག་གྲུབ་ (ཚིག་མི་འད་བ་ {n} རྙེད།)",
+  "msg.textWhat": "ཚིག་གྲུབ་ (ཚིག་མི་འདྲ་བ་ {n} རྙེད།)",
   "msg.added": "{what}། ཚིག་གསར་པ་ {n} བསྣན",
   "msg.duplicates": "བསྐྱར་ཟློས་ {n} བཏང་",
   "msg.mixed": "ལ་ཏིན་ཡིག་འབྲུའམ་ཨང་ཡིག་དང་བོད་ཡིག་འདྲེས་པའི་ཚིག་གྲུབ་ {n} བཏང་",
@@ -790,7 +780,6 @@ const bo: Catalog = {
   "export.sum.variety": "ཁ་སྐད། {variety}།",
   "export.sum.noVariety": "ཁ་སྐད་མ་བཀོད།",
   "export.sum.fixHandle": "“སྒྲིག་འགོད” ནང་ཞིབ་བཤེར་བའི་མིང་བཟོ་བཅོས་གནང་། {problem}།",
-  "export.sum.fixAccentNote": "“སྒྲིག་འགོད” ནང་ཁ་སྐད་ཀྱི་མཆན་བཟོ་བཅོས་གནང་། {problem}།",
   "export.sum.nativeNoHandle":
     "མིང་མེད་ན་ཁྱེད་ཀྱི་ཞིབ་བཤེར་གྱིས་ཚིག་ཐོ་བདེན་དཔྱད་བྱེད་མི་ཐུབ། “སྒྲིག་འགོད” ནང་མིང་ཞིག་སྣོན།",
   "export.consentHeading": "ཆོག་མཆན།",
@@ -818,19 +807,17 @@ const bo: Catalog = {
   "settings.handleAnonymous": "མིང་མེད། ཁྱེད་ཀྱི་ཞིབ་བཤེར་ནི་མིང་མེད་ཡིན།",
   "settings.handleExportedAs": "འདི་ལྟར་ཕྱིར་འདྲེན་བྱེད། {handle}",
   "settings.handleNothing": "(ཅི་ཡང་མེད།)",
-  "settings.native": "ངའི་མ་སྐད་ནི་ལྷ་སའི་ཁ་སྐད་ཡིན།",
+  "settings.native": "ངའི་མ་སྐད་ནི་བོད་སྐད་ཡིན།",
   "settings.nativeHint":
-    "མ་སྐད་པ་དང་མིང་ཡོད་པ་ལྷ་སའམ་ལྷ་སའི་ཁ་སྐད་ལ་གཞིགས་པའི་ཁ་སྐད་པའི་ཞིབ་བཤེར་ཁོ་ནས་ཚིག་ཐོ་ <em>native-verified</em> དུ་བཀོད་ཐུབ། མི་གཞན་གྱི་ཞིབ་བཤེར་ཡང་ཕན་ཐོགས་ཡོད་པས། <em>needs-native-review</em> ཏུ་ཉར། སྒེར་གྱི་གནས་ཚུལ་གཞན་མི་བསྡུ།",
+    "འོག་ཏུ་ཁྱེད་ཀྱིས་འདེམས་པའི་ཁ་སྐད་ཀྱིས་ཁྱེད་ཀྱི་ལན་ལྷ་སའི་ཚིག་མཛོད་ཀྱི་སྐབས་སུ་བདེན་དཔྱད་བྱས་པར་འགྲོ་མིན་གཏན་འཁེལ་བྱེད། མ་སྐད་པ་དང་མིང་ཡོད་པ་ལྷ་སའམ་ལྷ་སའི་ཁ་སྐད་ལ་གཞིགས་པའི་ཁ་སྐད་པའི་ཞིབ་བཤེར་ཁོ་ནས་ཚིག་ཐོ་ <em>native-verified</em> དུ་བཀོད་ཐུབ། མི་གཞན་ནམ་ཁ་སྐད་གཞན་པའི་ཞིབ་བཤེར་ཡང་ཕན་ཐོགས་ཡོད་པས། <em>needs-native-review</em> ཏུ་ཉར། སྒེར་གྱི་གནས་ཚུལ་གཞན་མི་བསྡུ།",
   "settings.varietyLabel": "ངའི་ཁ་སྐད། / ཁ་སྐད་རིགས།",
   "settings.varietyNone": "མ་བཀོད།",
   "settings.varietyHint": "ང་ཚོས་ཁྱེད་ཀྱི་ཁ་སྐད་ཁོ་ན་འདྲི། ཁྱེད་གནས་སའི་ས་ཁུལ་ནམ་ཡང་མི་འདྲི།",
   "settings.varietyRule":
     "ད་ལྟ་ལྷ་སའི་ཁ་སྐད་པའི་ལན་ཁོ་ན་བདེན་དཔྱད་བྱས་པར་འགྲོ། ཁ་སྐད་གཞན་རྣམས་ཕྱིས་སུ་ཁ་སྐད་གཞན་ལ་རྒྱབ་སྐྱོར་བྱེད་པའི་ཆེད་དུ་ཉར་ཚགས་བྱེད།",
-  "settings.varietyNoteLabel": "ཁྱེད་ཀྱི་ཁ་སྐད་ཀྱི་མཆན་ཐུང་ངུ། (རང་འདོད་)",
-  "settings.varietyNoteHint": "ཡིག་འབྲུ་ ༦༠ ལས་མ་བརྒལ། ས་ཆ་དང་སྒེར་གྱི་གནས་ཚུལ་མ་བྲིས།",
   "settings.verifyYes": "མིང་འགྲིག་ན། ཁྱེད་ཀྱི་ལན་ native-verified དུ་འགྲོ་ཐུབ།",
-  "settings.verifyNoVariety":
-    "ཁ་སྐད་མ་བདམས། ཁྱེད་ཀྱི་ལན་ needs-native-review ཏུ་ཉར། ལན་དེ་གྲངས་ཁོངས་སུ་འཇུག་འདོད་ན་ཁྱེད་ཀྱི་ཁ་སྐད་འདེམས།",
+  "accent.missing":
+    "ཁྱེད་ཀྱིས་མ་སྐད་པར་རྟགས་བརྒྱབ་ཀྱང་ཁ་སྐད་མ་བདམས། ཁ་སྐད་མ་འདེམས་བར་དུ་ཁྱེད་ཀྱི་ལན་ needs-native-review ཏུ་ཉར། “སྒྲིག་འགོད” ནང་ཁ་སྐད་འདེམས་རོགས།",
   "settings.verifyOther":
     "ཁྱེད་ཀྱི་ལན་ needs-native-review ཏུ་ཉར་ཞིང་། ཁྱེད་ཀྱི་ཁ་སྐད་ཀྱང་ཕྱིས་སུ་ཁ་སྐད་གཞན་ལ་རྒྱབ་སྐྱོར་བྱེད་པའི་ཆེད་དུ་ཐོ་འཇུག་བྱེད།",
   "settings.savedHeading": "ཉར་ཚགས་བྱས་པའི་ལས་འགན།",
@@ -838,7 +825,7 @@ const bo: Catalog = {
     "ཁྱེད་ཀྱི་ཚིག་ཐོ། ཐག་གཅོད། སྒྲིག་འགོད་འདི་དག་དྲ་བཤེར་ཆས་འདི་རང་ནང་ཁོ་ན་ལ་རང་འགུལ་གྱིས་ཉར། (ས་གནས་ཀྱི་གསོག་མཛོད།) གང་དུའང་མི་བསྐུར།",
   "settings.clear": "ལས་འགན་བསལ།",
   "settings.clearConfirm":
-    "ལས་འགན་ཡོངས་རྫོགས་བསལ་ནམ། ({words}། {verdicts}། ཁྱེད་ཀྱི་སྒྲིག་འགོད།) ཕྱིར་ལོག་བྱེད་མི་ཐུབ། ལས་འགན་ཉར་འདོད་ན་སྔོན་ལ་ཕྱིར་འདྲེན་བྱོས།",
+    "ལས་འགན་ཡོངས་རྫོགས་བསལ་ནམ། ({words}། {verdicts}། ཁྱེད་ཀྱི་སྒྲིག་འགོད།) ཕྱིར་ལོག་བྱེད་མི་ཐུབ། ལས་འགན་ཉར་འདོད་ན་སྔོན་ལ་ཕྱིར་འདྲེན་གནང་རོགས།",
   "variety.lhasa": "ལྷ་སའི་ཁ་སྐད",
   "variety.lhasa-diaspora": "ལྷ་སའི་ཁ་སྐད་ལ་གཞིགས་པའི་ཚད་ལྡན་ཁ་སྐད། (རྒྱལ་ཁབ་ཕྱི་རོལ།)",
   "variety.tsang": "གཙང་སྐད། / གཞིས་ཀ་རྩེ།",
@@ -859,11 +846,12 @@ const bo: Catalog = {
   "about.license": "གཞི་གྲངས་ནི་ <b>CC BY-SA 4.0</b> ཆོག་མཆན་འོག་ཡིན། གློག་རིམ་ནི་ <b>MIT</b> ཡིན།",
   "about.offline":
     "ཤོག་ངོས་འདི་དྲ་རྒྱ་མེད་པར་བེད་སྤྱོད་བྱེད་ཆོག དྲ་རྒྱའི་རེ་ཞུ་གང་ཡང་མི་བྱེད་ལ། དབྱེ་ཞིབ་ཀྱང་མེད། པར་གཞི་ {version}།",
+  "about.translationsZh":
+    "ཤོག་ངོས་འདིའི་རྒྱ་ཡིག་ནི་མི་བཟོས་རིག་ནུས་ཀྱིས་བྲིས་པ་ཞིག་ཡིན། ནོར་འཁྲུལ་ཡོད་ན་ཞུ་དག་གནང་རོགས།",
   "about.translations":
     "ཤོག་ངོས་འདིའི་བོད་ཡིག་ནི་མི་བཟོས་རིག་ནུས་ཀྱིས་བྲིས་པ་ཞིག་ཡིན་ལ། མ་སྐད་པས་ཞིབ་བཤེར་བྱས་མེད། ནོར་འཁྲུལ་ཡོད་ན་ཞུ་དག་གནང་རོགས། <code>annotator/src/i18n.ts</code> ལ་བཟོ་བཅོས་བྱས་ནས་ pull request བསྐུར། ཡང་ན་ GitHub ཐོག་ issue ཁ་ཕྱེ།",
 
   "p.whatNote": "མཆན",
-  "p.whatAccentNote": "ཁ་སྐད་ཀྱི་མཆན",
   "p.thlEmpty": "THL སྟོང་པ་མི་རུང་",
   "p.thlInvalid":
     "THL “{thl}” ལ་ལ་ཏིན་ཡིག་འབྲུ་ཆུང་ངུ་ a-z, ö དང་ ü ཁོ་ན་བེད་སྤྱོད་བྱེད། (ཚིག་གཅིག་ཏུ་བྲིས་ཏེ། མཚམས་སྟོང་། ཨང་ཡིག ཡིག་གཟུགས་གཞན་མེད།) ཡིག་འབྲུ་གཉིས་ཀྱི་བར་ལ་ཡིག་རྟགས་ཡོད་ཆོག",
@@ -873,26 +861,24 @@ const bo: Catalog = {
   "p.noteControl": "{what} ནང་ཚོད་འཛིན་ཡིག་རྟགས་ཡོད",
   "p.noteEmail": "{what} ནང་གློག་ཕྲིན་ཁ་བྱང་ཡོད། མཆན་དེ་ཁྱབ་སྤེལ་བྱེད་པས་བསུབས་རོགས",
   "p.notePhone": "{what} ནང་ཁ་པར་ཨང་ལྟ་བུའི་ཨང་གྲངས་ཡོད། མཆན་དེ་ཁྱབ་སྤེལ་བྱེད་པས་བསུབས་རོགས",
-  "p.varietyTooLong": "{what} ཡིག་འབྲུ་ {n} ལས་མ་བརྒལ",
-  "p.varietyOneLine": "{what} ཐིག་གཅིག་ཡིན་དགོས་ལ། ཚེག་ཕྲད་མི་རུང་",
   "p.handleChar":
     "མིང་ནང་ཆོག་མེད་པའི་ཡིག་འབྲུ་ ({char}) ཡོད། ASCII ཡིག་འབྲུ། ཨང་ཡིག “-” “_” “.” ཁོ་ན་བེད་སྤྱོད་གནང་",
   "p.handleGithub":
-    "མ་སྐད་པའི་མིང་ནི་ GitHub གི་མིང་ ({handle}) ཡིན་དགོས། ཡིག་འབྲུ་དང་ཨང་ཡིག ཐིག་ཆུང་རེ་ཁོ་ན་ ༡ ནས་ ༣༩ བར། ཐིག་ཆུང་གིས་མ་འགོ་མ་མཇུག",
-  "p.handleSpaces": "མིང་ {handle} ནང་མཚམས་སྟོང་། ཚེག་ཕྲད། ཟུར་རྟགས་སོགས་མི་རུང་",
-  "w.toneCount": "{tones}། {syllables} དང་མཐུན་མེད། བཤད་པའི་སྒྲ་ཚན་མི་འད་བ་སྲིད་པས་ཚད་ལེན་གནང་།",
+    "མ་སྐད་པའི་མིང་ནི་ GitHub གི་མིང་ ({handle}) ཡིན་དགོས། ཡིག་འབྲུ་དང་ཨང་ཡིག ཐིག་ཆུང་རེ་ཁོ་ན་ 1 ནས་ 39 བར། ཐིག་ཆུང་གིས་མ་འགོ་མ་མཇུག",
+  "p.handleSpaces": "མིང་ {handle} ནང་མཚམས་སྟོང་དང་། ཡིག་རྟགས་ , ; \" ' དང་ཟུར་རྟགས་མི་རུང་།",
+  "w.toneCount": "{tones}། {syllables} དང་མཐུན་མེད། བཤད་པའི་སྒྲ་ཚན་མི་འདྲ་བ་སྲིད་པས་ཚད་ལེན་གནང་།",
   "w.lexiconTones":
     "ཚིག་མཛོད་ནང་གདངས་ {n} ཡོད། བྲིས་པའི་སྒྲ་ཚན་ {m} ཡོད། སྒྲ་ཚན་རེ་རེའི་གདངས་ནི་ཁ་ཕྱོགས་ཙམ་ཡིན།",
-  "w.multiWord": "ནང་འཇུག་ལ་ཚིག་ {n} ཡོད། (མཚམས་སྟོང་ངམ་ཚེག་ཁྱད་ཀྱིས་བར་བཅད།) རེ་རེ་བཞིན་སྒྲ་བཤད།",
+  "w.multiWord": "ནང་འཇུག་ལ་ཚིག་ {n} ཡོད། (མཚམས་སྟོང་ངམ་ཚེག་ཤད་ཀྱིས་བར་བཅད།) རེ་རེ་བཞིན་སྒྲ་བཤད།",
   "w.noSyllables": "ནང་འཇུག་ལ་བོད་ཡིག་གི་སྒྲ་ཚན་མེད།",
-  "w.sanskritSigns": "སངས་ཀྲིཏ་ཡིག་འབྲུའམ་རྟགས་ཡོད། སྒྲ་ནི་ཁ་ཕྱོགས་ཙམ་ཡིན།",
-  "w.sanskritSyllable": "སངས་ཀྲིཏ་སྒྲ་ཚན། སྒྲ་ནི་ཁ་ཕྱོགས་ཙམ་ཡིན།",
+  "w.sanskritSigns": "ལེགས་སྦྱར་ཡིག་འབྲུའམ་རྟགས་ཡོད། སྒྲ་ནི་ཁ་ཕྱོགས་ཙམ་ཡིན།",
+  "w.sanskritSyllable": "ལེགས་སྦྱར་སྒྲ་ཚན། སྒྲ་ནི་ཁ་ཕྱོགས་ཙམ་ཡིན།",
   "w.nonstandard": "ཚད་ལྡན་མིན་པའི་ཡིག་གཟུགས། ཞིབ་འཇུག་ཁ་ཆེ་བར་བྱས།",
   "w.ambiguous": "དཔྱད་ཚུལ་ཐེ་ཚོམ་ཅན། ཀློག་ཚུལ་འགྲིག་པ་གཞན་ཡང་ཡོད།",
   "w.particle": "རྗེས་འཇུག་ཕྲད {particle} ནི་ཁ་ཕྱོགས་ཙམ་ཡིན།",
   "w.cannotAnalyse": "སྒྲ་ཚན་ {syl} ཞིབ་འཇུག་བྱེད་མ་ཐུབ།",
   "w.nasalAspirated": "ཡིག་འབྲུ་འགོ་ཤུགས་ཆེན་པོའི་སྔོན་དུ་སྣ་སྒྲ་ཡིན་མིན་ངེས་མེད།",
-  "w.unknownRoot": "མ་ཤེས་པའི་མགོ་ཡིག {letter}",
+  "w.unknownRoot": "མ་ཤེས་པའི་མིང་གཞི {letter}",
 };
 
 /** All catalogs, by language. */
@@ -987,7 +973,11 @@ export function isLang(v: unknown): v is Lang {
   return typeof v === "string" && (LANGS as readonly string[]).includes(v);
 }
 
-/** The language of a BCP 47 tag, or null if the interface has none: zh* is zh, bo* is bo. */
+/**
+ * The language of a BCP 47 tag, or null if the interface has none: zh* is zh, bo* is bo.
+ * Only Simplified Chinese is provided, so zh-TW, zh-HK and zh-Hant also get it (better than
+ * English for a reader of Chinese; there is no Traditional translation yet).
+ */
 export function langOfTag(tag: string): Lang | null {
   const t = tag.trim().toLowerCase();
   if (/^zh(?:-|_|$)/.test(t)) return "zh";

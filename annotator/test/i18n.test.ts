@@ -227,6 +227,13 @@ describe("language detection", () => {
     }
   });
 
+  it("Traditional Chinese tags also get the Simplified interface (the only Chinese there is)", () => {
+    for (const tag of ["zh-TW", "zh-HK", "zh-Hant", "zh-Hant-TW", "zh-MO"]) {
+      expect(langOfTag(tag), tag).toBe("zh");
+    }
+    expect(read("README.md")).toMatch(/Only Simplified Chinese is\s+provided/);
+  });
+
   it("takes the first preferred language the interface has", () => {
     expect(detectLanguage(null, ["fr", "bo", "zh"])).toBe("bo");
     expect(detectLanguage(null, ["en-GB", "zh-CN"])).toBe("en");
@@ -324,5 +331,63 @@ describe("consent line", () => {
     expect(toCsv(file).split("\n")[0]).toContain(`consent: ${exact};`);
     // Nothing in the export depends on the language catalogs.
     expect(read("src/session.ts")).not.toMatch(/i18n/);
+  });
+});
+
+describe("wording", () => {
+  it("the Tibetan catalog has none of the spellings and terms a reviewer found wrong", () => {
+    const wrong = ["ཚེག་ཕྲད", "མགོ་ཡིག", "མི་འད་བ", "ཚེག་ཁྱད", "བྱོས", "སངས་ཀྲིཏ"];
+    for (const [key, msg] of entries("bo")) {
+      for (const f of forms(msg)) {
+        for (const w of wrong) expect(f, `bo ${key}`).not.toContain(w);
+        expect(f, `bo ${key}: Tibetan digits`).not.toMatch(/[༠-༩]/);
+      }
+    }
+    expect(CATALOGS.bo["w.unknownRoot"]).toContain("མིང་གཞི");
+    expect(CATALOGS.bo["w.multiWord"]).toContain("ཚེག་ཤད");
+    expect(CATALOGS.bo["p.handleSpaces"]).toContain(";");
+  });
+
+  it("the Chinese diaspora label is neutral, brackets are full-width, and the wording is settled", () => {
+    expect(CATALOGS.zh["variety.lhasa-diaspora"]).toBe("以拉萨话为基础的标准藏语（海外）");
+    expect(CATALOGS.zh["review.method"]).toContain("置信度");
+    expect(CATALOGS.zh["review.method"]).not.toContain("把握程度");
+    expect(CATALOGS.zh["corr.wrongNoCorrection"]).toBe("错误，但我无法给出更正");
+    expect(read("src/main.ts")).toContain("（${raw}）");
+  });
+
+  it("the Chinese interface is labelled AI-drafted on the About screen", () => {
+    expect(CATALOGS.zh["about.translationsZh"]).toBe("中文界面由 AI 起草，欢迎指正。");
+    expect(read("index.html")).toContain('data-i18n-rich="about.translationsZh"');
+    expect(CATALOGS.en["about.translationsZh"]).toMatch(/Chinese.*drafted by AI/);
+  });
+
+  it("the checkbox says native speaker of Tibetan (not Lhasa Tibetan) in every language", () => {
+    expect(CATALOGS.en["settings.native"]).toBe("I am a native speaker of Tibetan");
+    expect(CATALOGS.zh["settings.native"]).toBe("我的母语是藏语");
+    expect(CATALOGS.bo["settings.native"]).toBe("ངའི་མ་སྐད་ནི་བོད་སྐད་ཡིན།");
+    // The line under it says that the accent decides.
+    expect(CATALOGS.en["settings.nativeHint"]).toMatch(/accent you choose below decides/);
+    expect(CATALOGS.en["words.nativeHint"]).not.toMatch(/Lhasa Tibetan/);
+  });
+
+  it("there is no accent note any more (no field, no messages)", () => {
+    const html = read("index.html");
+    expect(html).not.toContain("variety-note");
+    for (const lang of LANGS) {
+      for (const key of Object.keys(CATALOGS[lang]))
+        expect(key).not.toMatch(/varietyNote|Accent[Nn]ote/);
+    }
+    expect(read("src/session.ts")).not.toMatch(/varietyNote|reviewer_variety_note/);
+  });
+
+  it("the missing-accent warning is on Settings, Words and Export", () => {
+    const html = read("index.html");
+    for (const id of ["accent-warning-settings", "accent-warning-words", "accent-warning-export"]) {
+      expect(html).toContain(`id="${id}"`);
+      expect(read("src/main.ts")).toContain(`"${id}"`);
+    }
+    for (const lang of LANGS) expect(CATALOGS[lang]["accent.missing"]).toBeTruthy();
+    expect(CATALOGS.en["accent.missing"]).toMatch(/needs-native-review until you choose an accent/);
   });
 });

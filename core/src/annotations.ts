@@ -15,7 +15,6 @@ import { normalizeUnicode } from "./normalize.js";
 import { joinSyllables, splitSyllables } from "./syllables.js";
 import { validateLexicon, type ValidationIssue } from "./validate.js";
 import {
-  MAX_VARIETY_NOTE,
   REVIEWER_VARIETIES,
   VERIFYING_VARIETIES,
   type LexiconEntry,
@@ -28,6 +27,13 @@ import {
 export const ANNOTATION_FORMAT = "colloquial-tibetan-annotations";
 export const ANNOTATION_VERSION = 1;
 export const ANNOTATION_LICENSE = "CC-BY-SA-4.0";
+
+/**
+ * Shown for an export that has the field `reviewer_variety_note`. The free-text accent note was
+ * removed because notes about an accent tend to carry personal details (places, contacts).
+ */
+export const REMOVED_VARIETY_NOTE_MESSAGE =
+  "reviewer_variety_note is no longer part of the export format (the free-text accent note was removed for privacy): delete that field, or export again with the current annotator";
 /** The exact consent line the annotator shows and every export carries. */
 export const CONSENT_LINE = "My annotations are released under CC BY-SA 4.0.";
 /** Id of the entry in data/sources.tsv for entries that come from annotator files. */
@@ -69,8 +75,6 @@ export interface AnnotationFile {
   native_speaker: boolean;
   /** Self-declared accent (one of `REVIEWER_VARIETIES`), "" if not given. Never a place. */
   reviewer_variety: ReviewerVariety | "";
-  /** Optional short note about the accent (at most `MAX_VARIETY_NOTE` characters), "" if none. */
-  reviewer_variety_note: string;
   /** ISO 8601 timestamp. */
   exported_at: string;
   /** For example "annotator 0.1.0". */
@@ -276,19 +280,6 @@ export function noteProblem(note: string): string | null {
   return null;
 }
 
-/**
- * Explains why a note about the reviewer's accent cannot be published; null if it can. It is
- * a short single line (at most `MAX_VARIETY_NOTE` characters, no line break, tab or semicolon: it
- * also goes into the CSV comment line) and passes the same personal-data checks as a note.
- */
-export function varietyNoteProblem(note: string): string | null {
-  if (note.length > MAX_VARIETY_NOTE) {
-    return `must be at most ${MAX_VARIETY_NOTE} characters`;
-  }
-  if (/[\r\n\t;]/.test(note)) return "must be one line without semicolons";
-  return noteProblem(note);
-}
-
 /** Explains why `variety` is not a known accent id ("" is fine: not given); null if it is. */
 export function varietyProblem(variety: unknown): string | null {
   if (variety === "" || variety === undefined || variety === null) return null;
@@ -442,7 +433,6 @@ export function toJson(file: AnnotationFile): string {
     reviewer: file.reviewer,
     native_speaker: file.native_speaker,
     reviewer_variety: file.reviewer_variety,
-    reviewer_variety_note: file.reviewer_variety_note,
     exported_at: file.exported_at,
     tool: file.tool,
     items: file.items.map((it) => ({
@@ -486,7 +476,6 @@ export function toCsv(file: AnnotationFile): string {
     ["reviewer", file.reviewer],
     ["native_speaker", String(file.native_speaker)],
     ["reviewer_variety", file.reviewer_variety],
-    ["reviewer_variety_note", file.reviewer_variety_note],
     ["exported_at", file.exported_at],
     ["tool", file.tool],
   ]
@@ -691,16 +680,8 @@ export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): A
     if (problem) issues.push(`reviewer_variety ${problem}`);
     else reviewerVariety = raw.reviewer_variety as ReviewerVariety | "";
   }
-  let varietyNote = "";
-  if (raw.reviewer_variety_note !== undefined && raw.reviewer_variety_note !== null) {
-    if (typeof raw.reviewer_variety_note !== "string") {
-      issues.push("reviewer_variety_note must be a string");
-    } else {
-      const note = raw.reviewer_variety_note.normalize("NFC").trim();
-      const problem = varietyNoteProblem(note);
-      if (problem) issues.push(`reviewer_variety_note ${problem}`);
-      else varietyNote = note;
-    }
+  if (raw.reviewer_variety_note !== undefined) {
+    issues.push(REMOVED_VARIETY_NOTE_MESSAGE);
   }
   const exportedAt = typeof raw.exported_at === "string" ? raw.exported_at : "";
   if (exportedAt !== "") {
@@ -727,13 +708,13 @@ export function validateAnnotationFile(raw: unknown, opts: ParseOptions = {}): A
     reviewer,
     native_speaker: nativeSpeaker,
     reviewer_variety: reviewerVariety,
-    reviewer_variety_note: varietyNote,
     exported_at: exportedAt,
     tool,
     items,
   };
 }
 
+/** The metadata keys of the CSV comment line (`reviewer_variety_note` is read only to be rejected). */
 const META_KEYS = [
   "license",
   "consent",
@@ -837,7 +818,10 @@ export function parseCsv(text: string, opts: ParseOptions = {}): AnnotationFile 
       reviewer: meta.reviewer ?? "",
       native_speaker: native === "true" ? true : native === "false" ? false : nativeText,
       reviewer_variety: meta.reviewer_variety ?? "",
-      reviewer_variety_note: meta.reviewer_variety_note ?? "",
+      // A removed key is passed on, so that validateAnnotationFile rejects the file clearly.
+      ...("reviewer_variety_note" in meta
+        ? { reviewer_variety_note: meta.reviewer_variety_note }
+        : {}),
       exported_at: meta.exported_at ?? "",
       tool: meta.tool ?? "",
       items,
@@ -1117,9 +1101,6 @@ export function annotationsToLexicon(
         status,
         ...(canVerify ? { reviewer: file.reviewer, reviewed_at: date } : {}),
         ...(file.reviewer_variety ? { reviewer_variety: file.reviewer_variety } : {}),
-        ...(file.reviewer_variety_note
-          ? { reviewer_variety_note: file.reviewer_variety_note }
-          : {}),
         ...(notes.length ? { note: notes.join("; ") } : {}),
       };
     };

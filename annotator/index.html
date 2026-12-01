@@ -74,6 +74,7 @@
         </p>
         <p class="hint" id="words-msg" role="status"></p>
         <p class="hint" id="words-native-hint" data-i18n-rich="words.nativeHint"></p>
+        <p class="notice" id="accent-warning-words" hidden></p>
         <p class="hint" data-i18n="words.fontHint"></p>
 
         <div class="card">
@@ -138,6 +139,7 @@
       <section id="panel-export" class="panel" aria-labelledby="h-export" hidden>
         <h2 id="h-export" tabindex="-1" data-i18n="export.heading"></h2>
         <p id="export-summary"></p>
+        <p class="notice" id="accent-warning-export" hidden></p>
         <div class="card">
           <h3 data-i18n="export.consentHeading"></h3>
           <p data-i18n="export.consentIntro"></p>
@@ -211,7 +213,10 @@
           <p class="hint" data-i18n-rich="settings.nativeHint"></p>
 
           <label for="variety" data-i18n="settings.varietyLabel"></label>
-          <select id="variety" aria-describedby="variety-hint variety-rule variety-status">
+          <select
+            id="variety"
+            aria-describedby="variety-hint variety-rule variety-status accent-warning-settings"
+          >
             <option value="" data-i18n="settings.varietyNone"></option>
             <option value="lhasa" data-i18n="variety.lhasa"></option>
             <option value="lhasa-diaspora" data-i18n="variety.lhasa-diaspora"></option>
@@ -224,17 +229,7 @@
           <p class="hint" id="variety-hint" data-i18n="settings.varietyHint"></p>
           <p class="hint" id="variety-rule" data-i18n="settings.varietyRule"></p>
           <p class="hint" id="variety-status" role="status"></p>
-          <label for="variety-note" data-i18n="settings.varietyNoteLabel"></label>
-          <input
-            type="text"
-            id="variety-note"
-            maxlength="60"
-            autocomplete="off"
-            spellcheck="false"
-            aria-describedby="variety-note-hint"
-          />
-          <p class="hint" id="variety-note-hint" data-i18n="settings.varietyNoteHint"></p>
-          <p class="error" id="variety-note-error" role="alert"></p>
+          <p class="notice" id="accent-warning-settings" role="status" hidden></p>
         </div>
         <div class="card">
           <h3 data-i18n="settings.savedHeading"></h3>
@@ -259,6 +254,7 @@
             <li data-i18n-rich="about.thl"></li>
             <li data-i18n-rich="about.license"></li>
             <li data-i18n-rich="about.offline"></li>
+            <li data-i18n-rich="about.translationsZh"></li>
             <li data-i18n-rich="about.translations"></li>
           </ul>
         </div>

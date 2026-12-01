@@ -39,12 +39,12 @@ import {
   checkCorrection,
   checkHandle,
   checkNote,
-  checkVarietyNote,
   clearSavedSession,
   emptySession,
   exportFileName,
   exportProblem,
   loadSession,
+  missingAccent,
   progress,
   recordReview,
   saveSession,
@@ -104,7 +104,8 @@ function sentence(parts: string[]): string {
 /** A translated label, with the raw machine value next to it in the other languages. */
 function valueLabel(key: MessageKey, raw: string): string {
   const label = t(key);
-  return lang === "en" || label === raw ? label : `${label} (${raw})`;
+  if (lang === "en" || label === raw) return label;
+  return lang === "zh" ? `${label}（${raw}）` : `${label} (${raw})`;
 }
 
 /** Translate what a core check returned (English text) and make it a clause. */
@@ -276,6 +277,7 @@ function renderWords(): void {
   $("add-builtin").textContent = t("words.addBuiltin", { n: BUILTIN.length });
   ($("start-review") as HTMLButtonElement).disabled = n === 0;
   $("words-msg").textContent = wordsMessage ? wordsMessage() : "";
+  renderAccentWarnings();
 }
 
 function bindWords(): void {
@@ -970,10 +972,9 @@ function renderExport(): void {
   ];
   const handleError = checkHandle(session);
   if (handleError) lines.push(t("export.sum.fixHandle", { problem: problemText(handleError) }));
-  const noteError = checkVarietyNote(session.varietyNote);
-  if (noteError) lines.push(t("export.sum.fixAccentNote", { problem: problemText(noteError) }));
   if (session.nativeSpeaker && !handle) lines.push(t("export.sum.nativeNoHandle"));
   $("export-summary").textContent = lines.join(TYPOGRAPHY[lang].join);
+  renderAccentWarnings();
   $("export-hint").textContent = exportMessage ? exportMessage() : "";
   for (const id of ["export-json", "export-csv"]) {
     ($(id) as HTMLButtonElement).disabled = !exportReady();
@@ -1020,7 +1021,6 @@ function renderSettings(): void {
   ($("handle") as HTMLInputElement).value = session.reviewer;
   ($("native") as HTMLInputElement).checked = session.nativeSpeaker;
   ($("variety") as HTMLSelectElement).value = session.variety;
-  ($("variety-note") as HTMLInputElement).value = session.varietyNote;
   updateHandlePreview();
   updateVarietyStatus();
 }
@@ -1041,20 +1041,29 @@ function updateHandlePreview(): void {
         : t("settings.handleExportedAs", { handle: clean || t("settings.handleNothing") });
 }
 
-/** The note about the accent and the plain-words explanation of what the answers will count as. */
+/** What the answers will count as, in plain words, for the accent chosen. */
 function updateVarietyStatus(): void {
-  const problem = checkVarietyNote(session.varietyNote);
-  const note = $("variety-note");
-  if (problem) note.setAttribute("aria-invalid", "true");
-  else note.removeAttribute("aria-invalid");
-  $("variety-note-error").textContent = problem ? problemText(problem) + TYPOGRAPHY[lang].stop : "";
   $("variety-status").textContent = !session.nativeSpeaker
     ? ""
     : session.variety === ""
-      ? t("settings.verifyNoVariety")
+      ? ""
       : (VERIFYING_VARIETIES as readonly string[]).includes(session.variety)
         ? t("settings.verifyYes")
         : t("settings.verifyOther");
+  renderAccentWarnings();
+}
+
+/**
+ * The warning for a native speaker who chose no accent (Settings, Words and Export): the
+ * answers are saved as needs-native-review until an accent is chosen.
+ */
+function renderAccentWarnings(): void {
+  const missing = missingAccent(session);
+  for (const id of ["accent-warning-settings", "accent-warning-words", "accent-warning-export"]) {
+    const el = $(id);
+    el.hidden = !missing;
+    el.textContent = missing ? t("accent.missing") : "";
+  }
 }
 
 function bindSettings(): void {
@@ -1074,11 +1083,6 @@ function bindSettings(): void {
     session.variety = (REVIEWER_VARIETIES as readonly string[]).includes(value)
       ? (value as ReviewerVariety)
       : "";
-    updateVarietyStatus();
-    save();
-  });
-  $("variety-note").addEventListener("input", (e) => {
-    session.varietyNote = (e.target as HTMLInputElement).value;
     updateVarietyStatus();
     save();
   });

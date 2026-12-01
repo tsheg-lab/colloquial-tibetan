@@ -16,7 +16,6 @@ import {
   sanitizeHandle,
   samePronunciation,
   toneCountWarning,
-  varietyNoteProblem,
   type AnnotationFile,
   type AnnotationItem,
   type AnnotationPronunciation,
@@ -52,8 +51,6 @@ export interface Session {
   nativeSpeaker: boolean;
   /** Accent the reviewer declared (one of `REVIEWER_VARIETIES`), "" if not given. Never a place. */
   variety: ReviewerVariety | "";
-  /** Optional short note about the accent (at most 60 characters). */
-  varietyNote: string;
 }
 
 export function emptySession(): Session {
@@ -65,7 +62,6 @@ export function emptySession(): Session {
     reviewer: "",
     nativeSpeaker: false,
     variety: "",
-    varietyNote: "",
   };
 }
 
@@ -135,7 +131,6 @@ export function reviveSession(raw: unknown): Session | null {
       (REVIEWER_VARIETIES as readonly string[]).includes(raw.variety)
         ? (raw.variety as ReviewerVariety)
         : "",
-    varietyNote: typeof raw.varietyNote === "string" ? raw.varietyNote.slice(0, 200) : "",
   };
 }
 
@@ -234,9 +229,15 @@ export function checkHandle(session: Pick<Session, "reviewer" | "nativeSpeaker">
 /** Why the session cannot be exported yet (null if it can): only the handle can be wrong. */
 export function exportProblem(session: Session): string | null {
   const handle = checkHandle(session);
-  if (handle) return `Fix the reviewer handle in Settings: ${handle}.`;
-  const note = checkVarietyNote(session.varietyNote);
-  return note ? `Fix the accent note in Settings: ${note}.` : null;
+  return handle ? `Fix the reviewer handle in Settings: ${handle}.` : null;
+}
+
+/**
+ * True if the reviewer ticked "native speaker" but chose no accent: the answers are then saved as
+ * needs-native-review, because only a Lhasa or Lhasa-based accent can verify (see `canVerify`).
+ */
+export function missingAccent(session: Pick<Session, "nativeSpeaker" | "variety">): boolean {
+  return session.nativeSpeaker && session.variety === "";
 }
 
 /**
@@ -252,12 +253,6 @@ export function canVerify(
     session.variety !== "" &&
     VERIFYING_VARIETIES.includes(session.variety)
   );
-}
-
-/** Why the note about the accent cannot be exported as typed (null if it can). */
-export function checkVarietyNote(note: string): string | null {
-  const problem = varietyNoteProblem(note.trim());
-  return problem ? `the accent note ${problem}` : null;
 }
 
 /** Notes are published with the lexicon: no email addresses or phone numbers. */
@@ -349,7 +344,6 @@ export function buildExport(
     reviewer: sanitizeHandle(session.reviewer),
     native_speaker: session.nativeSpeaker,
     reviewer_variety: session.variety,
-    reviewer_variety_note: session.varietyNote.normalize("NFC").trim(),
     exported_at: now.toISOString(),
     tool,
     items,

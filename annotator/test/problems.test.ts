@@ -10,7 +10,7 @@ import {
 import { LANGS, translate, type Lang, type MessageKey, type Params } from "../src/i18n";
 import { localizeProblem, localizeWarning } from "../src/problems";
 import { proposalFor } from "../src/proposal";
-import { checkCorrection, checkNote, checkVarietyNote } from "../src/session";
+import { checkCorrection, checkNote } from "../src/session";
 import { builtinWords } from "../src/words";
 
 const tr =
@@ -42,10 +42,6 @@ const problems: string[] = [
   noteProblem("call 555 123 4567") as string,
   checkNote("write to me@example.com") as string,
   checkNote("call 555 123 4567") as string,
-  checkVarietyNote("x".repeat(61)) as string,
-  checkVarietyNote("two\nlines") as string,
-  checkVarietyNote("me@example.com") as string,
-  checkVarietyNote("call 555 123 4567") as string,
   handleProblem("bad‮handle") as string,
   handleProblem("some_one", true) as string,
   handleProblem("has space") as string,
@@ -60,7 +56,7 @@ describe("localizeProblem", () => {
       expect(p, "the check returned nothing").toBeTruthy();
       const en = localizeProblem(tr("en"), p);
       // English comes out the same as the core text (apart from the wording of the prefix).
-      expect(en.replace(/^the (accent )?note /, ""), p).toBe(p.replace(/^the (accent )?note /, ""));
+      expect(en.replace(/^the note /, ""), p).toBe(p.replace(/^the note /, ""));
       for (const lang of ["zh", "bo"] as const) {
         const out = localizeProblem(tr(lang), p);
         expect(out, `${lang}: ${p}`).not.toBe(p);

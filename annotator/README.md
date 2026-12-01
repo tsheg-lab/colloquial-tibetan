@@ -43,7 +43,9 @@ Kailasa). If you only see boxes, install one of them.
 The interface is available in **English**, **Simplified Chinese (中文)** and **Tibetan (བོད་ཡིག)**.
 Use the switcher at the top right of the header (EN / 中文 / བོད་). The page starts in the language
 you chose last time (saved in this browser), otherwise in the first of your browser's languages
-that it has (`zh*` is Chinese, `bo*` is Tibetan), otherwise in English. Switching is instant and
+that it has (`zh*` is Chinese, `bo*` is Tibetan), otherwise in English. Only Simplified Chinese is
+provided: `zh-TW`, `zh-HK` and `zh-Hant` also get the Simplified interface (a Traditional
+translation is welcome as a contribution). Switching is instant and
 keeps your review: nothing is reloaded. The keyboard shortcuts are the same in all languages.
 Machine-facing things are never translated: THL text, file formats, CSV headers, JSON keys and
 the status values (`seed`, `auto`, `needs-native-review`, `native-verified`), which are shown with
@@ -77,7 +79,8 @@ from native speakers are very welcome, and the AI-draft notice can be removed fr
 a native speaker has reviewed the whole catalog.
 
 **The Chinese is AI-drafted too** (by a fluent writer, but still not reviewed by a native
-speaker): please report errors the same way.
+speaker): the About screen says so ("中文界面由 AI 起草，欢迎指正。"). Please report errors the
+same way.
 
 ## Review
 
@@ -117,7 +120,7 @@ speaker): please report errors the same way.
    notes with an email address or phone number.
 
 3. **Settings** (optional). A reviewer handle (a nickname or GitHub username; please leave out
-   your real name and email address) and the checkbox "I am a native speaker of Lhasa Tibetan".
+   your real name and email address) and the checkbox "I am a native speaker of Tibetan".
    If you are a native speaker, use your GitHub username (letters, digits and single hyphens):
    maintainers check that the handle matches the author of your pull request or issue. Handles
    are plain ASCII; the app asks you to fix anything else before it exports. Nothing else about
@@ -125,21 +128,24 @@ speaker): please report errors the same way.
    confirmation (the chosen interface language is kept).
 
    **My accent / variety** (optional): Lhasa, Lhasa-based standard (diaspora), Tsang / Shigatse,
-   other Ü-Tsang, Kham, Amdo or Other, with an optional note of at most 60 characters. It is a
-   self-declaration about how you speak, **never about where you live**: no birthplace or
-   residence is asked for, and the note must not contain personal data (the same email and phone
-   checks as notes). It matters for verification: for now **only a native speaker with a handle
-   who declares Lhasa or the Lhasa-based diaspora standard can make an entry `native-verified`**.
-   Everyone else's answers, including those of native speakers of other accents, are kept as
-   `needs-native-review` together with the accent, for future dialect support; the Settings
-   screen says so in plain words next to the field.
+   other Ü-Tsang, Kham, Amdo or Other. It is a self-declaration about how you speak, **never about
+   where you live**: no birthplace or residence is asked for, and there is no free-text field for
+   it (an earlier version had a short accent note; it was removed for privacy). **The accent
+   setting, not the checkbox, decides whether your answers count as verified for the Lhasa
+   lexicon:** only a native speaker with a handle who declares Lhasa or the Lhasa-based diaspora
+   standard can make an entry `native-verified`. Everyone else's answers, including those of
+   native speakers of other accents, are kept as `needs-native-review` together with the accent,
+   for future dialect support; the Settings screen says so in plain words next to the field. If
+   you tick the native-speaker checkbox and choose no accent, the Settings, Words and Export
+   screens show a warning: your answers are saved as `needs-native-review` until you choose an
+   accent.
 
 ## Export and contribute
 
 On the **Export** screen, tick **"My annotations are released under CC BY-SA 4.0."**; the export
 buttons stay disabled until you do. Then export JSON or CSV. The file contains the consent
 line, the license, your handle (if any), whether you said you are a native speaker, your accent
-and its note (if any), and one item per word with a verdict.
+(if any), and one item per word with a verdict.
 
 Send the file to the project:
 
@@ -165,7 +171,6 @@ never overwritten. See [docs/DATA-FORMAT.md](../docs/DATA-FORMAT.md) for the det
   "reviewer": "<handle or empty>",
   "native_speaker": true,
   "reviewer_variety": "lhasa",
-  "reviewer_variety_note": "",
   "exported_at": "2026-11-30T12:00:00.000Z",
   "tool": "annotator 0.1.0",
   "items": [
@@ -187,7 +192,7 @@ spelling. `verdict` is `right`, `wrong` or `skip`; `corrected` is only set for `
 
 Pasted text is normalized and cut into words; pieces that glue Latin letters or digits to Tibetan
 (`abcཆུ`) are left out, never turned into a different word. The CSV has a first comment line `# license: CC-BY-SA-4.0; consent: ...; reviewer: ...;
-native_speaker: ...; reviewer_variety: ...; reviewer_variety_note: ...` and then the columns
+native_speaker: ...; reviewer_variety: ...` and then the columns
 `word,input,proposed_thl,proposed_tones,verdict,corrected_thl,corrected_tones,note,reviewed_at`
 (tones as `HL`, standard CSV quoting). Fields that start with `=`, `+`, `-`, `@`, a tab or a
 carriage return get a leading apostrophe on export (OWASP CSV-injection guidance). Do not open

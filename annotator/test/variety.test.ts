@@ -11,9 +11,9 @@ import { normalize } from "@colloquial-tibetan/core/default";
 import {
   buildExport,
   canVerify,
-  checkVarietyNote,
   emptySession,
   exportProblem,
+  missingAccent,
   recordReview,
   reviveSession,
   setWords,
@@ -42,64 +42,63 @@ describe("accent in the session", () => {
   it("starts empty and survives a save and load", () => {
     const s = emptySession();
     expect(s.variety).toBe("");
-    expect(s.varietyNote).toBe("");
-    const back = reviveSession(
-      JSON.parse(JSON.stringify({ ...s, variety: "kham", varietyNote: "short" })),
-    );
+    const back = reviveSession(JSON.parse(JSON.stringify({ ...s, variety: "kham" })));
     expect(back?.variety).toBe("kham");
-    expect(back?.varietyNote).toBe("short");
   });
 
-  it("an older saved session without the fields still loads", () => {
+  it("an older saved session without the field still loads", () => {
     const old = JSON.parse(JSON.stringify(emptySession())) as Record<string, unknown>;
     delete old.variety;
-    delete old.varietyNote;
     const back = reviveSession(old);
     expect(back?.variety).toBe("");
-    expect(back?.varietyNote).toBe("");
+  });
+
+  it("an older saved session with the removed accent note drops it", () => {
+    const back = reviveSession({ ...emptySession(), variety: "amdo", varietyNote: "somewhere" });
+    expect(back?.variety).toBe("amdo");
+    expect(back).not.toHaveProperty("varietyNote");
+    expect(JSON.stringify(back)).not.toContain("somewhere");
   });
 
   it("ignores an unknown id or a wrong type in storage", () => {
     for (const bad of ["shigatse", 3, null, {}, "LHASA"]) {
-      const back = reviveSession({ ...emptySession(), variety: bad, varietyNote: bad });
+      const back = reviveSession({ ...emptySession(), variety: bad });
       expect(back?.variety).toBe("");
-      // The note is free text: only a non-string is dropped.
-      expect(back?.varietyNote).toBe(typeof bad === "string" ? bad : "");
     }
   });
 
-  it("checks the note like other notes, in at most 60 characters", () => {
-    expect(checkVarietyNote("")).toBeNull();
-    expect(checkVarietyNote("  my grandparents' speech ")).toBeNull();
-    expect(checkVarietyNote("x".repeat(61))).toMatch(/at most 60/);
-    expect(checkVarietyNote("a@b.co")).toMatch(/email/);
-    expect(checkVarietyNote("a;b")).toMatch(/semicolons/);
-    expect(exportProblem({ ...emptySession(), varietyNote: "a@b.co" })).toMatch(/accent note/);
-    expect(exportProblem({ ...emptySession(), varietyNote: "fine" })).toBeNull();
+  it("exportProblem only concerns the handle", () => {
+    expect(exportProblem(emptySession())).toBeNull();
+    expect(exportProblem({ ...emptySession(), nativeSpeaker: true, reviewer: "bad_name" })).toMatch(
+      /reviewer handle/,
+    );
+  });
+
+  it("missingAccent: only a native speaker without an accent", () => {
+    expect(missingAccent({ nativeSpeaker: true, variety: "" })).toBe(true);
+    expect(missingAccent({ nativeSpeaker: true, variety: "other" })).toBe(false);
+    expect(missingAccent({ nativeSpeaker: true, variety: "lhasa" })).toBe(false);
+    expect(missingAccent({ nativeSpeaker: false, variety: "" })).toBe(false);
   });
 });
 
 describe("accent in the export", () => {
   it("is written to JSON and CSV and read back", () => {
-    const s = reviewed({ variety: "amdo", varietyNote: " pastoral " });
+    const s = reviewed({ variety: "amdo" });
     const file = buildExport(s, "annotator test", now);
     expect(file.reviewer_variety).toBe("amdo");
-    expect(file.reviewer_variety_note).toBe("pastoral");
+    expect(file).not.toHaveProperty("reviewer_variety_note");
     for (const text of [toJson(file), toCsv(file)]) {
+      expect(text).not.toContain("reviewer_variety_note");
       const back = parseAnnotationFile(text, { normalize });
       expect(back.reviewer_variety).toBe("amdo");
-      expect(back.reviewer_variety_note).toBe("pastoral");
     }
   });
 
   it("an export without an accent says so with empty fields", () => {
     const file = buildExport(reviewed(), "annotator test", now);
     expect(file.reviewer_variety).toBe("");
-    expect(file.reviewer_variety_note).toBe("");
-    expect(JSON.parse(toJson(file))).toMatchObject({
-      reviewer_variety: "",
-      reviewer_variety_note: "",
-    });
+    expect(JSON.parse(toJson(file))).toMatchObject({ reviewer_variety: "" });
   });
 
   it("canVerify follows the import rule for every accent", () => {

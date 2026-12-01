@@ -12,11 +12,6 @@ export type Translate = (key: MessageKey, params?: Params) => string;
 
 type Rule = [RegExp, (m: RegExpExecArray, t: Translate) => string];
 
-/** What a "contains ..." / "must be ..." note message is about, from the prefix `checkNote` adds. */
-function whatOf(t: Translate, prefix: string | undefined): string {
-  return prefix === "the accent note " ? t("p.whatAccentNote") : t("p.whatNote");
-}
-
 const PROBLEMS: Rule[] = [
   [/^THL must not be empty$/, (_m, t) => t("p.thlEmpty")],
   [
@@ -27,24 +22,16 @@ const PROBLEMS: Rule[] = [
   [/^at most (\d+) tones$/, (m, t) => t("p.tooManyTones", { n: Number(m[1]) })],
   [/^tones must be H or L$/, (_m, t) => t("p.tonesHL")],
   [
-    /^(the note |the accent note )?contains control characters$/,
-    (m, t) => t("p.noteControl", { what: whatOf(t, m[1]) }),
+    /^(?:the note )?contains control characters$/,
+    (_m, t) => t("p.noteControl", { what: t("p.whatNote") }),
   ],
   [
-    /^(the note |the accent note )?contains an email address/,
-    (m, t) => t("p.noteEmail", { what: whatOf(t, m[1]) }),
+    /^(?:the note )?contains an email address/,
+    (_m, t) => t("p.noteEmail", { what: t("p.whatNote") }),
   ],
   [
-    /^(the note |the accent note )?contains a phone-number-like number/,
-    (m, t) => t("p.notePhone", { what: whatOf(t, m[1]) }),
-  ],
-  [
-    /^(the accent note )must be at most (\d+) characters$/,
-    (m, t) => t("p.varietyTooLong", { what: whatOf(t, m[1]), n: Number(m[2]) }),
-  ],
-  [
-    /^(the accent note )must be one line without semicolons$/,
-    (m, t) => t("p.varietyOneLine", { what: whatOf(t, m[1]) }),
+    /^(?:the note )?contains a phone-number-like number/,
+    (_m, t) => t("p.notePhone", { what: t("p.whatNote") }),
   ],
   [
     /^handle contains a character that is not allowed \(([\s\S]*)\); use only ASCII/,
