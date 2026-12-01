@@ -394,7 +394,16 @@ export function unescapeCsvField(value: string): string {
  * formula for every tool that trims.
  */
 function needsEscape(value: string): boolean {
-  return NEEDS_ESCAPE_RE.test(value) || NEEDS_ESCAPE_RE.test(value.replace(LEADING_BLANK_RE, ""));
+  if (NEEDS_ESCAPE_RE.test(value)) return true;
+  // Strip any mix of leading apostrophes and blanks ("' =x", "'\u200B=x") before looking for a
+  // trigger character, so that escaping on export and unescaping on import are exact inverses.
+  let rest = value;
+  for (;;) {
+    const next = rest.replace(LEADING_BLANK_RE, "").replace(/^'+/, "");
+    if (next === rest) break;
+    rest = next;
+  }
+  return /^[=+\-@\t\r]/.test(rest);
 }
 
 /** RFC 4180 style: fields with comma, quote or line break are quoted; rows end with LF. */

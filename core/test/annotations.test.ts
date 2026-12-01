@@ -2004,3 +2004,23 @@ describe("#8: strictness nits", () => {
     });
   });
 });
+
+describe("CSV escaping round-trips with apostrophes and blanks", () => {
+  it("escape then unescape returns the original value", () => {
+    const values = [
+      "' =x",
+      "'​=x",
+      "'' =x",
+      " '=x",
+      "=x",
+      "'=x",
+      "- list",
+      "plain note",
+      "'quoted",
+      "it's fine",
+    ];
+    for (const v of values) {
+      expect(unescapeCsvField(escapeCsvField(v)), JSON.stringify(v)).toBe(v);
+    }
+  });
+});
