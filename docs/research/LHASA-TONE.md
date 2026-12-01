@@ -21,10 +21,10 @@ The first syllable governs polysyllabic words. Zhang (2024) finds that non-final
 
 ## 2. Mandarin keeps category, value and mark apart
 
-- Categories: Zhou Yong's _Sisheng qieyun_ and Shen Yue's _Sisheng pu_ date from the Yongming era of Southern Qi (483–493). The _Nan Qi shu_ biography of Lu Jue records that Shen Yue's circle named 平上去入 as the four tones. These categories had no pitch values.
+- Categories: Zhou Yong's _Sisheng qieyun_ and Shen Yue's _Sisheng pu_ are traditionally dated to the Yongming era of Southern Qi (483–493). The _Nan Qi shu_ biography of Lu Jue records that Shen Yue's circle named 平上去入 as the four tones. These categories had no pitch values.
 - Marks: Zhuyin was designed in 1913 and promulgated by the Ministry of Education in 1918. It first marked tone with corner dots.
-- Standard: the _Guoyin changyong zihui_, promulgated in May 1932, made Beijing pronunciation the norm. It marked tones with ˉ ˊ ˇ ˋ and the neutral tone with ˙.
-- Values: Chao Yuen Ren published five-level tone letters in "A system of 'tone-letters'" (_Le Maître Phonétique_ 45, 1930, pp. 24–27). The Mandarin values 55, 35, 214 and 51 are standard textbook figures, which I did not re-check against Chao (1968).
+- Standard: the _Guoyin changyong zihui_, promulgated in May 1932, made Beijing pronunciation the norm. It marked tones with ˉ ˊ ˇ ˋ; whether it also used ˙ for the neutral tone is UNVERIFIED.
+- Values: Chao Yuen Ren published five-level tone letters in "A system of 'tone-letters'" (_Le Maître Phonétique_, 3rd series, 8 (45), 1930, pp. 24–27). The Mandarin values 55, 35, 214 and 51 are standard textbook figures, which I did not re-check against Chao (1968).
 - Romanisation: the National People's Congress approved Hanyu Pinyin on 11 February 1958. Pinyin writes ā á ǎ à and leaves the neutral tone unmarked. ISO 7098 adopted pinyin in 1982 and was revised in 1991 and 2015. Software and dictionaries such as CC-CEDICT write tones as digits (ma1–ma5).
 
 The lesson for Lhasa is that a mark should name a category, while pitch values and sandhi belong in the description and the rules.
@@ -81,8 +81,10 @@ The acute and grave follow pinyin shapes, but Zhang (2024) and a Wikipedia namin
 
 ## References
 
+Some works mentioned in the text were seen only through secondary sources or search extracts and are not listed here: the 2021 Chinese MA thesis, the 2023 perception study, Hu & Xiong (2010, via Geissler 2021 or a review), Zhou Jiwen's textbook scheme (via zh.wikipedia), Jin Peng 1983, Gesang Jumian, Jiang Di, an encyclopedia entry, a Wikipedia naming proposal and Miller's review of Denwood. Treat claims based on them as UNVERIFIED.
+
 - Chang, K. & B. Shefts. 1964. _A Manual of Spoken Tibetan (Lhasa Dialect)_. Univ. of Washington Press. (Via Geissler 2021.)
-- Chao, Y. R. 1930. A system of "tone-letters". _Le Maître Phonétique_ 45: 24–27. JSTOR 44704341.
+- Chao, Y. R. 1930. A system of "tone-letters". _Le Maître Phonétique_, 3rd series, 8 (45): 24–27. JSTOR 44704341.
 - Denwood, P. 1999. _Tibetan_. LOALL 3. John Benjamins. https://benjamins.com/catalog/loall.3
 - Duanmu, S. 1992. An autosegmental analysis of tone in four Tibetan languages. _LTBA_ 15(1): 65–91. https://websites.umich.edu/~duanmu/Tibetan92.pdf
 - Geissler, C. 2021. PhD dissertation, Yale. https://elischolar.library.yale.edu/cgi/viewcontent.cgi?article=1051&context=gsas_dissertations
