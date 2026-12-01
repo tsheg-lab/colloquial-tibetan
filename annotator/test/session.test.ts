@@ -4,12 +4,11 @@ import {
   toCsv,
   toJson,
   CONSENT_LINE,
-  g2pWord,
   annotationsToLexicon,
   pronunciationProblem,
 } from "@colloquial-tibetan/core";
 import { sources } from "@colloquial-tibetan/core/data";
-import { normalize } from "@colloquial-tibetan/core/default";
+import { defaultPronouncer, normalize } from "@colloquial-tibetan/core/default";
 import { proposalFor } from "../src/proposal";
 import { builtinWords, wordsFromText } from "../src/words";
 import {
@@ -288,6 +287,7 @@ describe("buildExport", () => {
     const s = sampleSession();
     s.reviewer = "example-reviewer";
     s.nativeSpeaker = true;
+    s.variety = "lhasa";
     for (const w of s.words) review(s, w.word, w.word === "ཆུ་བོ" ? "wrong" : "right");
     const f = buildExport(s, "annotator 0.1.0", now);
     expect(parseAnnotationFile(toJson(f))).toEqual(f);
@@ -296,6 +296,20 @@ describe("buildExport", () => {
     expect(report.issues).toEqual([]);
     expect(entries).toHaveLength(4);
     expect(entries.every((e) => e.status === "native-verified")).toBe(true);
+    expect(entries.every((e) => e.reviewer_variety === "lhasa")).toBe(true);
+  });
+
+  it("a native speaker without a declared Lhasa accent exports a file that cannot verify", () => {
+    const s = sampleSession();
+    s.reviewer = "example-reviewer";
+    s.nativeSpeaker = true;
+    review(s, "ཆོས", "right");
+    for (const variety of ["", "tsang", "kham", "amdo"] as const) {
+      s.variety = variety;
+      const f = buildExport(s, "t", now);
+      const { entries } = annotationsToLexicon(f, [], { sources });
+      expect(entries[0]?.status, variety).toBe("needs-native-review");
+    }
   });
 
   it("a native speaker without a handle exports a file that cannot verify anything", () => {
@@ -394,8 +408,12 @@ describe("reviveSession: word keys", () => {
 
 describe("proposalFor", () => {
   it("returns the G2P result and caches it", () => {
-    expect(proposalFor("བཀའ་འགྱུར").thl).toBe("kangyur");
-    expect(proposalFor("བཀའ་འགྱུར")).toBe(proposalFor("བཀའ་འགྱུར"));
-    expect(proposalFor("ཆོས").thl).toBe(g2pWord("ཆོས").thl);
+    // What the pronouncer says depends on the bundled lexicon, which grows with every merged
+    // contribution (a reviewer may well correct a test word), so no pronunciation is hard-coded.
+    for (const word of ["བཀའ་འགྱུར", "ཆོས", "ཆུ་བོ"]) {
+      const g = defaultPronouncer().g2p(word);
+      expect(proposalFor(word)).toEqual(g);
+      expect(proposalFor(word)).toBe(proposalFor(word));
+    }
   });
 });

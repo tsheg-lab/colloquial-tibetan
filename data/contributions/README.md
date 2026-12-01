@@ -55,8 +55,11 @@ does all of it. The exact steps:
 Data honesty rules, enforced by the import:
 
 - An entry becomes `native-verified` only if the file says `native_speaker: true`, has a reviewer
-  handle, and the verdict is "right" or "wrong with a correction". Everything else becomes
-  `needs-native-review`.
+  handle, declares `reviewer_variety` `lhasa` or `lhasa-diaspora`, and the verdict is "right" or
+  "wrong with a correction". Everything else becomes `needs-native-review`; a native speaker of
+  another accent (or with no accent given) keeps their `reviewer_variety` on the entries, for
+  future dialect support. The report prints the declared accent next to the native-speaker
+  warning.
 - Handles are plain ASCII: control characters, bidi controls and non-ASCII characters are rejected
   in every file, and the handle of a native speaker must be a valid GitHub user name (letters,
   digits and single hyphens, up to 39 characters). The import never repairs a handle.
